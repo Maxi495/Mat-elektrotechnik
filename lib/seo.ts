@@ -91,6 +91,12 @@ export function betriebLd() {
           ],
         }
       : {}),
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: firma.adresse.lage.lat,
+      longitude: firma.adresse.lage.lon,
+    },
+    hasMap: firma.google.profil,
     areaServed,
     sameAs: [firma.facebook],
   };

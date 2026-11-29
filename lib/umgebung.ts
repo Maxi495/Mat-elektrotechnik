@@ -4,8 +4,8 @@ import { firma } from "@/daten/firma";
  * Adresse, unter der die Seite gerade läuft, und die Frage, ob Suchmaschinen sie aufnehmen dürfen.
  *
  * Solange die Seite auf der Vercel-Adresse liegt und noch [OFFEN: ...]-Platzhalter enthält,
- * bleibt sie für Suchmaschinen gesperrt. Sobald die echte Domain als Produktionsadresse
- * am Vercel-Projekt hängt, schaltet sich die Aufnahme von selbst frei.
+ * bleibt sie für Suchmaschinen gesperrt. Die Aufnahme schaltet sich erst frei, wenn beides stimmt:
+ * Die echte Domain hängt als Produktionsadresse am Vercel-Projekt, und firma.inhalteFertig steht auf true.
  *
  * Umgebungsvariable INDEXIERUNG überschreibt das: "an" gibt frei, "aus" sperrt.
  */
@@ -16,7 +16,8 @@ const aufEchterDomain =
   process.env.VERCEL_ENV === "production" && vercelProduktion.endsWith(echteDomain);
 
 export const indexierbar =
-  process.env.INDEXIERUNG === "an" || (process.env.INDEXIERUNG !== "aus" && aufEchterDomain);
+  process.env.INDEXIERUNG === "an" ||
+  (process.env.INDEXIERUNG !== "aus" && aufEchterDomain && firma.inhalteFertig);
 
 /** Basis für Canonical, Vorschaubilder und Sitemap. */
 export const basisUrl: string = indexierbar

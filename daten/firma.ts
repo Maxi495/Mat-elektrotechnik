@@ -89,6 +89,13 @@ export const firma = {
   /** Firmenvideo der alten Seite. Die Datei liegt bisher nur auf dem alten Server. */
   video: null as null | { src: string; poster: string },
 
+  /**
+   * Erst auf true setzen, wenn auf der Seite kein [OFFEN: ...] mehr steht und Impressum und Datenschutz
+   * geprüft sind. Solange false, bleibt die Seite auch auf der echten Domain für Suchmaschinen gesperrt
+   * (lib/umgebung.ts). INDEXIERUNG=an überschreibt das.
+   */
+  inhalteFertig: false,
+
   einzugsgebietZeile:
     "Elektro-Meisterbetrieb in Germering, tätig im Landkreis Fürstenfeldbruck und im Raum München.",
 } as const;

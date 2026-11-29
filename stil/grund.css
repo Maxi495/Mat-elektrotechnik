@@ -114,6 +114,24 @@ h3,
   font-stretch: 100%;
   color: var(--f-titel);
   text-wrap: balance;
+  /* Lange Wörter wie "Datenschutzerklärung" brechen um, statt am Handy aus dem Bild zu laufen. */
+  overflow-wrap: break-word;
+}
+
+/* Am Handy trennt der Browser lange Wörter in Überschriften nach deutschen Regeln (lang="de"). */
+@media (max-width: 480px) {
+  h1,
+  h2,
+  h3,
+  .titel-1,
+  .titel-2,
+  .titel-3 {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    -webkit-hyphenate-limit-before: 5;
+    -webkit-hyphenate-limit-after: 5;
+    hyphenate-limit-chars: 12 5 5;
+  }
 }
 
 .titel-schau {

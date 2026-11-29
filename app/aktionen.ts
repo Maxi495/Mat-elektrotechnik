@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import nodemailer from "nodemailer";
 import { firma } from "@/daten/firma";
@@ -48,23 +49,77 @@ const istTelefon = (wert: string): boolean => wert.replace(/[^\d]/g, "").length 
 
 type Anhang = { filename: string; content: Buffer; contentType: string };
 
+/**
+ * Erkennt das Dateiformat an den ersten Bytes. Die Angabe des Browsers und die Endung lassen sich frei wählen,
+ * der Anfang der Datei nicht.
+ */
+function dateiart(b: Buffer): "bild" | "pdf" | "word" | "odt" | null {
+  const anfang = (...bytes: number[]) => bytes.every((wert, i) => b[i] === wert);
+  const ascii = (von: number, bis: number) => b.subarray(von, bis).toString("latin1");
+  if (anfang(0xff, 0xd8, 0xff)) return "bild"; // JPEG
+  if (anfang(0x89, 0x50, 0x4e, 0x47)) return "bild"; // PNG
+  if (ascii(0, 4) === "GIF8") return "bild";
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "bild";
+  if (ascii(4, 8) === "ftyp" && /^(heic|heix|hevc|heim|heis|mif1|msf1|avif)/.test(ascii(8, 12))) return "bild"; // HEIC, AVIF
+  if (ascii(0, 5) === "%PDF-") return "pdf";
+  if (anfang(0xd0, 0xcf, 0x11, 0xe0)) return "word"; // .doc
+  if (anfang(0x50, 0x4b, 0x03, 0x04)) {
+    // .docx und .odt sind ZIP-Archive. Der Name des ersten Eintrags unterscheidet sie von beliebigen Archiven.
+    const erster = ascii(30, 30 + Math.min(b.readUInt16LE(26), 60));
+    if (erster === "mimetype") return "odt";
+    if (erster === "[Content_Types].xml" || erster.startsWith("_rels/") || erster.startsWith("word/")) return "word";
+  }
+  return null;
+}
+
+/**
+ * Bremse gegen Massenversand: höchstens fünf Einsendungen je Absender in zehn Minuten.
+ * Der Zähler liegt im Arbeitsspeicher der laufenden Funktion. Er hält also nicht über alle Instanzen
+ * und Neustarts hinweg, bremst aber ein Skript, das dieselbe Instanz in Schleife anspricht.
+ */
+const FENSTER_MS = 10 * 60 * 1000;
+const HOECHSTENS = 5;
+const einsendungen = new Map<string, number[]>();
+
+async function zuViele(): Promise<boolean> {
+  const kopf = await headers();
+  const absender =
+    kopf.get("x-real-ip") ?? kopf.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unbekannt";
+  const jetzt = Date.now();
+  const bisher = (einsendungen.get(absender) ?? []).filter((zeit) => jetzt - zeit < FENSTER_MS);
+  if (bisher.length >= HOECHSTENS) {
+    einsendungen.set(absender, bisher);
+    return true;
+  }
+  bisher.push(jetzt);
+  einsendungen.set(absender, bisher);
+  if (einsendungen.size > 2000) {
+    for (const [wer, zeiten] of einsendungen) {
+      if (zeiten.every((zeit) => jetzt - zeit >= FENSTER_MS)) einsendungen.delete(wer);
+    }
+  }
+  return false;
+}
+
 async function anhang(
   daten: FormData,
   feld: string,
-  erlaubt: (typ: string, name: string) => boolean,
+  erlaubt: Array<"bild" | "pdf" | "word" | "odt">,
 ): Promise<{ anhang?: Anhang; fehler?: string }> {
   const datei = daten.get(feld);
   if (!(datei instanceof File) || datei.size === 0) return {};
   if (datei.size > MAX_DATEI) {
     return { fehler: "Die Datei ist größer als 3,5 MB. Bitte wählen Sie eine kleinere Datei." };
   }
-  if (!erlaubt(datei.type, datei.name.toLowerCase())) {
+  const content = Buffer.from(await datei.arrayBuffer());
+  const art = dateiart(content);
+  if (!art || !erlaubt.includes(art)) {
     return { fehler: "Dieses Dateiformat können wir nicht annehmen." };
   }
   return {
     anhang: {
       filename: einzeilig(datei.name).slice(0, 120) || "anhang",
-      content: Buffer.from(await datei.arrayBuffer()),
+      content,
       contentType: datei.type || "application/octet-stream",
     },
   };
@@ -119,6 +174,8 @@ async function verschicke({
 
 const versandFehler = `Ihre Nachricht konnte gerade nicht gesendet werden. Bitte rufen Sie uns an: ${firma.telefon.anzeige}, oder schreiben Sie an ${firma.email}.`;
 
+const zuVieleFehler = `Sie haben uns gerade mehrere Nachrichten geschickt. Bitte warten Sie einige Minuten oder rufen Sie uns an: ${firma.telefon.anzeige}.`;
+
 /** Anfrageformular: überall dasselbe, fünf Pflichtangaben. */
 export async function sendeAnfrage(_vorher: FormularStand, daten: FormData): Promise<FormularStand> {
   const werte = {
@@ -157,12 +214,14 @@ export async function sendeAnfrage(_vorher: FormularStand, daten: FormData): Pro
     fehler.einwilligung = "Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.";
   }
 
-  const foto = await anhang(daten, "foto", (typ) => typ.startsWith("image/"));
+  const foto = await anhang(daten, "foto", ["bild"]);
   if (foto.fehler) fehler.foto = foto.fehler;
 
   if (Object.keys(fehler).length > 0) {
     return { status: "fehler", fehler, werte, meldung: "Bitte prüfen Sie die markierten Angaben." };
   }
+
+  if (await zuViele()) return { status: "fehler", werte, meldung: zuVieleFehler };
 
   const leistung = leistungsNamen[werte.leistung];
   const inhalt = [
@@ -206,7 +265,7 @@ export async function sendeBewerbung(_vorher: FormularStand, daten: FormData): P
   };
 
   if (text(daten, "firma_webseite") !== "") {
-    return daten.get("mit_skript") === "1" ? { status: "gesendet" } : redirect("/kontakt/danke");
+    return daten.get("mit_skript") === "1" ? { status: "gesendet" } : redirect("/karriere/danke");
   }
 
   const fehler: Record<string, string> = {};
@@ -226,19 +285,14 @@ export async function sendeBewerbung(_vorher: FormularStand, daten: FormData): P
     fehler.einwilligung = "Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.";
   }
 
-  const lebenslauf = await anhang(
-    daten,
-    "lebenslauf",
-    (typ, name) =>
-      typ === "application/pdf" ||
-      typ.startsWith("image/") ||
-      /\.(pdf|docx?|odt|jpe?g|png)$/.test(name),
-  );
+  const lebenslauf = await anhang(daten, "lebenslauf", ["bild", "pdf", "word", "odt"]);
   if (lebenslauf.fehler) fehler.lebenslauf = lebenslauf.fehler;
 
   if (Object.keys(fehler).length > 0) {
     return { status: "fehler", fehler, werte, meldung: "Bitte prüfen Sie die markierten Angaben." };
   }
+
+  if (await zuViele()) return { status: "fehler", werte, meldung: zuVieleFehler };
 
   const stelle = stellenNamen[werte.stelle] ?? "Initiativbewerbung";
 
@@ -267,5 +321,5 @@ export async function sendeBewerbung(_vorher: FormularStand, daten: FormData): P
 
   if (!ok) return { status: "fehler", werte, meldung: versandFehler };
   if (daten.get("mit_skript") === "1") return { status: "gesendet" };
-  redirect("/kontakt/danke");
+  redirect("/karriere/danke");
 }

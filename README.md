@@ -36,7 +36,7 @@ Für den Versand von Anfrage und Bewerbung. Ohne sie zeigt das Formular eine Feh
 | `ANFRAGE_EMPFAENGER` | nein | Empfänger der Anfragen. Standard `info@mat-elektrotechnik.de` |
 | `BEWERBUNG_EMPFAENGER` | nein | Empfänger der Bewerbungen. Standard wie Anfragen |
 | `ANFRAGE_ABSENDER` | nein | Absenderadresse. Standard `SMTP_USER` |
-| `INDEXIERUNG` | nein | `an` gibt die Seite für Suchmaschinen frei, `aus` sperrt sie. Ohne Angabe: frei nur auf der echten Domain |
+| `INDEXIERUNG` | nein | `an` gibt die Seite für Suchmaschinen frei, `aus` sperrt sie. Ohne Angabe: frei nur auf der echten Domain und erst, wenn `inhalteFertig` in `daten/firma.ts` auf `true` steht |
 | `ANFRAGE_TESTMODUS` | nein | `1` verschickt nichts und schreibt die Nachricht ins Protokoll. Nur zum Testen |
 
 Zugangsdaten stehen nie im Code.
