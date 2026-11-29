@@ -64,8 +64,8 @@ export interface Hausszene {
   entferne: () => void;
   /** Nur zum Prüfen: Kamera frei stellen */
   stelle?: (blick: { ziel: [number, number, number]; radius: number; phi: number; theta: number }) => void;
-  /** Nur zum Prüfen: Zahl der Zeichenaufrufe und Dreiecke des letzten Bilds, dazu die Bildpunktdichte */
-  zahlen?: () => { aufrufe: number; dreiecke: number; dichte: number };
+  /** Nur zum Prüfen: Zeichenaufrufe und Dreiecke des letzten Bilds, Bildpunktdichte und der Stand der Regelung (siehe `regle`) */
+  zahlen?: () => { aufrufe: number; dreiecke: number; dichte: number; bildzeit: number; kosten: number; fahrt: number; ruhe: number };
   /** Für das Standbild: das Haus in der Übersicht auf durchsichtigem Grund, als PNG-Daten */
   foto?: (breite: number, hoehe: number) => string;
   /** Nur zum Prüfen: Standort, Blickpunkt und Öffnungswinkel der Kamera */
@@ -523,22 +523,50 @@ export async function starteSzene(wunsch: Szenenwunsch): Promise<Hausszene> {
   let kurzGenug = 0;
   let liefVorher = false;
   let ruhebild = 0;
-  /** Regelt die Auflösung nach, wenn das Bild in der Bewegung ruckelt. */
+  /**
+   * Wie lange Rechnen und Zeichnen eines Bilds wirklich dauern (geglättet, in ms). Gemessen wird nur, während die
+   * Regelung erwägt, die Auflösung zu senken: Ein zurückgelesener Bildpunkt wartet, bis die Grafikkarte fertig ist.
+   */
+  let kosten = 0;
+  let gemessen = 0;
+  let misst = false;
+  /** So viele Bilder lang ruht die Regelung, nachdem sie festgestellt hat, dass weniger Auflösung nichts brächte */
+  let schonfrist = 0;
+  const gl = bild.getContext();
+  const einPunkt = new Uint8Array(4);
+  /**
+   * Regelt die Auflösung nach, wenn das Bild in der Bewegung ruckelt. Gesenkt wird nur, wenn wirklich die Grafikkarte
+   * bremst. Safari zeigt im Stromsparmodus von sich aus nur 30 Bilder je Sekunde (am iPhone wie am Mac): Dann ist
+   * jedes Bild längst fertig, bevor der Browser das nächste will, und weniger Auflösung machte es nur unscharf.
+   * Bremst dagegen die Grafikkarte, braucht ein Bild immer mehr als die halbe Zeit bis zum nächsten: Wäre es
+   * schneller fertig, hätte der Bildschirm es schon einen Takt früher gezeigt.
+   */
   const regle = (abstand: number, faehrt: boolean) => {
     bildzeit += (abstand - bildzeit) * 0.2;
+    if (schonfrist > 0) {
+      schonfrist--;
+      return;
+    }
     const art = faehrt ? "fahrt" : "ruhe";
     // In der Fahrt zählt flüssige Bewegung (unter 48 Bildern je Sekunde wird es zäh), bei stehender Kamera die Schärfe
     const zuZaeh = faehrt ? 21 : 36;
     const unten = faehrt ? 0.55 : 0.8;
     if (bildzeit > zuZaeh) {
       kurzGenug = 0;
-      if (++zuLang >= 8 && stufe[art] > unten) {
-        stufe[art] = Math.max(unten, stufe[art] * 0.86);
+      if (stufe[art] <= unten) return;
+      misst = true;
+      if (++zuLang >= 8 && gemessen >= 6) {
+        // Mit etwas Abstand zur Hälfte: Zur gemessenen Zeit kommt noch, was der Browser selbst für das Bild braucht
+        if (kosten > bildzeit * 0.4) {
+          stufe[art] = Math.max(unten, stufe[art] * 0.86);
+          bildzeit = 16;
+        } else schonfrist = 300;
         zuLang = 0;
-        bildzeit = 16;
+        gemessen = 0;
       }
     } else {
       zuLang = 0;
+      gemessen = 0;
       if (bildzeit < 13.5 && ++kurzGenug >= 120 && stufe[art] < 1) {
         stufe[art] = Math.min(1, stufe[art] * 1.1);
         kurzGenug = 0;
@@ -549,6 +577,7 @@ export async function starteSzene(wunsch: Szenenwunsch): Promise<Hausszene> {
   function zeichne(jetzt: number) {
     dran = 0;
     window.clearTimeout(ruhebild);
+    const beginn = performance.now();
     const abstand = jetzt - letzte;
     const dt = Math.min(0.05, Math.max(0.001, abstand / 1000));
     letzte = jetzt;
@@ -558,9 +587,16 @@ export async function starteSzene(wunsch: Szenenwunsch): Promise<Hausszene> {
     if (bewegt || lebt || schmutzig) {
       schmutzig = false;
       // Die Auflösung nur regeln, wenn Bild auf Bild folgt: Nach einer Pause sagt der Abstand nichts
+      misst = false;
       if (liefVorher && !ruhig) regle(abstand, bewegt);
       setzeDichte(bewegt ? stufe.fahrt : stufe.ruhe);
       bild.render(szene, kamera.kamera);
+      if (misst) {
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, einPunkt);
+        const dauer = performance.now() - beginn;
+        kosten = gemessen ? kosten + (dauer - kosten) * 0.3 : dauer;
+        gemessen++;
+      }
       meldePunkte();
       const jetztNah = kamera.abstand < kamera.uebersicht.radius * 0.62;
       if (jetztNah !== istNah) {
@@ -722,7 +758,7 @@ export async function starteSzene(wunsch: Szenenwunsch): Promise<Hausszene> {
       kamera.dreheVonSelbst(false);
       kamera.springe({ ziel: new Vector3(b.ziel[0], b.ziel[1], b.ziel[2]), radius: b.radius, phi: b.phi, theta: b.theta });
     },
-    zahlen: () => ({ aufrufe: bild.info.render.calls, dreiecke: bild.info.render.triangles, dichte }),
+    zahlen: () => ({ aufrufe: bild.info.render.calls, dreiecke: bild.info.render.triangles, dichte, bildzeit, kosten, fahrt: stufe.fahrt, ruhe: stufe.ruhe }),
     lage: () => ({ ort: kamera.kamera.position.toArray(), blick: kamera.zielpunkt.toArray(), winkel: kamera.kamera.fov, faehrt: kamera.faehrt }),
     imBild: (x, y, z) => {
       blickpunkt.set(x, y, z).project(kamera.kamera);
