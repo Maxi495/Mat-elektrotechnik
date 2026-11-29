@@ -86,6 +86,11 @@ export interface Leistung {
   reihenBildLage?: string;
   /** Ort im Haus für die Seite /haus (Informationsarchitektur.md, Abschnitt 9). */
   hausOrt: string;
+  /**
+   * Ein Satz für das Anfrageformular: was der Betrieb bei dieser Leistung in der Nachricht lesen möchte.
+   * Kommt vom Betrieb. Solange er fehlt, zeigt das Formular an der Stelle einen sichtbaren Platzhalter.
+   */
+  anfrageHinweis?: string;
 }
 
 const pruefungName = firma.eCheckBerechtigt

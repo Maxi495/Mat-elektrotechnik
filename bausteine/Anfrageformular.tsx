@@ -13,12 +13,13 @@ import {
   type ReactNode,
 } from "react";
 import { sendeAnfrage, sendeBewerbung, type FormularStand } from "@/app/aktionen";
+import { Offen } from "./Fliesstext";
 import { Zeichen } from "./Zeichen";
 
 /**
  * Anfrageformular (Informationsarchitektur.md, Abschnitt 10; Design.md, 9.12 und 8.8) und Bewerbungsformular.
  *
- * Die Anfrage steht auf einer eigenen Seite (/anfrage) und beginnt mit einer einzigen Frage: Worum geht es?
+ * Die Anfrage steht auf /anfrage und am Ende vieler Seiten. Sie beginnt mit einer einzigen Frage: Worum geht es?
  * Die Antwort wählt man aus der Liste des eigenen Geräts. Erst danach erscheinen die übrigen Felder.
  * Das regelt allein das Stylesheet (formular.css), es geht also auch ohne Skript.
  * Kommt man von einer Leistungsseite, ist die Leistung schon gewählt.
@@ -27,7 +28,8 @@ import { Zeichen } from "./Zeichen";
  * Mit Skript prüfen wir schon vor dem Absenden, der Knopf wird zum Ladekreis, dann folgt die Danke-Seite.
  */
 
-type Auswahl = { id: string; name: string };
+/** `hinweis`: was der Betrieb zu dieser Leistung in der Nachricht lesen möchte. Fehlt er, steht ein sichtbarer Platzhalter. */
+type Auswahl = { id: string; name: string; hinweis?: string };
 
 const anfang: FormularStand = { status: "bereit" };
 
@@ -67,6 +69,7 @@ function Feld({
   hinweis,
   autoComplete,
   inputMode,
+  beschriebenVon,
   onEingabe,
 }: {
   id: string;
@@ -85,6 +88,8 @@ function Feld({
   hinweis?: ReactNode;
   autoComplete?: string;
   inputMode?: "text" | "tel" | "email";
+  /** id einer Meldung oder Überschrift außerhalb des Felds, die für dieses Feld mitgilt. */
+  beschriebenVon?: string;
   onEingabe: (name: string, wert: string) => void;
 }) {
   const gemeinsam = {
@@ -95,7 +100,7 @@ function Feld({
     defaultValue: vorgabe,
     required: pflicht,
     "aria-invalid": fehler || markiert ? true : undefined,
-    "aria-describedby": [fehler ? `${id}-fehler` : "", hinweis ? `${id}-hinweis` : ""]
+    "aria-describedby": [fehler ? `${id}-fehler` : "", beschriebenVon ?? "", hinweis ? `${id}-hinweis` : ""]
       .filter(Boolean)
       .join(" ") || undefined,
     autoComplete,
@@ -128,7 +133,7 @@ function Feld({
           <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} />
         </svg>
       </div>
-      <p className="feld__fehler" id={`${id}-fehler`} role="alert">
+      <p className="feld__fehler" id={`${id}-fehler`}>
         {fehler ? (
           <>
             <Zeichen name="warnung" />
@@ -163,6 +168,8 @@ export function Anfrageformular({
   // Erst wenn hier im Browser eine Leistung gewählt wird, blenden die übrigen Felder weich ein.
   // Ist die Leistung beim Laden schon gewählt, stehen sie sofort da.
   const [enthuellt, setEnthuellt] = useState(false);
+  // Die gewählte Leistung, sobald sie hier im Browser gewechselt wird: Der Hinweis unter der Nachricht folgt ihr.
+  const [gewechselt, setGewechselt] = useState<string | null>(null);
   // Im Browser true, beim Vorab-Rendern false: So bleibt die Prüfung des Browsers ohne Skript erhalten.
   const mitSkript = useSyncExternalStore(
     () => () => {},
@@ -271,11 +278,17 @@ export function Anfrageformular({
 
   const dateiFeld = bewerbung ? "lebenslauf" : "foto";
   const gewaehlt = werte[bewerbung ? "stelle" : "leistung"] ?? vorauswahl ?? "";
-  // Die freiwilligen Angaben klappen von selbst auf, wenn dort etwas steht oder etwas nicht stimmt.
-  const mehr = mehrOffen || Boolean(fehler[dateiFeld]) || Boolean(werte.ort);
+  // Der Ort klappt von selbst auf, wenn dort schon etwas steht.
+  const mehr = mehrOffen || Boolean(werte.ort);
+  const leistung = bewerbung ? undefined : auswahl.find((a) => a.id === (gewechselt ?? gewaehlt));
+  // Wie viele Angaben nach der Prüfung im Browser noch fehlen. Die Zahl sinkt, während man sie nachträgt.
+  const fehlt = Object.keys(eigeneFehler).length;
 
-  const leistungGewaehlt = () => {
+  const kontaktBezug = fehler.kontakt ? `${id}-kontakt-fehler` : bewerbung ? `${id}-kontakt-hinweis` : undefined;
+
+  const leistungGewaehlt = (wert: string) => {
     setEnthuellt(true);
+    setGewechselt(wert);
     setEigeneFehler((f) => {
       if (!f.leistung) return f;
       const neu = { ...f };
@@ -287,20 +300,21 @@ export function Anfrageformular({
   const datei = (
     <div className="feld-datei" data-fehler={fehler[dateiFeld] ? "true" : undefined}>
       <label className="formular__beschriftung" htmlFor={`${id}-datei`}>
-        {bewerbung ? "Lebenslauf hochladen (freiwillig)" : "Foto hochladen"}
+        {bewerbung ? "Lebenslauf hochladen (freiwillig)" : "Foto hinzufügen (freiwillig)"}
       </label>
       <input
         id={`${id}-datei`}
         type="file"
         name={dateiFeld}
         accept={bewerbung ? ".pdf,.doc,.docx,.odt,image/*" : "image/*"}
-        aria-describedby={`${id}-datei-hinweis`}
+        aria-invalid={fehler[dateiFeld] ? true : undefined}
+        aria-describedby={`${fehler[dateiFeld] ? `${id}-datei-fehler ` : ""}${id}-datei-hinweis`}
         onChange={(e) => dateiGewaehlt(e.currentTarget)}
       />
       <p className="feld__hinweis" id={`${id}-datei-hinweis`}>
         {bewerbung ? "PDF, Word oder Foto, höchstens 3,5 MB." : "Zum Beispiel vom Zählerschrank. Höchstens 3,5 MB."}
       </p>
-      <p className="feld__fehler" role="alert">
+      <p className="feld__fehler" id={`${id}-datei-fehler`}>
         {fehler[dateiFeld] ? (
           <>
             <Zeichen name="warnung" />
@@ -355,8 +369,8 @@ export function Anfrageformular({
               defaultValue={gewaehlt}
               required
               aria-invalid={fehler.leistung ? true : undefined}
-              aria-describedby={fehler.leistung ? `${id}-leistung-fehler` : undefined}
-              onChange={leistungGewaehlt}
+              aria-describedby={`${fehler.leistung ? `${id}-leistung-fehler ` : ""}${id}-leistung-vorab`}
+              onChange={(e) => leistungGewaehlt(e.currentTarget.value)}
             >
               <option value="" disabled>
                 Bitte wählen
@@ -374,13 +388,20 @@ export function Anfrageformular({
             <span className="feld__linie" aria-hidden="true" />
             <Zeichen name="winkel" className="feld__winkel" />
           </div>
-          <p className="feld__fehler" id={`${id}-leistung-fehler`} role="alert">
+          <p className="feld__fehler" id={`${id}-leistung-fehler`}>
             {fehler.leistung ? (
               <>
                 <Zeichen name="warnung" />
                 <span>{fehler.leistung}</span>
               </>
             ) : null}
+          </p>
+          {/* Steht nur da, solange nichts gewählt ist (formular.css): sagt, wie kurz der Rest ist. */}
+          <p className="feld__hinweis formular__vorab" id={`${id}-leistung-vorab`}>
+            Danach nur noch Ihre Nachricht, Ihr Name und wie wir Sie erreichen.
+          </p>
+          <p className="nur-vorlesen" role="status">
+            {enthuellt ? "Die weiteren Felder stehen jetzt darunter." : ""}
           </p>
         </div>
       )}
@@ -395,8 +416,16 @@ export function Anfrageformular({
           vorgabe={werte.nachricht}
           fehler={fehler.nachricht}
           gueltig={gueltig.nachricht}
+          hinweis={
+            leistung ? (
+              (leistung.hinweis ?? <Offen>{`Hinweis des Betriebs: was bei ${leistung.name} in die Nachricht gehört`}</Offen>)
+            ) : undefined
+          }
           onEingabe={eingabe}
         />
+
+        {/* Das Foto steht offen: Es spart die meisten Rückfragen. */}
+        {bewerbung ? null : datei}
 
         <Feld
           id={`${id}-name`}
@@ -410,53 +439,60 @@ export function Anfrageformular({
           onEingabe={eingabe}
         />
 
-        <div className="formular__zeile">
-          <Feld
-            id={`${id}-telefon`}
-            name="telefon"
-            beschriftung="Telefon"
-            art="tel"
-            inputMode="tel"
-            zusatz=""
-            markiert={Boolean(fehler.kontakt)}
-            vorgabe={werte.telefon}
-            fehler={fehler.telefon}
-            gueltig={gueltig.telefon}
-            autoComplete="tel"
-            onEingabe={eingabe}
-          />
-          <Feld
-            id={`${id}-email`}
-            name="email"
-            beschriftung="E-Mail"
-            art="email"
-            inputMode="email"
-            zusatz=""
-            markiert={Boolean(fehler.kontakt)}
-            vorgabe={werte.email}
-            fehler={fehler.email}
-            gueltig={gueltig.email}
-            autoComplete="email"
-            onEingabe={eingabe}
-          />
-        </div>
-        {fehler.kontakt ? (
-          <p className="feld__fehler feld__fehler--gruppe" role="alert">
-            <Zeichen name="warnung" />
-            <span>{fehler.kontakt}</span>
-          </p>
-        ) : (
-          <p className="feld__hinweis feld__hinweis--gruppe">Eines von beiden genügt: Telefon oder E-Mail.</p>
-        )}
+        <fieldset className="formular__gruppe formular__kontakt">
+          {bewerbung ? null : <legend id={`${id}-kontakt`}>Wie erreichen wir Sie? Eines genügt.</legend>}
+          <div className="formular__zeile">
+            <Feld
+              id={`${id}-telefon`}
+              name="telefon"
+              beschriftung="Telefon"
+              art="tel"
+              inputMode="tel"
+              zusatz=""
+              markiert={Boolean(fehler.kontakt)}
+              vorgabe={werte.telefon}
+              fehler={fehler.telefon}
+              gueltig={gueltig.telefon}
+              autoComplete="tel"
+              beschriebenVon={kontaktBezug}
+              onEingabe={eingabe}
+            />
+            <Feld
+              id={`${id}-email`}
+              name="email"
+              beschriftung="E-Mail"
+              art="email"
+              inputMode="email"
+              zusatz=""
+              markiert={Boolean(fehler.kontakt)}
+              vorgabe={werte.email}
+              fehler={fehler.email}
+              gueltig={gueltig.email}
+              autoComplete="email"
+              beschriebenVon={kontaktBezug}
+              onEingabe={eingabe}
+            />
+          </div>
+          {fehler.kontakt ? (
+            <p className="feld__fehler feld__fehler--gruppe" id={`${id}-kontakt-fehler`}>
+              <Zeichen name="warnung" />
+              <span>{fehler.kontakt}</span>
+            </p>
+          ) : bewerbung ? (
+            <p className="feld__hinweis feld__hinweis--gruppe" id={`${id}-kontakt-hinweis`}>
+              Eines von beiden genügt: Telefon oder E-Mail.
+            </p>
+          ) : null}
+        </fieldset>
 
         {bewerbung ? (
           datei
         ) : (
-          // Ort und Foto sind freiwillig und stehen eingeklappt: So bleibt das Formular bei fünf Angaben.
+          // Der Ort ist freiwillig und steht eingeklappt.
           <details className="formular__mehr" open={mehr} onToggle={(e) => setMehrOffen(e.currentTarget.open)}>
             <summary>
               <Zeichen name="plus" />
-              <span>Ort oder Foto ergänzen (freiwillig)</span>
+              <span>PLZ oder Ort ergänzen (freiwillig)</span>
             </summary>
             <div className="formular__mehr-innen">
               <Feld
@@ -466,11 +502,10 @@ export function Anfrageformular({
                 zusatz=""
                 vorgabe={werte.ort}
                 gueltig={gueltig.ort}
-                autoComplete="postal-code"
+                autoComplete="address-level2"
                 hinweis="Hilft uns bei der Einsatzplanung."
                 onEingabe={eingabe}
               />
-              {datei}
             </div>
           </details>
         )}
@@ -483,6 +518,7 @@ export function Anfrageformular({
               value="ja"
               defaultChecked={werte.einwilligung === "ja"}
               required
+              aria-invalid={fehler.einwilligung ? true : undefined}
               aria-describedby={fehler.einwilligung ? `${id}-einwilligung-fehler` : undefined}
               onChange={() =>
                 setEigeneFehler((f) => {
@@ -498,7 +534,7 @@ export function Anfrageformular({
               verarbeitet werden. Näheres steht in der <Link href="/datenschutz">Datenschutzerklärung</Link>.
             </span>
           </label>
-          <p className="feld__fehler" id={`${id}-einwilligung-fehler`} role="alert">
+          <p className="feld__fehler" id={`${id}-einwilligung-fehler`}>
             {fehler.einwilligung ? (
               <>
                 <Zeichen name="warnung" />
@@ -517,7 +553,7 @@ export function Anfrageformular({
           className="formular__status"
           role="status"
           aria-live="polite"
-          data-art={fertig ? "erfolg" : stand.status === "fehler" && stand.meldung ? "fehler" : undefined}
+          data-art={fertig ? "erfolg" : fehlt > 0 || (stand.status === "fehler" && stand.meldung) ? "fehler" : undefined}
         >
           {fertig ? (
             <>
@@ -526,6 +562,13 @@ export function Anfrageformular({
                 {bewerbung
                   ? "Ihre Bewerbung ist angekommen. Wir melden uns bei Ihnen."
                   : "Ihre Anfrage ist angekommen. Wir melden uns bei Ihnen."}
+              </span>
+            </>
+          ) : fehlt > 0 ? (
+            <>
+              <Zeichen name="warnung" />
+              <span>
+                {fehlt === 1 ? "Es fehlt noch eine Angabe." : `Es fehlen noch ${fehlt} Angaben.`} Die Stellen sind markiert.
               </span>
             </>
           ) : stand.status === "fehler" && stand.meldung ? (

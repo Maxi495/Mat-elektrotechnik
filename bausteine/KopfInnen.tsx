@@ -312,7 +312,7 @@ export function KopfInnen({
           <a className="knopf knopf--zweit" href={telefon.href}>
             <span className="knopf__text">Jetzt anrufen</span>
           </a>
-          <Link className="knopf knopf--weiss" href={anfrage}>
+          <Link className="knopf knopf--weiss" href={anfrage} onClick={() => setHandyOffen(false)}>
             <span className="knopf__text">Anfrage stellen</span>
           </Link>
         </div>

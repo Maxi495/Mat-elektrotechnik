@@ -14,7 +14,7 @@ import { Zeichen } from "./Zeichen";
 export function Anfrageseite({ leistung }: { leistung?: Leistung }) {
   return (
     <Seite>
-      <div className="anfrageseite">
+      <div className="anfrageseite" id="anfrage">
         <div className="anfrageseite__innen">
           <header className="anfrageseite__kopf">
             <h1>Ihre Anfrage</h1>
@@ -22,7 +22,7 @@ export function Anfrageseite({ leistung }: { leistung?: Leistung }) {
           </header>
 
           <Anfrageformular
-            auswahl={leistungen.map((l) => ({ id: l.id, name: l.name }))}
+            auswahl={leistungen.map((l) => ({ id: l.id, name: l.name, hinweis: l.anfrageHinweis }))}
             vorauswahl={leistung?.id}
           />
 

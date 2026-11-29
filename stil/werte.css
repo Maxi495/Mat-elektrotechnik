@@ -89,6 +89,10 @@
   --f-text: var(--text);
   --f-leise: var(--text-leise);
   --f-linie: var(--linie);
+  /* Rand von Eingabefeldern: mindestens 3:1 zum Grund, damit man das Feld als Feld erkennt (--linie reicht dafür nicht). */
+  --f-feldrand: #8C8C8C;
+  /* Rand eines fehlerhaften Felds. Bei "Licht aus" heller, weil --fehler auf Anthrazit zu dunkel ist. */
+  --f-fehlerrand: var(--fehler);
   /* Textlinks: auf hellem Grund rot. Auf Anthrazit helle Schrift mit roter Linie,
      weil Rot auf Anthrazit nur für Linien, Symbole und große Schrift reicht (Design.md, 3.4). */
   --f-verweis: var(--rot);
@@ -114,6 +118,8 @@
 
 [data-licht="aus"] {
   --f-verweis: var(--text-dunkel);
+  --f-feldrand: #747C88;
+  --f-fehlerrand: #FF8A9B;
 }
 
 @media (max-width: 767px) {

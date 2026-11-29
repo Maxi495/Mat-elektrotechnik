@@ -405,7 +405,7 @@ export function Anfrage({
             <h2 data-zeilen>{titel}</h2>
             {text ? <p className="vorspann">{text}</p> : null}
           </header>
-          <Anfrageformular auswahl={leistungen.map((l) => ({ id: l.id, name: l.name }))} vorauswahl={vorauswahl} />
+          <Anfrageformular auswahl={leistungen.map((l) => ({ id: l.id, name: l.name, hinweis: l.anfrageHinweis }))} vorauswahl={vorauswahl} />
         </div>
         <aside className="anfrage__seite" aria-label="Direkter Kontakt">
           <Direktkontakt />
