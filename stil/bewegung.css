@@ -288,10 +288,6 @@
     transition-delay: 0s !important;
   }
 
-  .js .endstueck {
-    clip-path: none;
-  }
-
   .zeiger {
     display: none !important;
   }

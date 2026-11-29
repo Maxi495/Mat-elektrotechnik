@@ -5,10 +5,10 @@ import type { CSSProperties } from "react";
 
 import {
   Ablauf,
-  Anfrage,
   Bewertungsreihe,
   Gebiet,
   Gesamtnote,
+  Kontaktwege,
   Sicherungsreihe,
   Vertrauensleiste,
   Zielgruppen,
@@ -70,7 +70,7 @@ export default function Startseite() {
             Privatkunden, Gewerbe und Hausverwaltungen.
           </p>
           <div className="reihe-knoepfe">
-            <KnopfLink href="#anfrage">Anfrage stellen</KnopfLink>
+            <KnopfLink href="/anfrage">Anfrage stellen</KnopfLink>
             <KnopfLink href="#leistungen" art="zweit">
               Leistungen ansehen
             </KnopfLink>
@@ -212,11 +212,14 @@ export default function Startseite() {
         </div>
       </section>
 
-      {/* 11. Abschluss: kurzes Anfrageformular, Telefon */}
-      <Anfrage
+      {/*
+        11. Abschluss: Weg zur Anfrage und direkter Kontakt. Das Formular steht seit 29.11.2026 auf einer eigenen Seite (/anfrage).
+        Kein rotes Band wie auf den anderen Seiten: Direkt darüber steht schon die rote Karte zur Karriere.
+      */}
+      <Kontaktwege
         titel="Sagen Sie uns, was Sie vorhaben"
         text="Wir melden uns bei Ihnen und beraten Sie. Die Beratung ist kostenlos."
-        kurz
+        ende
       />
     </Seite>
   );

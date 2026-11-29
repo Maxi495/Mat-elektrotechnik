@@ -703,13 +703,42 @@ html:not(.js) .sicherung {
   justify-content: center;
 }
 
-.mitte .verbindung {
-  justify-items: center;
+/* Bestätigung auf der Danke-Seite: ein Haken im Kreis, der sich einmal zeichnet */
+.angekommen {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--erfolg) 12%, transparent);
+  color: var(--erfolg);
 }
 
-.mitte .verbindung__text {
-  max-width: none;
-  white-space: nowrap;
+[data-licht="aus"] .angekommen {
+  color: #fff;
+}
+
+.angekommen svg {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .angekommen path {
+    stroke-dasharray: 1;
+    animation: haken-zeichnen var(--d-gross) var(--k-strom) 200ms backwards;
+  }
+}
+
+@keyframes haken-zeichnen {
+  from {
+    stroke-dashoffset: 1;
+  }
 }
 
 .naechste-schritte {
@@ -903,4 +932,127 @@ html:not(.js) .sicherung {
 .ueberblick .hakenliste {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: var(--a-4) var(--a-6);
+}
+
+/* ---------- Anfrage-Seite (/anfrage): nur das Formular ---------- */
+
+/*
+ * Ruhiger Rahmen: In der Kopfzeile bleiben Logo und Telefon. Menü, Knopf "Anfrage stellen", Leitung,
+ * feste Leiste am Handy und die große Fußzeile entfallen. Impressum und Datenschutz stehen klein am Ende der Seite.
+ * Browser ohne :has() zeigen den gewohnten Rahmen.
+ */
+body:has(.anfrageseite) :is(.kopf__nav, .kopf__anfrage, .kopf__menueknopf, .handyleiste, .leitung, .fuss) {
+  display: none;
+}
+
+body:has(.anfrageseite) .kopf__telefon {
+  margin-left: auto;
+}
+
+/* Ohne feste Leiste braucht die Seite am Handy keinen Platz dafür. */
+body:has(.anfrageseite) {
+  padding-bottom: 0;
+}
+
+.anfrageseite {
+  position: relative;
+  z-index: var(--z-inhalt);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--a-8);
+  /* Füllt mit der Kopfzeile genau den Bildschirm: Die erste Frage steht ohne Scrollen da, die Links am unteren Rand. */
+  min-height: calc(100svh - var(--kopf-hoehe));
+  padding: clamp(32px, 7vh, 88px) var(--rand) calc(var(--a-5) + env(safe-area-inset-bottom));
+  background: var(--f-grund);
+}
+
+.anfrageseite__innen {
+  display: grid;
+  align-content: start;
+  gap: var(--a-6);
+  width: min(100%, 35rem);
+  margin-inline: auto;
+}
+
+.anfrageseite__kopf {
+  display: grid;
+  gap: var(--a-3);
+}
+
+.anfrageseite h1 {
+  font-size: clamp(2rem, 3vw + 1.375rem, 3.25rem);
+}
+
+.anfrageseite .vorspann {
+  max-width: none;
+  font-size: var(--gr-text);
+  color: var(--f-leise);
+  text-wrap: pretty;
+}
+
+/* Auf dieser Seite füllt der Knopf am Handy die Breite: ein klares Ende des Formulars. */
+.anfrageseite .formular__fuss .knopf {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .anfrageseite .formular__fuss .knopf {
+    width: auto;
+  }
+}
+
+.anfrageseite__telefon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--a-1) var(--a-3);
+  padding-top: var(--a-5);
+  border-top: 1px solid var(--f-linie);
+  color: var(--f-leise);
+}
+
+.anfrageseite__telefon a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--a-2);
+  min-height: var(--antippen);
+  color: var(--f-titel);
+  font-weight: 600;
+  border-radius: var(--r-klein);
+}
+
+.anfrageseite__telefon .zeichen {
+  width: 20px;
+  height: 20px;
+  color: var(--rot);
+}
+
+@media (hover: hover) {
+  .anfrageseite__telefon a:hover,
+  .anfrageseite__fuss a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--rot);
+    text-underline-offset: 0.25em;
+  }
+}
+
+.anfrageseite__telefon a:active,
+.anfrageseite__fuss a:active {
+  color: var(--rot-dunkel);
+}
+
+.anfrageseite__fuss {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--a-1) var(--a-5);
+  color: var(--f-leise);
+  font-size: var(--gr-klein);
+}
+
+.anfrageseite__fuss a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--antippen);
+  border-radius: var(--r-klein);
 }

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { Anfrage, Fragen, Gebiet } from "@/bausteine/Abschnitte";
+import { Fragen, Gebiet, Kontaktwege } from "@/bausteine/Abschnitte";
 import { Offen } from "@/bausteine/Fliesstext";
-import { Abschnitt, JsonLd, Seite, Seitenkopf } from "@/bausteine/Geruest";
+import { Abschlussband, Abschnitt, JsonLd, Seite, Seitenkopf } from "@/bausteine/Geruest";
 import { KnopfLink } from "@/bausteine/Knopf";
 import { adresszeile, firma, offen } from "@/daten/firma";
 import { fragenLd, seitenMeta } from "@/lib/seo";
@@ -35,7 +35,7 @@ const fragen = [
   },
 ];
 
-/** Kontakt. Abschnitte: Informationsarchitektur.md, 7.7. */
+/** Kontakt. Abschnitte: Informationsarchitektur.md, 7.7. Das Formular selbst steht seit 29.11.2026 auf /anfrage. */
 export default function Kontakt() {
   return (
     <Seite>
@@ -51,8 +51,11 @@ export default function Kontakt() {
         }
       />
 
-      {/* 2. Links das Anfrageformular, rechts Telefon, E-Mail, Adresse, Erreichbarkeit */}
-      <Anfrage titel="Ihre Anfrage an Mat-Elektrotechnik" />
+      {/* 2. Links der Weg zur Anfrage-Seite, rechts Telefon, E-Mail, Adresse, Erreichbarkeit */}
+      <Kontaktwege
+        titel="Ihre Anfrage an Mat-Elektrotechnik"
+        text="Schreiben Sie uns, was Sie vorhaben. Wir melden uns und beraten Sie."
+      />
 
       {/* 3. Karte und Anfahrt */}
       <Abschnitt
@@ -80,6 +83,12 @@ export default function Kontakt() {
         <Fragen fragen={fragen} />
         <JsonLd daten={fragenLd(fragen)} />
       </Abschnitt>
+
+      {/* 5. Abschluss mit Weg zur Anfrage */}
+      <Abschlussband
+        titel="Sagen Sie uns, was Sie vorhaben"
+        text="Wir melden uns bei Ihnen und beraten Sie. Die Beratung ist kostenlos."
+      />
     </Seite>
   );
 }

@@ -228,17 +228,10 @@ export function KopfInnen({
               <span>{telefon.anzeige}</span>
             </a>
 
-            {anfrage.startsWith("#") ? (
-              <a className="knopf knopf--haupt knopf--klein kopf__anfrage" href={anfrage} data-magnet="">
-                <Zeichen name="stecker" className="knopf__stecker" />
-                <span className="knopf__text">Anfrage stellen</span>
-              </a>
-            ) : (
-              <Link className="knopf knopf--haupt knopf--klein kopf__anfrage" href={anfrage} data-magnet="">
-                <Zeichen name="stecker" className="knopf__stecker" />
-                <span className="knopf__text">Anfrage stellen</span>
-              </Link>
-            )}
+            <Link className="knopf knopf--haupt knopf--klein kopf__anfrage" href={anfrage} data-magnet="">
+              <Zeichen name="stecker" className="knopf__stecker" />
+              <span className="knopf__text">Anfrage stellen</span>
+            </Link>
 
             {/* Ohne Skript führt der Menüknopf zur Fußzeile, in der alle Links stehen. */}
             <a
@@ -319,15 +312,9 @@ export function KopfInnen({
           <a className="knopf knopf--zweit" href={telefon.href}>
             <span className="knopf__text">Jetzt anrufen</span>
           </a>
-          {anfrage.startsWith("#") ? (
-            <a className="knopf knopf--weiss" href={anfrage} onClick={() => setHandyOffen(false)}>
-              <span className="knopf__text">Anfrage stellen</span>
-            </a>
-          ) : (
-            <Link className="knopf knopf--weiss" href={anfrage}>
-              <span className="knopf__text">Anfrage stellen</span>
-            </Link>
-          )}
+          <Link className="knopf knopf--weiss" href={anfrage}>
+            <span className="knopf__text">Anfrage stellen</span>
+          </Link>
         </div>
       </div>
     </>

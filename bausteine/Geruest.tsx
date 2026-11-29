@@ -178,14 +178,20 @@ export function Seitenkopf({
   );
 }
 
-/** Abschluss-Band (Design.md, 9.14): volle Breite in Mat-Rot, vor der Fußzeile auf Seiten ohne eigenes Formular. */
+/**
+ * Abschluss-Band (Design.md, 9.14): volle Breite in Mat-Rot, vor der Fußzeile.
+ * Seit 29.11.2026 endet jede Seite so, denn das Anfrageformular steht auf einer eigenen Seite (/anfrage).
+ * `ziel` wählt dort die Leistung vor, zum Beispiel "/anfrage/wallbox".
+ */
 export function Abschlussband({
   titel,
   text,
+  ziel = "/anfrage",
   children,
 }: {
   titel: string;
   text?: ReactNode;
+  ziel?: string;
   children?: ReactNode;
 }) {
   return (
@@ -198,7 +204,7 @@ export function Abschlussband({
         {text ? <p>{text}</p> : null}
         <div className="reihe-knoepfe">
           {children ?? (
-            <KnopfLink href="/kontakt" art="weiss">
+            <KnopfLink href={ziel} art="weiss">
               Anfrage stellen
             </KnopfLink>
           )}

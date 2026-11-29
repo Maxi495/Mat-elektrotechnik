@@ -61,6 +61,21 @@ Zugangsdaten stehen nie im Code.
 - **Fehlende Inhalte:** stehen auf der Seite sichtbar als `[OFFEN: ...]`. Suche im Code nach `OFFEN` oder `offen(`.
 - **Google-Bewertungen:** stehen in `daten/bewertungen.ts` in der Liste `googleBewertungen`, im Wortlaut aus dem Google-Profil (Stand in `daten/firma.ts`, `google.stand`). Die Seite holt nichts von Google nach. Eine neue Bewertung kommt von Hand dazu: Name und Text unverändert übernehmen, Leistung zuordnen, das Profilbild als WebP mit 96 × 96 px nach `bilder/bewertungen/` legen. Ohne eigenes Bild `bild: null` und bei `farbe` den Farbton des Buchstaben-Bilds eintragen. Danach `google.anzahl`, `google.note` und `google.stand` anpassen.
 
+## Anfrage
+
+Die Anfrage steht auf einer eigenen Seite, `/anfrage`. So wollte es der Auftraggeber am 29.11.2026: schlicht, und zuerst wählt man die Leistung.
+
+- **Ablauf:** Die Seite beginnt mit der einen Frage "Worum geht es?". Die Antwort kommt aus einem Auswahlfeld des Browsers, am Handy öffnet es die gewohnte Liste des Geräts. Erst danach erscheinen Nachricht, Name, Telefon oder E-Mail und die Einwilligung. Ort und Foto sind freiwillig und stehen eingeklappt.
+- **Ohne Skript:** Das Erscheinen der Felder regelt allein das Stylesheet (`stil/formular.css`): Das Auswahlfeld ist Pflicht, leer gilt es dem Browser als ungültig, und daran hängt eine Regel mit `:has()`. Browser ohne `:has()` zeigen sofort alle Felder. Abgeschickt wird auch ohne Skript, die Server-Funktion in `app/aktionen.ts` prüft alles noch einmal.
+- **Vorgewählte Leistung:** `/anfrage/[leistung]`, eine fertige Seite je Leistung. Dorthin führen die Knöpfe auf den Leistungsseiten. Diese Seiten stehen weder in Suchmaschinen noch in der Sitemap, als Hauptadresse gilt `/anfrage`.
+- **Ruhiger Rahmen:** Auf den Anfrage-Seiten bleiben in der Kopfzeile nur Logo und Telefon. Menü, Leitung, feste Leiste am Handy und große Fußzeile blendet `stil/seiten.css` dort aus (Abschnitt "Anfrage-Seite"). Impressum und Datenschutz stehen klein am Ende der Seite.
+- **Wege zur Anfrage:** Knopf in Kopfzeile und Handyleiste (`lib/anfrageziel.ts`), das rote Abschlussband am Ende der Seiten (`Abschlussband` in `bausteine/Geruest.tsx`), der Kontakt-Abschnitt auf Startseite und Kontaktseite (`Kontaktwege` in `bausteine/Abschnitte.tsx`).
+- **Prüfen:** lokal mit `ANFRAGE_TESTMODUS=1` in `.env.local`. Dann geht keine Mail hinaus, die Nachricht steht im Protokoll des Servers.
+- **Abweichungen von den Vorgaben, alle vom 29.11.2026 auf Wunsch des Auftraggebers:**
+  - `Informationsarchitektur.md` (5.1, 7.7, Abschnitt 10) und die Prüfliste in `SEO-Optimierung.md` sahen das Formular auf `/kontakt` und am Ende von Startseite und Leistungsseiten vor. Dort steht jetzt ein Knopf, der zur Anfrage-Seite führt.
+  - `Design.md` (8.1, 9.12): Stecker und Steckdose am Ende der Leitung gibt es nicht mehr. Die Leitung endet im roten Band, auf der Startseite und den Karriere-Seiten im Knoten des letzten Abschnitts (`.abschnitt--ende` in `stil/leitung.css`). Die Danke-Seite zeigt statt der leuchtenden Steckdose einen Haken.
+  - `Design.md` (9.12): Die Leistung wählt man in einem Auswahlfeld statt über zehn Marken. Das Bewerbungsformular behält seine Marken.
+
 ## Karte des Einzugsgebiets
 
 Die Karte auf Startseite, "Über uns" und Kontakt ist eine eigene Karte. Sie lädt nichts von fremden Servern: keine Kacheln, keine Schrift, kein Kartendienst. Eine eingegebene Adresse verlässt den Browser nicht, gerechnet wird auf dem Gerät.

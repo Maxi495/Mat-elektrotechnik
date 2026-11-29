@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Verbindung } from "@/bausteine/Abschnitte";
 import { Offen } from "@/bausteine/Fliesstext";
 import { Seite } from "@/bausteine/Geruest";
 import { KnopfLink } from "@/bausteine/Knopf";
@@ -22,7 +21,11 @@ export default function Danke() {
     <Seite>
       <section className="abschnitt">
         <div className="rahmen mitte">
-          <Verbindung verbunden />
+          <span className="angekommen" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} />
+            </svg>
+          </span>
           <h1>Ihre Nachricht ist angekommen</h1>
           <p className="vorspann">Danke. So geht es jetzt weiter:</p>
           <ol className="naechste-schritte">

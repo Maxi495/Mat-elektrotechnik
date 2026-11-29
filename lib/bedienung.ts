@@ -106,7 +106,7 @@ function erscheinen(wurzel: ParentNode): Aufraeumen {
   // Für sie wacht deshalb das Elternelement.
   const ziele = new Map<Element, HTMLElement[]>();
   const beobachte = (el: HTMLElement) => {
-    const wache = el.matches(".bildrahmen, .endstueck") ? (el.parentElement ?? el) : el;
+    const wache = el.matches(".bildrahmen") ? (el.parentElement ?? el) : el;
     ziele.set(wache, [...(ziele.get(wache) ?? []), el]);
     waechter.observe(wache);
   };

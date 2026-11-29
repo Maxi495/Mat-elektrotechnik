@@ -2,17 +2,17 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { adresszeile, erreichbarkeitText, firma, offen } from "@/daten/firma";
-import { ablaufDauerHinweis, leistungen, leistungNachId, type Leistung } from "@/daten/leistungen";
+import { ablaufDauerHinweis, leistungen, leistungNachId } from "@/daten/leistungen";
 import { orte } from "@/daten/orte";
 import kartenStandbild from "@/bilder/karte-einzugsgebiet.webp";
 import type { Bewertung } from "@/daten/bewertungen";
 import { teamgroesse } from "@/daten/team";
 import { zielgruppen } from "@/daten/zielgruppen";
-import { Anfrageformular } from "./Anfrageformular";
 import { Fliesstext, Offen, teile } from "./Fliesstext";
 import { Gebietskarte } from "./Gebietskarte";
 import { nr } from "./Geruest";
 import { Bewertungskarte } from "./Karten";
+import { KnopfLink } from "./Knopf";
 import { Kippschalter, Sterne, Zeichen, type ZeichenArt } from "./Zeichen";
 
 /* ------------------------------------------------------------------ Vertrauensleiste */
@@ -343,38 +343,9 @@ export function Gebiet() {
   );
 }
 
-/* ------------------------------------------------------------------ Anfrage */
+/* ------------------------------------------------------------------ Kontakt */
 
-/**
- * Stecker vor Steckdose: das Ende der Leitung (Design.md, 8.1).
- * Nach dem Absenden fährt der Stecker hinein, die Dose leuchtet, darunter steht "Verbunden. Wir melden uns."
- */
-export function Verbindung({ verbunden = false }: { verbunden?: boolean }) {
-  return (
-    <div className="verbindung" data-erscheint data-verbunden={verbunden ? "true" : undefined} aria-hidden={verbunden ? undefined : "true"}>
-      <div className="verbindung__bild" aria-hidden="true">
-        <span className="verbindung__schein" />
-        <svg className="verbindung__dose" viewBox="0 0 132 92">
-          <path d="M30 14a36 36 0 0 0 72 0" />
-          <path d="M52 50h28" />
-          <path d="M66 50v30" />
-          <path d="M48 80h36" />
-        </svg>
-        <svg className="verbindung__stecker" viewBox="0 0 132 96">
-          <path d="M66 -64V22" />
-          <path d="M42 32a10 10 0 0 1 10-10h28a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10H52a10 10 0 0 1-10-10z" />
-          <path d="M54 62v24" />
-          <path d="M78 62v24" />
-        </svg>
-      </div>
-      <p className="verbindung__text" hidden={!verbunden}>
-        Verbunden. Wir melden uns.
-      </p>
-    </div>
-  );
-}
-
-/** Direkter Kontakt neben dem Formular: Telefon, Erreichbarkeit, E-Mail. */
+/** Direkter Kontakt neben Bewerbung und Kontakt-Abschnitt: Telefon, Erreichbarkeit, E-Mail, Adresse. */
 export function Direktkontakt() {
   return (
     <div className="stapel">
@@ -410,40 +381,27 @@ export function Direktkontakt() {
 }
 
 /**
- * Anfrage-Abschnitt (Design.md, 9.12): links das Formular, rechts Telefon, Erreichbarkeit
- * und die Steckdose mit schwebendem Stecker. Hier endet die Leitung.
+ * Kontakt-Abschnitt: links der Weg zur Anfrage-Seite, rechts Telefon, Erreichbarkeit, E-Mail und Adresse.
+ * Steht auf der Kontaktseite und am Ende der Startseite. Bis 29.11.2026 stand hier das Formular selbst,
+ * daneben Stecker und Steckdose (Design.md, 9.12).
+ *
+ * `ende`: Der Abschnitt ist der letzte der Seite, die Leitung endet in seinem Knoten (leitung.css).
  */
-export function Anfrage({
-  titel,
-  text,
-  vorauswahl,
-  kurz,
-}: {
-  titel: string;
-  text?: ReactNode;
-  vorauswahl?: Leistung["id"];
-  kurz?: boolean;
-}) {
+export function Kontaktwege({ titel, text, ende }: { titel: string; text?: ReactNode; ende?: boolean }) {
   return (
-    <section className="abschnitt anfrage anfrage--mit-leitung" id="anfrage">
-      <div className="endstueck" data-erscheint aria-hidden="true">
-        <span className="endstueck__weg" />
-        <span className="endstueck__bogen" />
-      </div>
+    <section className={`abschnitt${ende ? " abschnitt--ende" : ""}`} id="anfrage">
+      <span className="abschnitt__knoten knoten" data-knoten aria-hidden="true" />
       <div className="rahmen anfrage__raster">
         <div>
           <header className="abschnitt__kopf" data-erscheint-kopf>
             <h2 data-zeilen>{titel}</h2>
             {text ? <p className="vorspann">{text}</p> : null}
           </header>
-          <Anfrageformular
-            auswahl={leistungen.map((l) => ({ id: l.id, name: l.name, zeichen: l.zeichen }))}
-            vorauswahl={vorauswahl}
-            kurz={kurz}
-          />
+          <div className="reihe-knoepfe">
+            <KnopfLink href="/anfrage">Anfrage stellen</KnopfLink>
+          </div>
         </div>
         <aside className="anfrage__seite" aria-label="Direkter Kontakt">
-          <Verbindung />
           <Direktkontakt />
           <p className="klein">
             <Offen>{`übliche Rückmeldezeit auf Anfragen`}</Offen>

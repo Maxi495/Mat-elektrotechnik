@@ -1,4 +1,4 @@
-import { Direktkontakt, Verbindung } from "./Abschnitte";
+import { Direktkontakt } from "./Abschnitte";
 import { Anfrageformular } from "./Anfrageformular";
 import { Offen } from "./Fliesstext";
 import { offeneStellen } from "@/daten/stellen";
@@ -18,11 +18,8 @@ export function Bewerbung({
   vorauswahl?: StelleId;
 }) {
   return (
-    <section className="abschnitt anfrage anfrage--mit-leitung" id="bewerbung">
-      <div className="endstueck" data-erscheint aria-hidden="true">
-        <span className="endstueck__weg" />
-        <span className="endstueck__bogen" />
-      </div>
+    <section className="abschnitt abschnitt--ende" id="bewerbung">
+      <span className="abschnitt__knoten knoten" data-knoten aria-hidden="true" />
       <div className="rahmen anfrage__raster">
         <div>
           <header className="abschnitt__kopf" data-erscheint-kopf>
@@ -36,7 +33,6 @@ export function Bewerbung({
           />
         </div>
         <aside className="anfrage__seite" aria-label="Direkter Kontakt">
-          <Verbindung />
           <Direktkontakt />
           <p className="klein">
             <Offen>Ansprechperson für Bewerbungen</Offen>

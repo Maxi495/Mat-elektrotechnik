@@ -62,24 +62,21 @@
 }
 
 /*
- * Die Leitung endet im Stecker an der Anfrage (Design.md, 8.1). Abschnitte, die auf der Kontaktseite
- * danach noch folgen, liegen über dem Kanal und tragen keinen Knoten: So beginnt keine zweite Linie.
+ * Seiten mit Bewerbungsformular haben am Ende kein rotes Band. Dort endet die Leitung im Knoten des letzten
+ * Abschnitts: Der Abschnitt deckt den Kanal unterhalb seines Knotens mit seinem eigenen Grund zu.
+ * (Bis 29.11.2026 endete sie in Stecker und Steckdose neben dem Formular, Design.md, 8.1.)
  */
-.anfrage ~ .abschnitt {
-  z-index: var(--z-inhalt);
-}
-
-.anfrage ~ .abschnitt > .abschnitt__knoten {
-  display: none;
-}
-
-@media (max-width: 1023px) {
-  .anfrage ~ .abschnitt .abschnitt__kopf > :is(h1, h2):first-child {
-    padding-left: 0;
-  }
-
-  .anfrage ~ .abschnitt .abschnitt__kopf > :is(h1, h2):first-child::before {
-    content: none;
+@media (min-width: 1024px) {
+  .abschnitt--ende::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--leitung-x) - 6px);
+    top: calc(var(--knoten-oben, var(--abschnitt)) + var(--gr-h2) * 0.54 + 5px);
+    bottom: 0;
+    width: 14px;
+    background: inherit;
+    z-index: 2;
+    pointer-events: none;
   }
 }
 

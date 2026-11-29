@@ -40,15 +40,9 @@ export function Handyleiste({ telefon }: { telefon: string }) {
       <a className="knopf knopf--zweit" href={telefon}>
         <span className="knopf__text">Jetzt anrufen</span>
       </a>
-      {ziel.startsWith("#") ? (
-        <a className="knopf knopf--haupt" href={ziel}>
-          <span className="knopf__text">Anfrage stellen</span>
-        </a>
-      ) : (
-        <Link className="knopf knopf--haupt" href={ziel}>
-          <span className="knopf__text">Anfrage stellen</span>
-        </Link>
-      )}
+      <Link className="knopf knopf--haupt" href={ziel}>
+        <span className="knopf__text">Anfrage stellen</span>
+      </Link>
     </div>
   );
 }

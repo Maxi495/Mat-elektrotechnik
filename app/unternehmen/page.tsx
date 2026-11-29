@@ -77,7 +77,7 @@ export default function UeberUns() {
         bildAlt="Vier Mitarbeiter von Mat-Elektrotechnik vor dem Firmengebäude in Germering, daneben die Firmenfahrzeuge"
       >
         <div className="reihe-knoepfe">
-          <KnopfLink href="/kontakt">Anfrage stellen</KnopfLink>
+          <KnopfLink href="/anfrage">Anfrage stellen</KnopfLink>
         </div>
       </Seitenkopf>
 
@@ -190,7 +190,7 @@ export default function UeberUns() {
         titel="Wir sind für Sie da und freuen uns auf Ihre Nachricht"
         text="Sie haben ein Vorhaben oder möchten bei uns arbeiten? Beides beginnt mit einem Klick."
       >
-        <KnopfLink href="/kontakt" art="weiss">
+        <KnopfLink href="/anfrage" art="weiss">
           Anfrage stellen
         </KnopfLink>
         <Link href="/karriere">Zum Team gehören</Link>

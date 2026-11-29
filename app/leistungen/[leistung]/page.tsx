@@ -4,10 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 
-import { Ablauf, Anfrage, Bewertungsreihe, Fragen } from "@/bausteine/Abschnitte";
+import { Ablauf, Bewertungsreihe, Fragen } from "@/bausteine/Abschnitte";
 import { Schauhaus } from "@/bausteine/Schauhaus";
 import { Fliesstext, Offen } from "@/bausteine/Fliesstext";
-import { Abschnitt, Brotkrumen, Hakenliste, JsonLd, Seite, Seitenkopf } from "@/bausteine/Geruest";
+import { Abschlussband, Abschnitt, Brotkrumen, Hakenliste, JsonLd, Seite, Seitenkopf } from "@/bausteine/Geruest";
 import { Leistungskarte, Referenzkarte } from "@/bausteine/Karten";
 import { KnopfLink } from "@/bausteine/Knopf";
 import { Zeichen } from "@/bausteine/Zeichen";
@@ -73,7 +73,7 @@ export default async function Leistungsseite({ params }: PageProps<"/leistungen/
   ];
   const knoepfe = (
     <div className="reihe-knoepfe">
-      <KnopfLink href="#anfrage">Anfrage stellen</KnopfLink>
+      <KnopfLink href={`/anfrage/${l.slug}`}>Anfrage stellen</KnopfLink>
       <KnopfLink href={firma.telefon.href} art="zweit">
         Jetzt anrufen
       </KnopfLink>
@@ -217,11 +217,11 @@ export default async function Leistungsseite({ params }: PageProps<"/leistungen/
         </div>
       </Abschnitt>
 
-      {/* 10. Anfrage mit vorausgewählter Leistung */}
-      <Anfrage
+      {/* 10. Weg zur Anfrage. Auf der Anfrage-Seite ist diese Leistung schon gewählt. */}
+      <Abschlussband
         titel={`Anfrage zu ${l.name} stellen`}
         text="Schreiben Sie uns, was Sie vorhaben. Ein Foto hilft bei der ersten Einschätzung."
-        vorauswahl={l.id}
+        ziel={`/anfrage/${l.slug}`}
       />
 
       <JsonLd daten={leistungLd(l)} />
