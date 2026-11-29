@@ -63,17 +63,17 @@ Zugangsdaten stehen nie im Code.
 
 ## Anfrage
 
-Die Anfrage steht auf einer eigenen Seite, `/anfrage`. So wollte es der Auftraggeber am 29.11.2026: schlicht, und zuerst wählt man die Leistung.
+Die Anfrage steht auf einer eigenen Seite, `/anfrage`, und zusätzlich als Abschnitt am Ende von Startseite, Leistungsübersicht, Leistungsseiten und Referenzen sowie auf `/kontakt`. Überall ist es dasselbe schlichte Formular. So wollte es der Auftraggeber am 29.11.2026: schlicht, und zuerst wählt man die Leistung.
 
-- **Ablauf:** Die Seite beginnt mit der einen Frage "Worum geht es?". Die Antwort kommt aus einem Auswahlfeld des Browsers, am Handy öffnet es die gewohnte Liste des Geräts. Erst danach erscheinen Nachricht, Name, Telefon oder E-Mail und die Einwilligung. Ort und Foto sind freiwillig und stehen eingeklappt.
+- **Ablauf:** Das Formular beginnt mit der einen Frage "Worum geht es?". Die Antwort kommt aus einem Auswahlfeld des Browsers, am Handy öffnet es die gewohnte Liste des Geräts. Erst danach erscheinen Nachricht, Name, Telefon oder E-Mail und die Einwilligung. Ort und Foto sind freiwillig und stehen eingeklappt.
 - **Ohne Skript:** Das Erscheinen der Felder regelt allein das Stylesheet (`stil/formular.css`): Das Auswahlfeld ist Pflicht, leer gilt es dem Browser als ungültig, und daran hängt eine Regel mit `:has()`. Browser ohne `:has()` zeigen sofort alle Felder. Abgeschickt wird auch ohne Skript, die Server-Funktion in `app/aktionen.ts` prüft alles noch einmal.
-- **Vorgewählte Leistung:** `/anfrage/[leistung]`, eine fertige Seite je Leistung. Dorthin führen die Knöpfe auf den Leistungsseiten. Diese Seiten stehen weder in Suchmaschinen noch in der Sitemap, als Hauptadresse gilt `/anfrage`.
-- **Ruhiger Rahmen:** Auf den Anfrage-Seiten blendet `stil/seiten.css` (Abschnitt "Anfrage-Seite") den Knopf "Anfrage stellen" in der Kopfzeile, die Leitung und die feste Leiste am Handy aus. Menü und Fußzeile bleiben wie auf jeder Seite (gewünscht am 29.11.2026).
-- **Wege zur Anfrage:** Knopf in Kopfzeile und Handyleiste (`lib/anfrageziel.ts`), das rote Abschlussband am Ende der Seiten (`Abschlussband` in `bausteine/Geruest.tsx`), der Kontakt-Abschnitt auf Startseite und Kontaktseite (`Kontaktwege` in `bausteine/Abschnitte.tsx`).
+- **Vorgewählte Leistung:** `/anfrage/[leistung]`, eine fertige Seite je Leistung. Dorthin führen die Knöpfe auf den Leistungsseiten. Diese Seiten stehen weder in Suchmaschinen noch in der Sitemap, als Hauptadresse gilt `/anfrage`. Auch im Abschnitt am Ende einer Leistungsseite ist die Leistung schon gewählt.
+- **Rahmen:** Die Anfrage-Seite hat denselben Rahmen wie jede Seite: Kopfzeile mit Menü und Knopf, Leitung, feste Leiste am Handy, Fußzeile. Ein Versuch, das dort auszublenden, wurde am 29.11.2026 auf Wunsch des Auftraggebers zurückgenommen.
+- **Wege zur Anfrage:** Knopf in Kopfzeile und Handyleiste (`lib/anfrageziel.ts`) und die Knöpfe im Seitenkopf führen zur Anfrage-Seite. Der Abschnitt am Seitenende ist `Anfrage` in `bausteine/Abschnitte.tsx`. Die Kontaktseite endet zusätzlich mit dem roten Band (`Abschlussband` in `bausteine/Geruest.tsx`).
 - **Prüfen:** lokal mit `ANFRAGE_TESTMODUS=1` in `.env.local`. Dann geht keine Mail hinaus, die Nachricht steht im Protokoll des Servers.
 - **Abweichungen von den Vorgaben, alle vom 29.11.2026 auf Wunsch des Auftraggebers:**
-  - `Informationsarchitektur.md` (5.1, 7.7, Abschnitt 10) und die Prüfliste in `SEO-Optimierung.md` sahen das Formular auf `/kontakt` und am Ende von Startseite und Leistungsseiten vor. Dort steht jetzt ein Knopf, der zur Anfrage-Seite führt.
-  - `Design.md` (8.1, 9.12): Stecker und Steckdose am Ende der Leitung gibt es nicht mehr. Die Leitung endet im roten Band, auf der Startseite und den Karriere-Seiten im Knoten des letzten Abschnitts (`.abschnitt--ende` in `stil/leitung.css`). Die Danke-Seite zeigt statt der leuchtenden Steckdose einen Haken.
+  - `Informationsarchitektur.md` und `SEO-Optimierung.md` kennen keine eigene Anfrage-Seite. Sie ist dazugekommen, die Formulare auf `/kontakt` und am Ende von Startseite und Leistungsseiten stehen weiter dort.
+  - `Design.md` (8.1, 9.12): Stecker und Steckdose am Ende der Leitung gibt es nicht mehr. Die Leitung endet im Knoten des letzten Abschnitts (`.abschnitt--ende` in `stil/leitung.css`), auf der Kontaktseite im roten Band. Die Danke-Seite zeigt statt der leuchtenden Steckdose einen Haken.
   - `Design.md` (9.12): Die Leistung wählt man in einem Auswahlfeld statt über zehn Marken. Das Bewerbungsformular behält seine Marken.
 
 ## Karte des Einzugsgebiets

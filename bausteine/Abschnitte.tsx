@@ -2,17 +2,17 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { adresszeile, erreichbarkeitText, firma, offen } from "@/daten/firma";
-import { ablaufDauerHinweis, leistungen, leistungNachId } from "@/daten/leistungen";
+import { ablaufDauerHinweis, leistungen, leistungNachId, type Leistung } from "@/daten/leistungen";
 import { orte } from "@/daten/orte";
 import kartenStandbild from "@/bilder/karte-einzugsgebiet.webp";
 import type { Bewertung } from "@/daten/bewertungen";
 import { teamgroesse } from "@/daten/team";
 import { zielgruppen } from "@/daten/zielgruppen";
+import { Anfrageformular } from "./Anfrageformular";
 import { Fliesstext, Offen, teile } from "./Fliesstext";
 import { Gebietskarte } from "./Gebietskarte";
 import { nr } from "./Geruest";
 import { Bewertungskarte } from "./Karten";
-import { KnopfLink } from "./Knopf";
 import { Kippschalter, Sterne, Zeichen, type ZeichenArt } from "./Zeichen";
 
 /* ------------------------------------------------------------------ Vertrauensleiste */
@@ -381,13 +381,21 @@ export function Direktkontakt() {
 }
 
 /**
- * Kontakt-Abschnitt: links der Weg zur Anfrage-Seite, rechts Telefon, Erreichbarkeit, E-Mail und Adresse.
- * Steht auf der Kontaktseite und am Ende der Startseite. Bis 29.11.2026 stand hier das Formular selbst,
- * daneben Stecker und Steckdose (Design.md, 9.12).
- *
- * `ende`: Der Abschnitt ist der letzte der Seite, die Leitung endet in seinem Knoten (leitung.css).
+ * Anfrage-Abschnitt am Seitenende: links das schlichte Formular (zuerst die Leistung wählen), rechts Telefon,
+ * E-Mail, Adresse und Erreichbarkeit. Dasselbe Formular steht für sich auf /anfrage.
+ * Mit `ende` endet die Leitung im Knoten dieses Abschnitts (leitung.css).
  */
-export function Kontaktwege({ titel, text, ende }: { titel: string; text?: ReactNode; ende?: boolean }) {
+export function Anfrage({
+  titel,
+  text,
+  vorauswahl,
+  ende,
+}: {
+  titel: string;
+  text?: ReactNode;
+  vorauswahl?: Leistung["id"];
+  ende?: boolean;
+}) {
   return (
     <section className={`abschnitt${ende ? " abschnitt--ende" : ""}`} id="anfrage">
       <span className="abschnitt__knoten knoten" data-knoten aria-hidden="true" />
@@ -397,9 +405,7 @@ export function Kontaktwege({ titel, text, ende }: { titel: string; text?: React
             <h2 data-zeilen>{titel}</h2>
             {text ? <p className="vorspann">{text}</p> : null}
           </header>
-          <div className="reihe-knoepfe">
-            <KnopfLink href="/anfrage">Anfrage stellen</KnopfLink>
-          </div>
+          <Anfrageformular auswahl={leistungen.map((l) => ({ id: l.id, name: l.name }))} vorauswahl={vorauswahl} />
         </div>
         <aside className="anfrage__seite" aria-label="Direkter Kontakt">
           <Direktkontakt />

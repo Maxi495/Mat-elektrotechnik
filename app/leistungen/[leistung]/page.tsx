@@ -4,10 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 
-import { Ablauf, Bewertungsreihe, Fragen } from "@/bausteine/Abschnitte";
+import { Ablauf, Anfrage, Bewertungsreihe, Fragen } from "@/bausteine/Abschnitte";
 import { Schauhaus } from "@/bausteine/Schauhaus";
 import { Fliesstext, Offen } from "@/bausteine/Fliesstext";
-import { Abschlussband, Abschnitt, Brotkrumen, Hakenliste, JsonLd, Seite, Seitenkopf } from "@/bausteine/Geruest";
+import { Abschnitt, Brotkrumen, Hakenliste, JsonLd, Seite, Seitenkopf } from "@/bausteine/Geruest";
 import { Leistungskarte, Referenzkarte } from "@/bausteine/Karten";
 import { KnopfLink } from "@/bausteine/Knopf";
 import { Zeichen } from "@/bausteine/Zeichen";
@@ -217,11 +217,12 @@ export default async function Leistungsseite({ params }: PageProps<"/leistungen/
         </div>
       </Abschnitt>
 
-      {/* 10. Weg zur Anfrage. Auf der Anfrage-Seite ist diese Leistung schon gewählt. */}
-      <Abschlussband
+      {/* 10. Anfrage mit vorausgewählter Leistung */}
+      <Anfrage
+        ende
         titel={`Anfrage zu ${l.name} stellen`}
         text="Schreiben Sie uns, was Sie vorhaben. Ein Foto hilft bei der ersten Einschätzung."
-        ziel={`/anfrage/${l.slug}`}
+        vorauswahl={l.id}
       />
 
       <JsonLd daten={leistungLd(l)} />

@@ -7,8 +7,7 @@ import { Zeichen } from "./Zeichen";
 /**
  * Die Anfrage-Seite: nur das Formular, schmal und ruhig. Gewünscht am 29.11.2026.
  *
- * Der Rahmen tritt nur wenig zurück: Der Knopf "Anfrage stellen", die Leitung und die feste Leiste am Handy
- * entfallen (seiten.css, Abschnitt "Anfrage-Seite"). Menü und Fußzeile bleiben wie auf jeder Seite.
+ * Der Rahmen ist derselbe wie auf jeder Seite: Kopfzeile mit Menü und Knopf, Leitung, feste Leiste am Handy, Fußzeile.
  *
  * Ohne `leistung` beginnt die Seite mit der einen Frage "Worum geht es?". Mit `leistung` ist sie beantwortet.
  */

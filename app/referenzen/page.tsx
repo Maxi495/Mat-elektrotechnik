@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { Bewertungsreihe, Gesamtnote } from "@/bausteine/Abschnitte";
+import { Anfrage, Bewertungsreihe, Gesamtnote } from "@/bausteine/Abschnitte";
 import { Offen } from "@/bausteine/Fliesstext";
-import { Abschlussband, Abschnitt, Seite, Seitenkopf } from "@/bausteine/Geruest";
+import { Abschnitt, Seite, Seitenkopf } from "@/bausteine/Geruest";
 import { Referenzkarte } from "@/bausteine/Karten";
 import { Referenzfilter } from "@/bausteine/Referenzfilter";
 import { bewertungenImLaufband } from "@/daten/bewertungen";
@@ -55,8 +55,9 @@ export default function Referenzen() {
         <Bewertungsreihe liste={bewertungenImLaufband} />
       </Abschnitt>
 
-      {/* 5. Weg zur Anfrage */}
-      <Abschlussband
+      {/* 5. Anfrage */}
+      <Anfrage
+        ende
         titel="Ihr Projekt könnte das nächste sein"
         text="Schreiben Sie uns, was Sie vorhaben. Wir melden uns und beraten Sie."
       />

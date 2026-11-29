@@ -936,32 +936,14 @@ html:not(.js) .sicherung {
 
 /* ---------- Anfrage-Seite (/anfrage): nur das Formular ---------- */
 
-/*
- * Ruhiger Rahmen: Der Knopf "Anfrage stellen" (man ist schon dort), die Leitung und die feste Leiste am Handy
- * entfallen. Menü und Fußzeile bleiben wie auf jeder Seite (gewünscht am 29.11.2026).
- * Browser ohne :has() zeigen den gewohnten Rahmen.
- */
-body:has(.anfrageseite) :is(.kopf__anfrage, .handyleiste, .leitung) {
-  display: none;
-}
-
-body:has(.anfrageseite) .kopf__telefon {
-  margin-left: auto;
-}
-
-/* Ohne feste Leiste braucht die Seite am Handy keinen Platz dafür. */
-body:has(.anfrageseite) {
-  padding-bottom: 0;
-}
+/* Der Rahmen (Kopfzeile mit Knopf, Leitung, feste Leiste am Handy, Fußzeile) ist derselbe wie auf jeder Seite, gewünscht am 29.11.2026. */
 
 .anfrageseite {
-  position: relative;
-  z-index: var(--z-inhalt);
+  /* Ohne eigenen Grund und ohne eigene Ebene: So bleibt die Leitung links daneben sichtbar. */
   display: grid;
   /* Füllt mit der Kopfzeile genau den Bildschirm: Die erste Frage steht für sich, die Fußzeile beginnt erst darunter. */
   min-height: calc(100svh - var(--kopf-hoehe));
   padding: clamp(32px, 7vh, 88px) var(--rand) clamp(48px, 9vh, 104px);
-  background: var(--f-grund);
 }
 
 .anfrageseite__innen {

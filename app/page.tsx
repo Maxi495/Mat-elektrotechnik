@@ -4,11 +4,11 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import {
+  Anfrage,
   Ablauf,
   Bewertungsreihe,
   Gebiet,
   Gesamtnote,
-  Kontaktwege,
   Sicherungsreihe,
   Vertrauensleiste,
   Zielgruppen,
@@ -212,11 +212,8 @@ export default function Startseite() {
         </div>
       </section>
 
-      {/*
-        11. Abschluss: Weg zur Anfrage und direkter Kontakt. Das Formular steht seit 29.11.2026 auf einer eigenen Seite (/anfrage).
-        Kein rotes Band wie auf den anderen Seiten: Direkt darüber steht schon die rote Karte zur Karriere.
-      */}
-      <Kontaktwege
+      {/* 11. Abschluss: schlichtes Anfrageformular und direkter Kontakt. Dasselbe Formular steht für sich auf /anfrage. */}
+      <Anfrage
         titel="Sagen Sie uns, was Sie vorhaben"
         text="Wir melden uns bei Ihnen und beraten Sie. Die Beratung ist kostenlos."
         ende

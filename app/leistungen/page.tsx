@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Abschlussband, Abschnitt, Seite, Seitenkopf } from "@/bausteine/Geruest";
+import { Anfrage } from "@/bausteine/Abschnitte";
+import { Abschnitt, Seite, Seitenkopf } from "@/bausteine/Geruest";
 import { Leistungskarte } from "@/bausteine/Karten";
 import { KnopfLink } from "@/bausteine/Knopf";
 import { leistungen } from "@/daten/leistungen";
@@ -50,8 +51,9 @@ export default function Leistungsuebersicht() {
         </KnopfLink>
       </Abschnitt>
 
-      {/* 4. Nicht sicher, was Sie brauchen? Der Knopf führt zur Anfrage-Seite. */}
-      <Abschlussband
+      {/* 4. Nicht sicher, was Sie brauchen? */}
+      <Anfrage
+        ende
         titel="Nicht sicher, was Sie brauchen?"
         text={
           <>
