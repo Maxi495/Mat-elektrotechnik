@@ -937,11 +937,11 @@ html:not(.js) .sicherung {
 /* ---------- Anfrage-Seite (/anfrage): nur das Formular ---------- */
 
 /*
- * Ruhiger Rahmen: In der Kopfzeile bleiben Logo und Telefon. Menü, Knopf "Anfrage stellen", Leitung
- * und feste Leiste am Handy entfallen. Die Fußzeile bleibt wie auf jeder Seite (gewünscht am 29.11.2026).
+ * Ruhiger Rahmen: Der Knopf "Anfrage stellen" (man ist schon dort), die Leitung und die feste Leiste am Handy
+ * entfallen. Menü und Fußzeile bleiben wie auf jeder Seite (gewünscht am 29.11.2026).
  * Browser ohne :has() zeigen den gewohnten Rahmen.
  */
-body:has(.anfrageseite) :is(.kopf__nav, .kopf__anfrage, .kopf__menueknopf, .handyleiste, .leitung) {
+body:has(.anfrageseite) :is(.kopf__anfrage, .handyleiste, .leitung) {
   display: none;
 }
 
