@@ -140,6 +140,8 @@ export async function starteSzene(wunsch: Szenenwunsch): Promise<Hausszene> {
 
   // Bewusst ohne gespiegelte Umgebung: Sie kostet beim Start am meisten Rechenzeit und bringt dem matten Modell wenig.
   const HIMMEL = 1.85;
+  /** Aufleuchten beim Blitzschlag, 0 bis 1 */
+  let blitzlicht = 0;
   const himmel = new HemisphereLight(0xf0f4f9, 0x6d727a, HIMMEL);
   szene.add(himmel);
   // Aufhellung von rechts hinten, ohne Schatten: Die Seiten im Schatten der Sonne saufen sonst ab
@@ -478,8 +480,11 @@ export async function starteSzene(wunsch: Szenenwunsch): Promise<Hausszene> {
       } else l.value = ziel;
     }
 
-    // Blitzschlag: Die ganze Szene blitzt kurz auf
-    const hell = HIMMEL + (will.blitz ?? 0) * 2.4;
+    // Blitzschlag: Die ganze Szene leuchtet kurz auf. Heller wird es sofort, dunkler nie schlagartig:
+    // Auch wer mitten im Blitz eine andere Leistung wählt, sieht das Licht ausklingen und nicht abreißen.
+    const blitz = ruhig ? 0 : (will.blitz ?? 0);
+    blitzlicht = blitz >= blitzlicht ? blitz : Math.max(blitz, blitzlicht - dt * 6);
+    const hell = HIMMEL + blitzlicht * 2.1;
     if (himmel.intensity !== hell) {
       himmel.intensity = hell;
       lebt = true;

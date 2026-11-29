@@ -1555,7 +1555,12 @@ export async function baueDinge(stoffe: Stoffe, pause: () => Promise<void>): Pro
           n.scale.setScalar(0.2 + Math.max(0, u) * 1.6);
           l.deck(sichtbar ? Math.sin(u * Math.PI) * (1 - u * 0.5) * 0.8 * sicht : 0);
         });
-        return { blitz: zuckt ? 1 : 0 };
+        // Das Aufleuchten der ganzen Szene steigt steil an und klingt weich aus, mit einem schwächeren Nachleuchten
+        // zum zweiten Zucken. Hart an und aus wie der Blitz selbst darf es nicht gehen: Dann blitzt das ganze Bild
+        // zweimal auf, und das wirkt wie Flackern.
+        const leuchten = (seit: number, dauer: number) => rampe(seit, 0, 0.04) * (1 - rampe(seit, 0.04, dauer));
+        const licht = laeuft && kraft > 0.6 ? Math.max(leuchten(seitSchlag, 0.34), 0.7 * leuchten(seitSchlag - 0.12, 0.5)) : 0;
+        return { blitz: licht };
       },
     });
   }
