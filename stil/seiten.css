@@ -937,11 +937,11 @@ html:not(.js) .sicherung {
 /* ---------- Anfrage-Seite (/anfrage): nur das Formular ---------- */
 
 /*
- * Ruhiger Rahmen: In der Kopfzeile bleiben Logo und Telefon. Menü, Knopf "Anfrage stellen", Leitung,
- * feste Leiste am Handy und die große Fußzeile entfallen. Impressum und Datenschutz stehen klein am Ende der Seite.
+ * Ruhiger Rahmen: In der Kopfzeile bleiben Logo und Telefon. Menü, Knopf "Anfrage stellen", Leitung
+ * und feste Leiste am Handy entfallen. Die Fußzeile bleibt wie auf jeder Seite (gewünscht am 29.11.2026).
  * Browser ohne :has() zeigen den gewohnten Rahmen.
  */
-body:has(.anfrageseite) :is(.kopf__nav, .kopf__anfrage, .kopf__menueknopf, .handyleiste, .leitung, .fuss) {
+body:has(.anfrageseite) :is(.kopf__nav, .kopf__anfrage, .kopf__menueknopf, .handyleiste, .leitung) {
   display: none;
 }
 
@@ -958,11 +958,9 @@ body:has(.anfrageseite) {
   position: relative;
   z-index: var(--z-inhalt);
   display: grid;
-  grid-template-rows: 1fr auto;
-  gap: var(--a-8);
-  /* Füllt mit der Kopfzeile genau den Bildschirm: Die erste Frage steht ohne Scrollen da, die Links am unteren Rand. */
+  /* Füllt mit der Kopfzeile genau den Bildschirm: Die erste Frage steht für sich, die Fußzeile beginnt erst darunter. */
   min-height: calc(100svh - var(--kopf-hoehe));
-  padding: clamp(32px, 7vh, 88px) var(--rand) calc(var(--a-5) + env(safe-area-inset-bottom));
+  padding: clamp(32px, 7vh, 88px) var(--rand) clamp(48px, 9vh, 104px);
   background: var(--f-grund);
 }
 
@@ -1028,31 +1026,13 @@ body:has(.anfrageseite) {
 }
 
 @media (hover: hover) {
-  .anfrageseite__telefon a:hover,
-  .anfrageseite__fuss a:hover {
+  .anfrageseite__telefon a:hover {
     text-decoration: underline;
     text-decoration-color: var(--rot);
     text-underline-offset: 0.25em;
   }
 }
 
-.anfrageseite__telefon a:active,
-.anfrageseite__fuss a:active {
+.anfrageseite__telefon a:active {
   color: var(--rot-dunkel);
-}
-
-.anfrageseite__fuss {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--a-1) var(--a-5);
-  color: var(--f-leise);
-  font-size: var(--gr-klein);
-}
-
-.anfrageseite__fuss a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--antippen);
-  border-radius: var(--r-klein);
 }

@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { firma } from "@/daten/firma";
 import { leistungen, type Leistung } from "@/daten/leistungen";
 import { Anfrageformular } from "./Anfrageformular";
@@ -9,9 +7,8 @@ import { Zeichen } from "./Zeichen";
 /**
  * Die Anfrage-Seite: nur das Formular, schmal und ruhig. Gewünscht am 29.11.2026.
  *
- * Der Rahmen der übrigen Seiten tritt zurück: In der Kopfzeile bleiben Logo und Telefon, Menü, Leitung
- * und große Fußzeile entfallen (seiten.css, Abschnitt "Anfrage-Seite"). Impressum und Datenschutz
- * stehen klein am Ende, damit sie von hier aus erreichbar bleiben.
+ * Der Rahmen der übrigen Seiten tritt zurück: In der Kopfzeile bleiben Logo und Telefon, Menü und Leitung
+ * entfallen (seiten.css, Abschnitt "Anfrage-Seite"). Die Fußzeile bleibt wie auf jeder Seite.
  *
  * Ohne `leistung` beginnt die Seite mit der einen Frage "Worum geht es?". Mit `leistung` ist sie beantwortet.
  */
@@ -38,12 +35,6 @@ export function Anfrageseite({ leistung }: { leistung?: Leistung }) {
             </a>
           </p>
         </div>
-
-        <nav className="anfrageseite__fuss" aria-label="Weitere Seiten">
-          <Link href="/">Zur Startseite</Link>
-          <Link href="/impressum">Impressum</Link>
-          <Link href="/datenschutz">Datenschutz</Link>
-        </nav>
       </div>
     </Seite>
   );
