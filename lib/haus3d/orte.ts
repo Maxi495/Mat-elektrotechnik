@@ -16,6 +16,11 @@ export interface Ort {
   /** Standort der Kamera und der Punkt, auf den sie blickt */
   auge: P;
   blick: P;
+  /**
+   * Abweichender Standort oder Blickpunkt für die schmale Bühne am Handy. Dort sieht die Kamera nur einen
+   * schmalen Streifen, und die Tafel verdeckt die untere Hälfte: Das Gerät muss mittig und weiter oben liegen.
+   */
+  schmal?: { auge?: P; blick?: P };
   /** Dieser Raum bekommt Licht, wenn die Leistung gewählt ist */
   raum?: RaumId;
   /** Wegpunkte ins Haus, vom Vorplatz bis in den Raum. Ohne Weg bleibt die Kamera draußen. */
@@ -67,8 +72,10 @@ const steig = (y: number): P => [5.86, y, 0.44];
 export const ORTE: Record<LeistungId, Ort> = {
   elektroinstallation: {
     anker: [6.2, 1.55, 2.62],
-    auge: [8.72, 1.55, 5.35],
-    blick: [6.9, 1.22, 2.5],
+    auge: [7.94, 1.31, 3.13],
+    blick: [6.12, 1.12, 2.62],
+    // Am Handy tiefer blicken: Schalter und Steckdosen sollen beide über der Tafel liegen
+    schmal: { blick: [6.12, 0.74, 2.62] },
     raum: "wohnen",
     weg: ["vorplatz", "tuer", "flurVorn", "flurMitte", "wohnen"],
     leitung: [SCHRANK, DECKE, FLUR, [6.2, 2.62, 0.44], [6.2, 2.62, 2.62], [6.14, 1.08, 2.62], [6.14, 0.32, 2.62]],
@@ -88,16 +95,18 @@ export const ORTE: Record<LeistungId, Ort> = {
   },
   "smart-home": {
     anker: [9.0, 1.78, 4.2],
-    auge: [6.5, 1.6, 4.12],
-    blick: [9.0, 1.2, 5.85],
+    auge: [7.0, 1.5, 4.45],
+    blick: [9.1, 1.3, 4.85],
+    // Am Handy gerade auf das Bedienfeld: Sonst läge es links außerhalb des schmalen Bilds
+    schmal: { auge: [7.5, 1.46, 3.95], blick: [9.1, 1.31, 4.26] },
     raum: "wohnen",
     weg: ["vorplatz", "tuer", "flurVorn", "flurMitte"],
     leitung: [SCHRANK, DECKE, FLUR, [9.02, 2.62, 0.44], [9.02, 2.62, 4.2], [9.08, 1.5, 4.2]],
   },
   verteilerbau: {
     anker: [1.75, 2.3, 0.6],
-    auge: [2.55, 1.5, 2.1],
-    blick: [1.75, 1.25, 0.4],
+    auge: [2.05, 1.38, 2.12],
+    blick: [1.75, 1.2, 0.45],
     raum: "technik",
     weg: ["vorplatz", "tuer", "flurVorn", "flurMitte", "flurHinten", "technik"],
     // Vom Hausanschluss an der linken Wand in den Zählerschrank
@@ -105,24 +114,25 @@ export const ORTE: Record<LeistungId, Ort> = {
   },
   pruefung: {
     anker: [2.82, 1.5, 0.82],
-    auge: [3.3, 1.5, 2.05],
-    blick: [2.5, 1.0, 0.55],
+    auge: [3.2, 1.48, 2.05],
+    blick: [2.35, 0.98, 0.62],
     raum: "technik",
     weg: ["vorplatz", "tuer", "flurVorn", "flurMitte", "flurHinten", "technik"],
     leitung: [[2.1, 0.5, 0.52], [2.1, 0.3, 0.52], [2.82, 0.3, 0.7], [2.82, 0.98, 0.78]],
   },
   netzwerktechnik: {
     anker: [6.8, 8.0, 0.62],
-    auge: [6.35, 7.55, 3.35],
-    blick: [7.0, 7.3, 0.7],
+    auge: [6.5, 7.5, 2.75],
+    blick: [6.85, 7.42, 0.6],
     raum: "dg",
     weg: ["luft", "terrasse", "dgTuer", "dgInnen"],
     leitung: [SCHRANK, DECKE, FLUR, steig(8.38), [6.8, 8.38, 0.44], [6.8, 7.75, 0.44]],
   },
   blitzschutz: {
     anker: [9.62, 7.3, 4.3],
-    auge: [27.5, 9.6, 17.0],
-    blick: [9.3, 6.1, 4.2],
+    // Von schräg oben und mit Abstand: Fangstange mit Himmel darüber, Ableitung und Erdung am Wandfuß in einem Bild
+    auge: [27.6, 19.1, 22.4],
+    blick: [9.5, 6.6, 4.3],
     // Vom Potentialausgleich am Zählerschrank zur Erdung, die Ableitung hinauf zur Fangstange
     leitung: [[1.75, 0.35, 0.44], [1.75, 0.12, 0.44], [9.25, 0.12, 0.44], [9.46, 0.12, 0.44], [9.46, 0.12, 4.3], [9.46, 8.78, 4.3], [9.56, 8.78, 4.3], [9.56, 10.55, 4.3]],
   },

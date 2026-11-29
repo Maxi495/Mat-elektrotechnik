@@ -1,4 +1,4 @@
-import { BoxGeometry, CylinderGeometry, IcosahedronGeometry, SphereGeometry, type BufferGeometry } from "three";
+import { BoxGeometry, CylinderGeometry, IcosahedronGeometry, Matrix4, Path, Shape, ShapeGeometry, SphereGeometry, Vector2, type BufferGeometry } from "three";
 import { Sammler, lage, st, type Loch } from "./bau";
 
 /**
@@ -133,15 +133,17 @@ export function baueHaus(): Sammler {
         rand.push([mx + Math.cos(b) * ecke, mz + Math.sin(b) * ecke]);
       }
     }
-    const cx = (x0 + x1) / 2;
-    const cz = (z0 + z1) / 2;
+    // Rundum die Kante des Sockels
     for (let i = 0; i < rand.length; i++) {
       const [ax, az] = rand[i];
       const [bx, bz] = rand[(i + 1) % rand.length];
-      // Oben der Rasen, rundum die Kante des Sockels
-      s.dreieck(st(A, TON.rasen), [cx, 0, cz], [bx, 0, bz], [ax, 0, az]);
       s.viereck(st(A, TON.sockel), [bx, -tiefe, bz], [ax, -tiefe, az], [ax, 0, az], [bx, 0, bz]);
     }
+    // Oben der Rasen. Unter dem Haus ist er ausgespart: Läge er dort dicht unter den Fußböden,
+    // flimmerten beide Flächen aus der Ferne gegeneinander (durch Fenster und offenes Tor zu sehen).
+    const flaeche = new Shape(rand.map(([x, z]) => new Vector2(x, -z)));
+    flaeche.holes.push(new Path([new Vector2(0, 0), new Vector2(M.X1, 0), new Vector2(M.X1, -M.Z1), new Vector2(0, -M.Z1)]));
+    s.ton(TON.rasen).nimm(A, new ShapeGeometry(flaeche), new Matrix4().makeRotationX(-Math.PI / 2));
   }
 
   // Einfahrt, Weg zur Haustür, Terrasse
@@ -189,6 +191,9 @@ export function baueHaus(): Sammler {
   s.flaecheY(R("garage", TON.bodenGarage), 0.002, M.W, 4.2, 2.54, M.Z1 - M.W, true);
   s.flaecheY(R("flur", TON.bodenFliese), 0.002, 4.325, 6.06, M.W, M.NISCHE, true);
   s.flaecheY(R("wohnen", TON.bodenHolz), 0.002, 6.06, M.X1 - M.W, M.W, M.Z1 - M.W, true);
+  // Schwellen: Unter Garagentor und Haustür läuft der Boden durch die Wand bis nach draußen
+  s.flaecheY(R("garage", TON.bodenGarage), 0.002, OEFFNUNG.tor.x0, OEFFNUNG.tor.x1, M.Z1 - M.W, M.Z1, true);
+  s.flaecheY(R("flur", TON.bodenFliese), 0.002, OEFFNUNG.haustuer.x0, OEFFNUNG.haustuer.x1, M.NISCHE, M.NISCHE + 0.25, true);
   // Eingangsnische außen: Podest
   s.quader(st(A, TON.platte), M.FLUR0, M.FLUR1, 0, 0.05, M.NISCHE + 0.25, M.Z1 + 0.35, "-y");
 
@@ -452,6 +457,8 @@ export function baueHaus(): Sammler {
   s.flaecheY(R("dg", TON.bodenHolz), D0y + 0.002, M.D0 + M.W, 4.325, M.W, M.DZ - M.W, true);
   s.flaecheY(R("dg", TON.bodenHolz), D0y + 0.002, 6.06, M.X1 - M.W, M.W, M.DZ - M.W, true);
   s.flaecheY(R("dg", TON.decke), DH, M.D0 + M.W, M.X1 - M.W, M.W, M.DZ - M.W, false);
+  // Schwelle der Terrassentür: Ohne sie sähe man durch die Wandöffnung ins Geschoss darunter
+  s.flaecheY(R("dg", TON.bodenHolz), D0y + 0.002, OEFFNUNG.terrassentuer.x0, OEFFNUNG.terrassentuer.x1, M.DZ - M.W, M.DZ, true);
 
   // Außenwände: dunkel
   s.wandX({ vorn: innen("dg"), hinten: dunkel, kante: st(A, TON.blende) }, M.D0, M.X1, 0, M.W, D0y, DH, [{ a0: 3.4, a1: 4.4, b0: 7.2, b1: 8.1 }], false);
@@ -487,7 +494,12 @@ export function baueHaus(): Sammler {
   s.quader(R("dg", TON.stoff), 3.0, 4.2, D0y, D0y + 0.42, 0.4, 1.25, "-y").quader(R("dg", TON.stoff), 3.0, 4.2, D0y + 0.42, D0y + 0.8, 0.32, 0.52);
 
   /* ---------- Dach mit Überstand */
-  s.quader(st(A, TON.blende), M.D0 - 0.3, M.X1 + 0.3, DH, DH + 0.25, -0.3, M.DZ + 0.35, "+y");
+  // Der Dachkörper hat keine durchgehende Unterseite: Sie läge genau in der Raumdecke des Dachgeschosses,
+  // und zwei Flächen an derselben Stelle flimmern gegeneinander. Die Untersicht gibt es nur am Überstand.
+  s.quader(st(A, TON.blende), M.D0 - 0.3, M.X1 + 0.3, DH, DH + 0.25, -0.3, M.DZ + 0.35, "+y-y");
+  const unter = st(A, TON.blende);
+  s.flaecheY(unter, DH, M.D0 - 0.3, M.D0, -0.3, M.DZ + 0.35, false).flaecheY(unter, DH, M.X1, M.X1 + 0.3, -0.3, M.DZ + 0.35, false);
+  s.flaecheY(unter, DH, M.D0, M.X1, -0.3, 0, false).flaecheY(unter, DH, M.D0, M.X1, M.DZ, M.DZ + 0.35, false);
   s.flaecheY(st(A, TON.dach), DH + 0.25, M.D0 - 0.3, M.X1 + 0.3, -0.3, M.DZ + 0.35, true);
 
   /* ---------- Wegeleuchten und Wandleuchte (Körper, das Licht selbst kommt aus der Szene) */

@@ -105,7 +105,11 @@ export function Haus3D({ punkte, standbild, children }: { punkte: Hauspunkt[]; s
               if (!el) continue;
               const l = lagen[i];
               el.style.transform = `translate3d(${l.x.toFixed(1)}px, ${l.y.toFixed(1)}px, 0)`;
-              el.style.visibility = l.sichtbar ? "visible" : "hidden";
+              // Sichtbarkeit nur anfassen, wenn sie wechselt: Das Stylesheet blendet weich ein und aus
+              if (l.sichtbar !== (el.dataset.da !== undefined)) {
+                if (l.sichtbar) el.dataset.da = "";
+                else delete el.dataset.da;
+              }
             }
           },
           beiEingabe: () => setBedient(true),

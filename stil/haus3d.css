@@ -83,6 +83,16 @@
   outline-offset: -6px;
 }
 
+/* Blende: hält beim Wechsel zwischen den Geschossen das alte Bild fest und gibt das neue weich frei */
+.haus3d__blende {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+
 /* Das Standbild steht dort, wo später das Haus erscheint: in der freien Fläche neben Text und über der Auswahl */
 .haus3d__standbild {
   position: absolute;
@@ -109,6 +119,13 @@
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
+  transition: opacity 320ms linear 160ms;
+}
+
+/* Beim Überblenden springen die Punkte an ihren neuen Platz: Solange bleiben sie unsichtbar */
+.haus3d__buehne[data-schnitt] .haus3d__punkte {
+  opacity: 0;
+  transition: none;
 }
 
 .haus3d[data-zustand]:not([data-zustand="bereit"]) .haus3d__punkte {
@@ -128,9 +145,18 @@
   color: #fff;
   pointer-events: auto;
   cursor: pointer;
+  /* Punkte hinter Wänden und außerhalb des Bilds blenden weich aus, statt zu springen */
+  opacity: 0;
   visibility: hidden;
+  transition: opacity 160ms linear, visibility 0s linear 160ms;
   will-change: transform;
   touch-action: none;
+}
+
+.haus3d__punkt[data-da] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 160ms linear, visibility 0s;
 }
 
 .haus3d__punkt::before {
