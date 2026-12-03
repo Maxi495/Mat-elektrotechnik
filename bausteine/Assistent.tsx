@@ -618,7 +618,8 @@ function Gespraech({
             rows={1}
             value={eingabe}
             maxLength={GRENZEN.frageZeichen}
-            placeholder="Ihre Frage"
+            // Wie beim Assistenten auf webgipfel.com: erst die Aufforderung, nach der ersten Frage "Weitere Frage".
+            placeholder={leer ? "Ihre Frage eintippen …" : "Weitere Frage eintippen …"}
             enterKeyHint="send"
             autoComplete="off"
             aria-describedby={eingabe.length >= GRENZEN.frageZeichen ? `${id}-grenze` : undefined}

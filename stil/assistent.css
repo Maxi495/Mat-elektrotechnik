@@ -507,9 +507,14 @@ html[data-assistent="blatt"] {
   transition: border-color var(--d-sofort) linear;
 }
 
+/* Die Aufforderung im leeren Feld: helles Grau, das auf Weiß gerade noch gut lesbar ist (4,5:1). */
 .assistent__feld::placeholder {
-  color: var(--f-leise);
+  color: #767676;
   opacity: 1;
+}
+
+[data-licht="aus"] .gespraech .assistent__feld::placeholder {
+  color: var(--f-leise);
 }
 
 @media (hover: hover) {
