@@ -168,6 +168,67 @@ function Antworttext({
   );
 }
 
+/* ---------------------------------------------------------------- Getippte Beispielfragen */
+
+const RUHIG = "(prefers-reduced-motion: reduce)";
+const beobachteRuhe = (melde: () => void) => {
+  const abfrage = window.matchMedia(RUHIG);
+  abfrage.addEventListener("change", melde);
+  return () => abfrage.removeEventListener("change", melde);
+};
+
+/**
+ * Im leeren Feld tippt sich eine Beispielfrage nach der anderen, bleibt kurz stehen und wird wieder gelöscht.
+ * So sieht man, wo man schreibt und was man fragen kann. Ablauf und Zeiten wie beim Assistenten auf der
+ * Startseite von webgipfel.com (gewünscht am 03.12.2026). Reiner Schmuck: Die Fragen lassen sich nicht
+ * absenden, Vorleseprogramme überspringen sie. Der Baustein steht nur da, solange getippt werden soll,
+ * und beginnt deshalb jedes Mal von vorn.
+ */
+function Tippfrage({ fragen }: { fragen: string[] }) {
+  const [text, setText] = useState("");
+  const [tippt, setTippt] = useState(false);
+
+  useEffect(() => {
+    let nr = 0;
+    let stand = 0;
+    let vor = true;
+    let zeit: ReturnType<typeof setTimeout>;
+    const schritt = () => {
+      const frage = fragen[nr];
+      let pause: number;
+      if (vor) {
+        stand++;
+        if (stand < frage.length) {
+          pause = 34 + Math.random() * 56; // unregelmäßig wie von Hand
+        } else {
+          vor = false;
+          pause = 2200; // die fertige Frage bleibt kurz stehen
+        }
+      } else {
+        stand--;
+        if (stand > 0) {
+          pause = 20;
+        } else {
+          vor = true;
+          nr = (nr + 1) % fragen.length;
+          pause = 600;
+        }
+      }
+      setText(frage.slice(0, stand));
+      setTippt(pause < 200); // die Schreibmarke blinkt nur in den Pausen
+      zeit = setTimeout(schritt, pause);
+    };
+    zeit = setTimeout(schritt, 700);
+    return () => clearTimeout(zeit);
+  }, [fragen]);
+
+  return (
+    <span className="assistent__tippfrage" data-tippt={tippt ? "" : undefined} aria-hidden="true">
+      {text}
+    </span>
+  );
+}
+
 /* ---------------------------------------------------------------- Merken über das Neuladen hinweg */
 
 /**
@@ -233,6 +294,8 @@ interface Angaben {
   email: string;
   /** Fragen zum Antippen je Seite. Der Eintrag "*" gilt für alle übrigen Seiten. */
   vorschlaege: Record<string, string[]>;
+  /** Beispielfragen, die sich im leeren Feld von selbst tippen. Ohne Angabe steht dort nur der feste Hinweis. */
+  tippfragen?: string[];
 }
 
 /**
@@ -260,6 +323,7 @@ function Gespraech({
   telefon,
   email,
   vorschlaege,
+  tippfragen,
   seite = false,
   bereit,
   start,
@@ -274,6 +338,13 @@ function Gespraech({
   const [offeneFrage, setOffeneFrage] = useState<string | null>(null);
   const [hinweis, setHinweis] = useState<Art | null>(null);
   const [eingabe, setEingabe] = useState(start.eingabe);
+  /** Der Zeiger steht im Feld: Dann tippt sich keine Beispielfrage mehr. */
+  const [imFeld, setImFeld] = useState(false);
+  const ruhig = useSyncExternalStore(
+    beobachteRuhe,
+    () => window.matchMedia(RUHIG).matches,
+    () => true,
+  );
 
   /** Am Handy füllt das Fenster den Bildschirm. */
   const schmal = useSyncExternalStore(
@@ -522,6 +593,9 @@ function Gespraech({
   };
 
   const leer = verlauf.length === 0 && !beschaeftigt && offeneFrage === null;
+  // Beispielfragen tippen sich nur auf der eigenen Seite, im leeren Gespräch, im leeren Feld und ohne Fokus.
+  // Wer weniger Bewegung eingestellt hat, sieht den festen Hinweis.
+  const tipptVor = seite && bereit && leer && !eingabe && !imFeld && !ruhig && (tippfragen?.length ?? 0) > 0;
 
   const hinweisZurKi = (
     <p className="assistent__klein">
@@ -611,24 +685,30 @@ function Gespraech({
           <label className="nur-vorlesen" htmlFor={`${id}-feld`}>
             Ihre Frage
           </label>
-          <textarea
-            id={`${id}-feld`}
-            className="assistent__feld"
-            ref={feld}
-            rows={1}
-            value={eingabe}
-            maxLength={GRENZEN.frageZeichen}
-            // Wie beim Assistenten auf webgipfel.com: erst die Aufforderung, nach der ersten Frage "Weitere Frage".
-            placeholder={leer ? "Ihre Frage eintippen …" : "Weitere Frage eintippen …"}
-            enterKeyHint="send"
-            autoComplete="off"
-            aria-describedby={eingabe.length >= GRENZEN.frageZeichen ? `${id}-grenze` : undefined}
-            onChange={(e) => {
-              setEingabe(e.target.value);
-              passeFeldAn();
-            }}
-            onKeyDown={taste}
-          />
+          <div className="assistent__feldrahmen">
+            <textarea
+              id={`${id}-feld`}
+              className="assistent__feld"
+              ref={feld}
+              rows={1}
+              value={eingabe}
+              maxLength={GRENZEN.frageZeichen}
+              // Wie beim Assistenten auf webgipfel.com: erst die Aufforderung, nach der ersten Frage "Weitere Frage".
+              // Solange sich eine Beispielfrage tippt, bleibt das Feld selbst leer.
+              placeholder={tipptVor ? "" : leer ? "Ihre Frage eintippen …" : "Weitere Frage eintippen …"}
+              enterKeyHint="send"
+              autoComplete="off"
+              aria-describedby={eingabe.length >= GRENZEN.frageZeichen ? `${id}-grenze` : undefined}
+              onChange={(e) => {
+                setEingabe(e.target.value);
+                passeFeldAn();
+              }}
+              onKeyDown={taste}
+              onFocus={() => setImFeld(true)}
+              onBlur={() => setImFeld(false)}
+            />
+            {tipptVor && tippfragen ? <Tippfrage fragen={tippfragen} /> : null}
+          </div>
           <button
             type="submit"
             className="assistent__senden"

@@ -18,3 +18,14 @@ export const assistentVorschlaege: Record<string, string[]> = {
     }),
   ),
 };
+
+/**
+ * Beispielfragen, die sich im leeren Feld der Seite /fragen von selbst tippen und wieder löschen.
+ * Kurz, damit sie am Handy in eine Zeile passen, und so gewählt, dass das Wissen eine Antwort darauf hat.
+ */
+export const assistentTippfragen: string[] = [
+  "Was gehört zu einer Wallbox?",
+  "In welchen Orten arbeiten Sie?",
+  "Lohnt sich ein Stromspeicher?",
+  "Wie läuft eine Anfrage ab?",
+];

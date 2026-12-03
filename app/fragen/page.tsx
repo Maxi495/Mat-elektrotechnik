@@ -5,7 +5,7 @@ import { Assistent } from "@/bausteine/Assistent";
 import { Seite } from "@/bausteine/Geruest";
 import { firma } from "@/daten/firma";
 import { assistentAktiv } from "@/lib/assistent/schalter";
-import { assistentVorschlaege } from "@/lib/assistent/vorschlaege";
+import { assistentTippfragen, assistentVorschlaege } from "@/lib/assistent/vorschlaege";
 import { seitenMeta } from "@/lib/seo";
 
 export const metadata: Metadata = seitenMeta({
@@ -31,6 +31,7 @@ export default function Fragen() {
         telefon={{ anzeige: firma.telefon.anzeige, href: firma.telefon.href }}
         email={firma.email}
         vorschlaege={assistentVorschlaege}
+        tippfragen={assistentTippfragen}
       />
     </Seite>
   );

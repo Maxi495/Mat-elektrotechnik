@@ -903,3 +903,44 @@ body:has(.gespraech) :is(.fuss, .leitung) {
 .js .gespraech__ohne {
   display: none;
 }
+
+/* ---------- Getippte Beispielfrage im leeren Feld ---------- */
+
+.assistent__feldrahmen {
+  position: relative;
+  min-width: 0;
+}
+
+/* Liegt genau über der ersten Zeile des Felds, im selben hellen Grau wie der feste Hinweis. Klicks gehen ins Feld. */
+.assistent__tippfrage {
+  position: absolute;
+  inset: 12px 0 auto 15px;
+  overflow: hidden;
+  color: #767676;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: clip;
+  pointer-events: none;
+  user-select: none;
+}
+
+.gespraech .assistent__tippfrage {
+  left: 1px;
+}
+
+[data-licht="aus"] .gespraech .assistent__tippfrage {
+  color: var(--f-leise);
+}
+
+/* Schreibmarke: Sie blinkt nur, wenn gerade nicht getippt wird. */
+.assistent__tippfrage::after {
+  content: "";
+  margin-left: 1px;
+  border-left: 2px solid var(--rot);
+  animation: assistent-zeiger 1.1s steps(2, jump-none) infinite;
+}
+
+.assistent__tippfrage[data-tippt]::after {
+  animation: none;
+}
