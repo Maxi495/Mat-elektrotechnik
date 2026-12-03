@@ -92,6 +92,11 @@ html:not(.js) .sicherung {
   grid-template-rows: auto 1fr;
 }
 
+/* Die ganze Kachel führt zur Leistung (lib/bedienung.ts). */
+.js .sicherung {
+  cursor: pointer;
+}
+
 .sicherung__flaeche {
   position: absolute;
   inset: 0;

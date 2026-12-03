@@ -30,7 +30,7 @@ export function Kopfzeile() {
     <KopfInnen
       leistungen={menue}
       // Der Menüpunkt zum KI-Assistenten steht nur da, wenn es den Assistenten gibt.
-      hauptpunkte={[...hauptpunkte, ...(assistentAktiv ? [{ name: "Fragen", pfad: "/fragen" }] : [])]}
+      hauptpunkte={[...hauptpunkte, ...(assistentAktiv ? [{ name: "KI-Assistent", pfad: "/fragen" }] : [])]}
       telefon={firma.telefon}
       firmenname={firma.kurzname}
     />

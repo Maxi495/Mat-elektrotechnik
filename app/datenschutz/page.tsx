@@ -89,10 +89,11 @@ export default function Datenschutz() {
                   weiter.
                 </p>
                 <p>
-                  Diese Webseite speichert das Gespräch nicht, weder auf dem Server noch in Ihrem Browser.
-                  Es endet, wenn Sie die Seite neu laden oder schließen. Bitte geben Sie im Gespräch keine
-                  persönlichen Daten ein. Die Antworten erzeugt eine KI. Sie können Fehler enthalten und
-                  sind keine verbindliche Auskunft.
+                  Auf dem Server speichert diese Webseite das Gespräch nicht. Damit es ein Neuladen der Seite
+                  übersteht, liegt es im Speicher Ihres Browsers: nur auf Ihrem Gerät und nur, bis Sie den Tab
+                  schließen oder ein neues Gespräch beginnen. Bitte geben Sie im Gespräch keine persönlichen
+                  Daten ein. Die Antworten erzeugt eine KI. Sie können Fehler enthalten und sind keine
+                  verbindliche Auskunft.
                 </p>
                 <p>
                   <Offen>Vertragspartner bei Anthropic, Rechtsgrundlage, Auftragsverarbeitung, Übermittlung in Länder außerhalb der EU und Speicherdauer bei Anthropic</Offen>
@@ -106,6 +107,9 @@ export default function Datenschutz() {
               Browsers merken wir uns zwei Dinge, die nur auf Ihrem Gerät bleiben: ob Sie den Lichtschalter
               in der Fußzeile auf „Licht aus“ gestellt haben und ob die Eingangsbewegung der Startseite
               in diesem Besuch schon gelaufen ist. Beides dient allein der Darstellung.
+              {assistentAktiv
+                ? " Wenn Sie den KI-Assistenten nutzen, kommt Ihr Gespräch mit ihm dazu, bis Sie den Tab schließen."
+                : null}
             </p>
 
             <h2>Schriften, Karten und andere Dienste</h2>

@@ -737,6 +737,19 @@ html[data-assistent="blatt"] {
   white-space: nowrap;
 }
 
+/* Bis im Browser feststeht, ob ein Gespräch gemerkt ist, bleibt die Spalte unsichtbar: So blitzt nach dem Neuladen nicht kurz die leere Seite auf. */
+.js .gespraech:not([data-bereit]) {
+  visibility: hidden;
+}
+
+/*
+ * Auf der Seite des Assistenten entfallen die Fußzeile und die rote Leitung am Rand (gewünscht am 03.12.2026).
+ * Browser ohne :has() zeigen beides weiter.
+ */
+body:has(.gespraech) :is(.fuss, .leitung) {
+  display: none;
+}
+
 .gespraech[data-leer] .gespraech__kopf {
   order: 1;
 }
@@ -792,7 +805,7 @@ html[data-assistent="blatt"] {
 .gespraech__ende {
   display: block;
   height: 0;
-  scroll-margin-bottom: calc(var(--gespraech-unten) + 132px);
+  scroll-margin-bottom: calc(var(--gespraech-unten) + 168px);
 }
 
 /* Das Feld: eine ruhige Fläche mit Schatten. Im Gespräch haftet es am unteren Rand. */
@@ -841,6 +854,35 @@ html[data-assistent="blatt"] {
   border-color: transparent;
   outline: none;
   background: transparent;
+}
+
+/* Von vorn beginnen: klein und leise unter dem Feld */
+.gespraech__neu {
+  display: block;
+  min-height: 44px;
+  margin: var(--a-1) auto 0;
+  padding: 0 var(--a-3);
+  border-radius: var(--r-klein);
+  color: var(--f-leise);
+  font-size: var(--gr-klein);
+  transition: color var(--d-sofort) linear;
+}
+
+@media (hover: hover) {
+  .gespraech__neu:hover {
+    color: var(--f-titel);
+    text-decoration: underline;
+    text-decoration-color: var(--rot);
+    text-underline-offset: 0.25em;
+  }
+}
+
+.gespraech__neu:active {
+  color: var(--f-titel);
+}
+
+.gespraech:not([data-leer]) .gespraech__unten {
+  padding-bottom: var(--a-2);
 }
 
 .gespraech .assistent__schluss {

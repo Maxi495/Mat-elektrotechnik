@@ -9,7 +9,7 @@ import { assistentVorschlaege } from "@/lib/assistent/vorschlaege";
 import { seitenMeta } from "@/lib/seo";
 
 export const metadata: Metadata = seitenMeta({
-  titel: "Fragen an den KI-Assistenten | Mat-Elektrotechnik",
+  titel: "KI-Assistent | Mat-Elektrotechnik Germering",
   beschreibung:
     "Stellen Sie dem KI-Assistenten von Mat-Elektrotechnik Ihre Frage zu Leistungen, Ablauf und Betrieb. Preise und Termine klärt das Team persönlich.",
   pfad: "/fragen",
@@ -17,7 +17,8 @@ export const metadata: Metadata = seitenMeta({
 });
 
 /**
- * Der KI-Assistent als eigene Seite, schlicht wie ein Chat (gewünscht am 03.12.2026).
+ * Der KI-Assistent als eigene Seite, schlicht wie ein Chat (gewünscht am 03.12.2026). Im Menü: "KI-Assistent".
+ * Auf dieser Seite entfallen Fußzeile und Leitung (stil/assistent.css), so wollte es der Auftraggeber.
  * Ohne Schlüssel der Claude Console gibt es die Seite nicht (lib/assistent/schalter.ts).
  */
 export default function Fragen() {

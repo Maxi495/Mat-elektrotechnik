@@ -16,13 +16,16 @@ import { GRENZEN, type Ereignis, type Nachricht } from "@/lib/assistent/grenzen"
 import { Zeichen } from "./Zeichen";
 
 /**
- * KI-Assistent: Knopf unten rechts und Fenster für das Gespräch.
+ * KI-Assistent: das Gespräch mit dem Assistenten.
  *
- * Am Rechner steht das Fenster in der Ecke und die Seite bleibt bedienbar. Am Handy füllt es den Bildschirm.
- * Die Antwort kommt Stück für Stück von /api/assistent. Das Gespräch lebt nur in diesem Fenster:
- * Nichts wird im Browser oder auf dem Server gespeichert, nach dem Neuladen ist es weg.
+ * Eingebaut ist es als eigene Seite (/fragen, Eigenschaft `seite`): eine schmale Spalte in der Mitte.
+ * Der Baustein kann es auch als Knopf unten rechts mit Fenster zeigen. Das ist seit 03.12.2026 nirgends
+ * mehr eingebaut, weil der Auftraggeber nur die eigene Seite wollte.
  *
- * Ohne Skript gibt es den Assistenten nicht (stil/assistent.css blendet ihn dann aus).
+ * Die Antwort kommt Stück für Stück von /api/assistent. Gespräch und angefangene Frage überstehen das
+ * Neuladen: Sie liegen im Sitzungsspeicher des Browsers, bis der Tab zu ist. Auf dem Server liegt nichts.
+ *
+ * Ohne Skript gibt es den Assistenten nicht: Die Seite zeigt dann einen Hinweis mit der Telefonnummer.
  */
 
 type Art = "stoerung" | "voll" | "abgelehnt" | "gekuerzt";
@@ -165,6 +168,54 @@ function Antworttext({
   );
 }
 
+/* ---------------------------------------------------------------- Merken über das Neuladen hinweg */
+
+/**
+ * Gespräch und angefangene Frage bleiben beim Neuladen der Seite erhalten (gewünscht am 03.12.2026).
+ * Sie liegen im Sitzungsspeicher des Browsers: nur auf dem Gerät und nur, bis der Tab geschlossen wird
+ * oder ein neues Gespräch beginnt. Auf dem Server liegt nichts.
+ */
+const SPEICHER = "mat-assistent";
+
+type Stand = { verlauf: Nachricht[]; eingabe: string };
+const LEER: Stand = { verlauf: [], eingabe: "" };
+
+function liesSpeicher(): Stand {
+  try {
+    const roh: unknown = JSON.parse(sessionStorage.getItem(SPEICHER) ?? "null");
+    if (typeof roh !== "object" || roh === null) return LEER;
+    const { verlauf, eingabe } = roh as Record<string, unknown>;
+    const liste: Nachricht[] = [];
+    if (Array.isArray(verlauf)) {
+      for (const [i, n] of verlauf.slice(0, GRENZEN.nachrichten).entries()) {
+        const rolle = i % 2 === 0 ? "nutzer" : "assistent";
+        if (typeof n !== "object" || n === null || n.rolle !== rolle || typeof n.text !== "string" || !n.text.trim()) break;
+        liste.push({ rolle, text: n.text.slice(0, GRENZEN.antwortZeichen) });
+      }
+    }
+    let text = typeof eingabe === "string" ? eingabe.slice(0, GRENZEN.frageZeichen) : "";
+    // Wurde mitten in einer Antwort neu geladen, steht die letzte Frage ohne Antwort da: Sie kommt zurück ins Feld.
+    if (liste.length % 2 === 1) {
+      const offene = liste.pop();
+      if (!text && offene) text = offene.text.slice(0, GRENZEN.frageZeichen);
+    }
+    return { verlauf: liste, eingabe: text };
+  } catch {
+    return LEER;
+  }
+}
+
+function schreibeSpeicher(stand: Stand) {
+  try {
+    if (stand.verlauf.length === 0 && !stand.eingabe) sessionStorage.removeItem(SPEICHER);
+    else sessionStorage.setItem(SPEICHER, JSON.stringify(stand));
+  } catch {
+    // Speicher gesperrt oder voll: Dann bleibt das Gespräch eben nur bis zum Neuladen.
+  }
+}
+
+const nieMelden = () => () => {};
+
 /* ---------------------------------------------------------------- Fenster */
 
 const SCHMAL = "(max-width: 639px)";
@@ -174,13 +225,7 @@ const beobachteBreite = (melde: () => void) => {
   return () => abfrage.removeEventListener("change", melde);
 };
 
-export function Assistent({
-  firmenname,
-  telefon,
-  email,
-  vorschlaege,
-  seite = false,
-}: {
+interface Angaben {
   /** true: das Gespräch als eigene Seite (/fragen), ohne Knopf und Fenster. */
   seite?: boolean;
   firmenname: string;
@@ -188,17 +233,47 @@ export function Assistent({
   email: string;
   /** Fragen zum Antippen je Seite. Der Eintrag "*" gilt für alle übrigen Seiten. */
   vorschlaege: Record<string, string[]>;
-}) {
+}
+
+/**
+ * Die Seite kommt fertig vom Server, ohne Gespräch. Erst im Browser ist bekannt, ob eines gemerkt ist:
+ * Dann beginnt das Gespräch neu mit dem gemerkten Stand.
+ */
+export function Assistent(angaben: Angaben) {
+  const imBrowser = useSyncExternalStore(
+    nieMelden,
+    () => true,
+    () => false,
+  );
+  return (
+    <Gespraech
+      key={imBrowser ? "browser" : "server"}
+      bereit={imBrowser}
+      start={imBrowser ? liesSpeicher() : LEER}
+      {...angaben}
+    />
+  );
+}
+
+function Gespraech({
+  firmenname,
+  telefon,
+  email,
+  vorschlaege,
+  seite = false,
+  bereit,
+  start,
+}: Angaben & { bereit: boolean; start: Stand }) {
   const pfad = usePathname();
   const id = useId();
   const [offen, setOffen] = useState(false);
-  const [verlauf, setVerlauf] = useState<Nachricht[]>([]);
+  const [verlauf, setVerlauf] = useState<Nachricht[]>(start.verlauf);
   /** Die Antwort, die gerade entsteht. null heißt: Es läuft nichts. */
   const [laufend, setLaufend] = useState<string | null>(null);
   /** Eine Frage, auf die keine Antwort kam. Sie bleibt stehen, bis man es noch einmal versucht. */
   const [offeneFrage, setOffeneFrage] = useState<string | null>(null);
   const [hinweis, setHinweis] = useState<Art | null>(null);
-  const [eingabe, setEingabe] = useState("");
+  const [eingabe, setEingabe] = useState(start.eingabe);
 
   /** Am Handy füllt das Fenster den Bildschirm. */
   const schmal = useSyncExternalStore(
@@ -291,6 +366,19 @@ export function Assistent({
 
   // Beim Verlassen der Seite läuft keine Anfrage weiter.
   useEffect(() => () => abbruch.current?.abort(), []);
+
+  // Gespräch und angefangene Frage merken, damit sie ein Neuladen überstehen.
+  useEffect(() => {
+    if (bereit) schreibeSpeicher({ verlauf, eingabe });
+  }, [bereit, verlauf, eingabe]);
+
+  // Eine gemerkte, längere Frage braucht nach dem Laden die passende Höhe des Felds.
+  useEffect(() => {
+    const el = feld.current;
+    if (!el || !el.value) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight + 2, 132)}px`;
+  }, []);
 
   const passeFeldAn = () => {
     const el = feld.current;
@@ -562,7 +650,7 @@ export function Assistent({
   // Eigene Seite: das Gespräch ohne Knopf und Fenster, in der Mitte der Seite.
   if (seite) {
     return (
-      <div className="gespraech" data-leer={leer ? "" : undefined}>
+      <div className="gespraech" data-leer={leer ? "" : undefined} data-bereit={bereit ? "" : undefined}>
         <header className="gespraech__kopf">
           <h1>Was möchten Sie wissen?</h1>
           <p className="vorspann">
@@ -573,12 +661,19 @@ export function Assistent({
 
         <div className="assistent__verlauf" role="log" aria-live="polite" aria-busy={beschaeftigt} aria-label="Gespräch">
           {vorschlagsliste}
-          {leer ? hinweisZurKi : null}
           {nachrichten}
           <span className="gespraech__ende" ref={ende} aria-hidden="true" />
         </div>
 
-        <div className="gespraech__unten">{eingabeTeil}</div>
+        <div className="gespraech__unten">
+          {eingabeTeil}
+          {/* Das Gespräch übersteht das Neuladen. Deshalb braucht es einen eigenen Weg, von vorn zu beginnen. */}
+          {leer || amEnde ? null : (
+            <button type="button" className="gespraech__neu" onClick={neuesGespraech}>
+              Neues Gespräch
+            </button>
+          )}
+        </div>
         <noscript>
           <p className="gespraech__ohne">
             Der Assistent braucht JavaScript. Rufen Sie uns gern an: <a href={telefon.href}>{telefon.anzeige}</a>.

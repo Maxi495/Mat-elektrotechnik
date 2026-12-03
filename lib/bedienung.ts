@@ -203,10 +203,21 @@ function sicherungsreihe(wurzel: ParentNode): Aufraeumen {
       }
     };
 
+    // Eine Berührung am großen Bildschirm öffnet den Streifen und klickt sofort hinterher.
+    // Dieser Klick soll noch nicht zur Leistung führen: Erst sieht man den geöffneten Streifen.
+    let ebenGeoeffnet: HTMLElement | null = null;
+    let geoeffnetUm = 0;
+
     const hinein = (e: Event) => {
       if (!breit()) return;
       const s = (e.target as Element).closest<HTMLElement>(".sicherung");
-      if (s && s.dataset.offen !== "true") stelle(s);
+      if (s && s.dataset.offen !== "true") {
+        stelle(s);
+        if ((e as PointerEvent).pointerType !== "mouse") {
+          ebenGeoeffnet = s;
+          geoeffnetUm = performance.now();
+        }
+      }
     };
 
     const fokus = (e: FocusEvent) => {
@@ -218,13 +229,36 @@ function sicherungsreihe(wurzel: ParentNode): Aufraeumen {
       if (s && s.dataset.offen !== "true") stelle(s);
     };
 
+    /**
+     * Klick oder Antippen irgendwo auf der Kachel (gewünscht am 03.12.2026: das ganze Bild führt zur Leistung).
+     * - Geschlossene Kachel: Sie klappt auf.
+     * - Offene Kachel, auf dem Kippschalter selbst oder per Tastatur: schalten wie bisher.
+     *   Ab Laptop bleibt immer ein Streifen offen, am Handy schließt der Schalter die Zeile.
+     * - Offene Kachel, überall sonst: weiter zur Seite der Leistung, über den Link in der Kachel.
+     */
     const klick = (e: MouseEvent) => {
-      const knopf = (e.target as Element).closest(".sicherung__schalter");
-      if (!knopf) return;
-      const s = knopf.closest<HTMLElement>(".sicherung");
-      if (!s) return;
-      // Ab Laptop bleibt immer ein Streifen offen. Am Handy schließt ein zweites Antippen die Zeile.
-      stelle(s.dataset.offen === "true" && !breit() ? null : s);
+      const ziel = e.target as Element;
+      const s = ziel.closest<HTMLElement>(".sicherung");
+      if (!s || ziel.closest("a")) return;
+      if (s.dataset.offen !== "true") {
+        stelle(s);
+        return;
+      }
+      const schalter = s.querySelector<HTMLElement>(".sicherung__schalter");
+      const flaeche = schalter?.getBoundingClientRect();
+      const aufSchalter =
+        flaeche !== undefined &&
+        e.clientX >= flaeche.left &&
+        e.clientX <= flaeche.right &&
+        e.clientY >= flaeche.top &&
+        e.clientY <= flaeche.bottom;
+      // detail 0: ausgelöst mit Eingabe- oder Leertaste auf dem Schalter.
+      if (aufSchalter || e.detail === 0) {
+        stelle(breit() ? s : null);
+        return;
+      }
+      if (ebenGeoeffnet === s && performance.now() - geoeffnetUm < 700) return;
+      s.querySelector<HTMLAnchorElement>(".sicherung__inhalt a")?.click();
     };
 
     reihe.addEventListener("pointerover", hinein);
@@ -830,11 +864,13 @@ export function richteMausEin(): Aufraeumen {
     const ziel = e.target as Element;
     const art = ziel.closest("[data-zeiger='ansehen']")
       ? "ansehen"
-      : ziel.closest("[data-zeiger='schalter'] .sicherung")
+      : ziel.closest("[data-zeiger='schalter'] .sicherung__schalter")
         ? "schalter"
-        : ziel.closest("a, button, summary, label, [role='button'], input, textarea, select")
-          ? "link"
-          : "";
+        : ziel.closest("[data-zeiger='schalter'] .sicherung")
+          ? "ansehen"
+          : ziel.closest("a, button, summary, label, [role='button'], input, textarea, select")
+            ? "link"
+            : "";
     if (zeiger.dataset.art !== art) zeiger.dataset.art = art;
 
     // Anziehung: Der Hauptknopf folgt der Maus um höchstens 6 px.
