@@ -406,7 +406,7 @@ export function Direktkontakt() {
 }
 
 /**
- * Anfrage-Abschnitt am Seitenende: links das schlichte Formular (zuerst die Leistung wählen), rechts Telefon,
+ * Anfrage-Abschnitt am Seitenende: links das Anfrageformular (oben das Vorhaben als Marken), rechts Telefon,
  * E-Mail, Adresse und Erreichbarkeit. Dasselbe Formular steht für sich auf /anfrage.
  * Mit `ende` endet die Leitung im Knoten dieses Abschnitts (leitung.css).
  */
@@ -430,7 +430,16 @@ export function Anfrage({
             <h2 data-zeilen>{titel}</h2>
             {text ? <p className="vorspann">{text}</p> : null}
           </header>
-          <Anfrageformular auswahl={leistungen.map((l) => ({ id: l.id, name: l.name, hinweis: l.anfrageHinweis }))} vorauswahl={vorauswahl} />
+          <Anfrageformular
+            auswahl={leistungen.map((l) => ({
+              id: l.id,
+              name: l.name,
+              hinweis: l.anfrageHinweis,
+              zeichen: l.zeichen,
+              zeile: l.zeile,
+            }))}
+            vorauswahl={vorauswahl}
+          />
         </div>
         <aside className="anfrage__seite" aria-label="Direkter Kontakt">
           <Direktkontakt />

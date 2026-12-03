@@ -946,7 +946,7 @@ html:not(.js) .sicherung {
 .anfrageseite {
   /* Ohne eigenen Grund und ohne eigene Ebene: So bleibt die Leitung links daneben sichtbar. */
   display: grid;
-  /* Füllt mit der Kopfzeile genau den Bildschirm: Die erste Frage steht für sich, die Fußzeile beginnt erst darunter. */
+  /* Füllt mit der Kopfzeile mindestens den Bildschirm: Die Fußzeile beginnt erst darunter. */
   min-height: calc(100svh - var(--kopf-hoehe));
   padding: clamp(32px, 7vh, 88px) var(--rand) clamp(48px, 9vh, 104px);
 }
@@ -955,7 +955,8 @@ html:not(.js) .sicherung {
   display: grid;
   align-content: start;
   gap: var(--a-6);
-  width: min(100%, 35rem);
+  /* Breit genug für zwei Felder nebeneinander (seit 03.12.2026, vorher 35rem). */
+  width: min(100%, 41rem);
   margin-inline: auto;
 }
 

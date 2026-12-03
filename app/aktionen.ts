@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import nodemailer from "nodemailer";
+import { anfrageGruppen, gruppenMitFirma, rueckrufzeiten } from "@/daten/anfrage";
 import { firma } from "@/daten/firma";
 import { leistungen } from "@/daten/leistungen";
 import { stellen } from "@/daten/stellen";
@@ -42,6 +43,10 @@ const text = (daten: FormData, feld: string, laenge = 4000): string => {
 };
 
 const einzeilig = (wert: string): string => wert.replace(/[\r\n]+/g, " ").trim();
+
+/** Steht der Wert als eigener Eintrag in der Liste? Geerbtes wie "constructor" zählt nicht. */
+const kennt = <Liste extends object>(liste: Liste, wert: string): wert is Extract<keyof Liste, string> =>
+  Object.prototype.hasOwnProperty.call(liste, wert);
 
 const istEmail = (wert: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(wert);
 const istTelefon = (wert: string): boolean => wert.replace(/[^\d]/g, "").length >= 6;
@@ -119,15 +124,30 @@ async function verschicke({
 
 const versandFehler = `Ihre Nachricht konnte gerade nicht gesendet werden. Bitte rufen Sie uns an: ${firma.telefon.anzeige}, oder schreiben Sie an ${firma.email}.`;
 
-/** Anfrageformular: überall dasselbe, fünf Pflichtangaben. */
+/**
+ * Anfrageformular: überall dasselbe. Pflicht sind das Vorhaben (eine oder mehrere Leistungen), die Nachricht,
+ * der Name, Telefon oder E-Mail und die Einwilligung. Ort, Kundengruppe, Firma, Rückrufzeit und Foto sind freiwillig.
+ */
 export async function sendeAnfrage(_vorher: FormularStand, daten: FormData): Promise<FormularStand> {
+  // Das Vorhaben: Unbekannte Werte fallen weg, die Reihenfolge ist die der Seite, nicht die des Antippens.
+  const angekreuzt = new Set(daten.getAll("leistung"));
+  const gewaehlt = Object.keys(leistungsNamen).filter((id) => angekreuzt.has(id));
+  const gruppeRoh = text(daten, "gruppe", 20);
+  const zeitRoh = text(daten, "zeit", 20);
+  const gruppe = kennt(anfrageGruppen, gruppeRoh) ? gruppeRoh : undefined;
+  const zeit = kennt(rueckrufzeiten, zeitRoh) ? zeitRoh : undefined;
+
   const werte = {
-    leistung: text(daten, "leistung", 40),
+    // Mehrere Leistungen als Liste mit Kommas: So kommen sie nach einem Fehler ins Formular zurück.
+    leistung: gewaehlt.join(","),
     nachricht: text(daten, "nachricht"),
     name: einzeilig(text(daten, "name", 120)),
     telefon: einzeilig(text(daten, "telefon", 40)),
     email: einzeilig(text(daten, "email", 160)),
     ort: einzeilig(text(daten, "ort", 80)),
+    gruppe: gruppe ?? "",
+    firma: einzeilig(text(daten, "firma", 120)),
+    zeit: zeit ?? "",
     einwilligung: daten.get("einwilligung") === "ja" ? "ja" : "",
   };
 
@@ -137,7 +157,7 @@ export async function sendeAnfrage(_vorher: FormularStand, daten: FormData): Pro
   }
 
   const fehler: Record<string, string> = {};
-  if (!(werte.leistung in leistungsNamen)) fehler.leistung = "Bitte wählen Sie aus, worum es geht.";
+  if (gewaehlt.length === 0) fehler.leistung = "Bitte wählen Sie aus, was Sie vorhaben.";
   if (werte.nachricht.length < 10) {
     fehler.nachricht = "Bitte beschreiben Sie Ihr Anliegen in ein paar Worten.";
   }
@@ -164,15 +184,21 @@ export async function sendeAnfrage(_vorher: FormularStand, daten: FormData): Pro
     return { status: "fehler", fehler, werte, meldung: "Bitte prüfen Sie die markierten Angaben." };
   }
 
-  const leistung = leistungsNamen[werte.leistung];
+  const vorhaben = einzeilig(gewaehlt.map((id) => leistungsNamen[id]).join(", "));
+  // Firma und Rückrufzeit zählen nur, wenn ihr Feld im Formular zu sehen war:
+  // die Firma bei Gewerbe und Hausverwaltung, die Uhrzeit mit Telefonnummer.
+  const firmaDazu = gruppe && gruppenMitFirma.includes(gruppe) && werte.firma ? ` (${werte.firma})` : "";
+  const zeitDazu = werte.telefon && zeit ? ` (${rueckrufzeiten[zeit].inDerNachricht})` : "";
   const inhalt = [
     `Neue Anfrage über die Webseite`,
     ``,
-    `Worum geht es: ${einzeilig(leistung)}`,
+    `Vorhaben: ${vorhaben}`,
     `Name: ${werte.name}`,
-    `Telefon: ${werte.telefon || "nicht angegeben"}`,
+    `Anfrage als: ${gruppe ? anfrageGruppen[gruppe] + firmaDazu : "nicht angegeben"}`,
     `E-Mail: ${werte.email || "nicht angegeben"}`,
+    `Telefon: ${werte.telefon ? werte.telefon + zeitDazu : "nicht angegeben"}`,
     `PLZ oder Ort: ${werte.ort || "nicht angegeben"}`,
+    `Foto: ${foto.anhang ? "im Anhang" : "keins"}`,
     `Seite: ${einzeilig(text(daten, "seite", 200)) || "unbekannt"}`,
     ``,
     `Nachricht:`,
@@ -182,7 +208,7 @@ export async function sendeAnfrage(_vorher: FormularStand, daten: FormData): Pro
   ].join("\n");
 
   const ok = await verschicke({
-    betreff: `Anfrage über die Webseite: ${leistung}`,
+    betreff: `Anfrage über die Webseite: ${vorhaben}`,
     inhalt,
     antwortAn: werte.email,
     empfaenger: process.env.ANFRAGE_EMPFAENGER ?? firma.email,

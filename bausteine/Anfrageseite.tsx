@@ -9,7 +9,7 @@ import { Zeichen } from "./Zeichen";
  *
  * Der Rahmen ist derselbe wie auf jeder Seite: Kopfzeile mit Menü und Knopf, Leitung, feste Leiste am Handy, Fußzeile.
  *
- * Ohne `leistung` beginnt die Seite mit der einen Frage "Worum geht es?". Mit `leistung` ist sie beantwortet.
+ * Das Formular beginnt mit der Frage "Was haben Sie vor?". Mit `leistung` ist diese Leistung dort schon gewählt.
  */
 export function Anfrageseite({ leistung }: { leistung?: Leistung }) {
   return (
@@ -22,7 +22,13 @@ export function Anfrageseite({ leistung }: { leistung?: Leistung }) {
           </header>
 
           <Anfrageformular
-            auswahl={leistungen.map((l) => ({ id: l.id, name: l.name, hinweis: l.anfrageHinweis }))}
+            auswahl={leistungen.map((l) => ({
+              id: l.id,
+              name: l.name,
+              hinweis: l.anfrageHinweis,
+              zeichen: l.zeichen,
+              zeile: l.zeile,
+            }))}
             vorauswahl={leistung?.id}
           />
 

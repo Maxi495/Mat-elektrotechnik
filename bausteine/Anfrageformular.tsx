@@ -13,14 +13,16 @@ import {
   type ReactNode,
 } from "react";
 import { sendeAnfrage, sendeBewerbung, type FormularStand } from "@/app/aktionen";
-import { Offen } from "./Fliesstext";
-import { Zeichen } from "./Zeichen";
+import { anfrageGruppen, rueckrufzeiten } from "@/daten/anfrage";
+import { Zeichen, type ZeichenArt } from "./Zeichen";
 
 /**
  * Anfrageformular (Informationsarchitektur.md, Abschnitt 10; Design.md, 9.12 und 8.8) und Bewerbungsformular.
  *
- * Die Anfrage steht auf /anfrage und am Ende vieler Seiten. Sie beginnt mit einer einzigen Frage: Worum geht es?
- * Die Antwort wählt man aus der Liste des eigenen Geräts. Erst danach erscheinen die übrigen Felder.
+ * Die Anfrage steht auf /anfrage und am Ende vieler Seiten. Seit 03.12.2026 steht alles von Anfang an da:
+ * oben das Vorhaben als Marken zum Antippen (mehrere möglich), darunter Name, Ort, E-Mail und Telefon,
+ * die Kundengruppe, die Nachricht und das Foto. Zwei Zusatzfragen kommen nur, wenn sie passen: die Uhrzeit
+ * für den Rückruf, sobald eine Telefonnummer dasteht, und die Firma bei Gewerbe und Hausverwaltung.
  * Das regelt allein das Stylesheet (formular.css), es geht also auch ohne Skript.
  * Kommt man von einer Leistungsseite, ist die Leistung schon gewählt.
  *
@@ -28,8 +30,14 @@ import { Zeichen } from "./Zeichen";
  * Mit Skript prüfen wir schon vor dem Absenden, der Knopf wird zum Ladekreis, dann folgt die Danke-Seite.
  */
 
-/** `hinweis`: was der Betrieb zu dieser Leistung in der Nachricht lesen möchte. Fehlt er, steht ein sichtbarer Platzhalter. */
-type Auswahl = { id: string; name: string; hinweis?: string };
+/**
+ * `hinweis`: was der Betrieb zu dieser Leistung in der Nachricht lesen möchte. Fehlt er, steht dort ein Beispiel aus `zeile`.
+ * `zeichen` und `zeile`: Schaltzeichen und Menüzeile der Leistung. Nur die Anfrage braucht sie.
+ */
+type Auswahl = { id: string; name: string; hinweis?: string; zeichen?: ZeichenArt; zeile?: string };
+
+const kundengruppen = Object.entries(anfrageGruppen).map(([id, name]) => ({ id, name }));
+const zeiten = Object.entries(rueckrufzeiten).map(([id, zeit]) => ({ id, name: zeit.name }));
 
 const anfang: FormularStand = { status: "bereit" };
 
@@ -150,6 +158,49 @@ function Feld({
   );
 }
 
+/**
+ * Freiwillige Auswahl "eine von mehreren" als Marken mit Punkt.
+ * Mit Skript nimmt ein zweiter Klick auf die gewählte Marke die Wahl zurück.
+ */
+function Punkte({
+  name,
+  optionen,
+  vorgabe = "",
+  onWahl,
+}: {
+  name: string;
+  optionen: { id: string; name: string }[];
+  vorgabe?: string;
+  onWahl?: (wert: string) => void;
+}) {
+  const [gewechselt, setGewechselt] = useState<string | null>(null);
+  const wahl = gewechselt ?? vorgabe;
+  return (
+    <div className="marken-wahl marken-wahl--gross">
+      {optionen.map((o) => (
+        <label className="wahlmarke" key={o.id}>
+          <input
+            type="radio"
+            name={name}
+            value={o.id}
+            defaultChecked={vorgabe === o.id}
+            onClick={(e) => {
+              const neu = wahl === o.id ? "" : o.id;
+              if (!neu) e.currentTarget.checked = false;
+              setGewechselt(neu);
+              onWahl?.(neu);
+            }}
+          />
+          <span className="marke">
+            <span className="marke__punkt" aria-hidden="true" />
+            {o.name}
+          </span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
 export function Anfrageformular({
   art = "anfrage",
   auswahl,
@@ -164,12 +215,10 @@ export function Anfrageformular({
   const [stand, aktion, laeuft] = useActionState(bewerbung ? sendeBewerbung : sendeAnfrage, anfang);
   const [eigeneFehler, setEigeneFehler] = useState<Record<string, string>>({});
   const [gueltig, setGueltig] = useState<Record<string, boolean>>({});
-  const [mehrOffen, setMehrOffen] = useState(false);
-  // Erst wenn hier im Browser eine Leistung gewählt wird, blenden die übrigen Felder weich ein.
-  // Ist die Leistung beim Laden schon gewählt, stehen sie sofort da.
-  const [enthuellt, setEnthuellt] = useState(false);
-  // Die gewählte Leistung, sobald sie hier im Browser gewechselt wird: Der Hinweis unter der Nachricht folgt ihr.
-  const [gewechselt, setGewechselt] = useState<string | null>(null);
+  // Gewählte Leistungen und Kundengruppe, sobald sie hier im Browser geändert werden:
+  // Der Hinweis unter der Nachricht und der Name des Firmenfelds folgen ihnen.
+  const [leistungenGewechselt, setLeistungenGewechselt] = useState<string[] | null>(null);
+  const [gruppeGewechselt, setGruppeGewechselt] = useState<string | null>(null);
   // Im Browser true, beim Vorab-Rendern false: So bleibt die Prüfung des Browsers ohne Skript erhalten.
   const mitSkript = useSyncExternalStore(
     () => () => {},
@@ -224,7 +273,7 @@ export function Anfrageformular({
     const neu: Record<string, string> = {};
 
     if (!bewerbung) {
-      if (!wert("leistung")) neu.leistung = "Bitte wählen Sie aus, worum es geht.";
+      if (daten.getAll("leistung").length === 0) neu.leistung = "Bitte wählen Sie aus, was Sie vorhaben.";
       if (wert("nachricht").length < 10) {
         neu.nachricht = "Bitte beschreiben Sie Ihr Anliegen in ein paar Worten.";
       }
@@ -277,18 +326,35 @@ export function Anfrageformular({
   }
 
   const dateiFeld = bewerbung ? "lebenslauf" : "foto";
-  const gewaehlt = werte[bewerbung ? "stelle" : "leistung"] ?? vorauswahl ?? "";
-  // Der Ort klappt von selbst auf, wenn dort schon etwas steht.
-  const mehr = mehrOffen || Boolean(werte.ort);
-  const leistung = bewerbung ? undefined : auswahl.find((a) => a.id === (gewechselt ?? gewaehlt));
+  // Bewerbung: die gewählte Stelle.
+  const gewaehlt = werte.stelle ?? vorauswahl ?? "";
+  // Anfrage: die gewählten Leistungen. Vom Server kommen sie als Liste mit Kommas zurück.
+  const leistungenVorab = bewerbung
+    ? []
+    : werte.leistung !== undefined
+      ? werte.leistung.split(",").filter(Boolean)
+      : vorauswahl
+        ? [vorauswahl]
+        : [];
+  const leistungen = leistungenGewechselt ?? leistungenVorab;
+  const gruppe = gruppeGewechselt ?? werte.gruppe ?? "";
+  // Der Hinweis unter der Nachricht folgt der ersten gewählten Leistung.
+  const leistung = auswahl.find((a) => leistungen.includes(a.id));
+  const nachrichtHinweis = bewerbung
+    ? undefined
+    : (leistung?.hinweis ??
+      (leistung?.zeile
+        ? `Zum Beispiel: ${leistung.zeile}.`
+        : "Ein paar Sätze genügen: was Sie vorhaben und um welches Gebäude es geht."));
   // Wie viele Angaben nach der Prüfung im Browser noch fehlen. Die Zahl sinkt, während man sie nachträgt.
   const fehlt = Object.keys(eigeneFehler).length;
 
   const kontaktBezug = fehler.kontakt ? `${id}-kontakt-fehler` : bewerbung ? `${id}-kontakt-hinweis` : undefined;
 
-  const leistungGewaehlt = (wert: string) => {
-    setEnthuellt(true);
-    setGewechselt(wert);
+  const leistungenGewaehlt = (marken: HTMLFieldSetElement) => {
+    const jetzt = Array.from(marken.querySelectorAll<HTMLInputElement>("input:checked"), (feld) => feld.value);
+    setLeistungenGewechselt(jetzt);
+    if (jetzt.length === 0) return;
     setEigeneFehler((f) => {
       if (!f.leistung) return f;
       const neu = { ...f };
@@ -325,10 +391,95 @@ export function Anfrageformular({
     </div>
   );
 
+  const feldNachricht = (
+    <Feld
+      id={`${id}-nachricht`}
+      name="nachricht"
+      beschriftung="Ihre Nachricht"
+      mehrzeilig
+      pflicht={!bewerbung}
+      vorgabe={werte.nachricht}
+      fehler={fehler.nachricht}
+      gueltig={gueltig.nachricht}
+      hinweis={nachrichtHinweis}
+      onEingabe={eingabe}
+    />
+  );
+
+  const feldName = (
+    <Feld
+      id={`${id}-name`}
+      name="name"
+      beschriftung="Name"
+      pflicht
+      vorgabe={werte.name}
+      fehler={fehler.name}
+      gueltig={gueltig.name}
+      autoComplete="name"
+      onEingabe={eingabe}
+    />
+  );
+
+  const feldTelefon = (
+    <Feld
+      id={`${id}-telefon`}
+      name="telefon"
+      beschriftung="Telefon"
+      art="tel"
+      inputMode="tel"
+      zusatz=""
+      markiert={Boolean(fehler.kontakt)}
+      vorgabe={werte.telefon}
+      fehler={fehler.telefon}
+      gueltig={gueltig.telefon}
+      autoComplete="tel"
+      beschriebenVon={kontaktBezug}
+      onEingabe={eingabe}
+    />
+  );
+
+  const feldEmail = (
+    <Feld
+      id={`${id}-email`}
+      name="email"
+      beschriftung="E-Mail"
+      art="email"
+      inputMode="email"
+      zusatz=""
+      markiert={Boolean(fehler.kontakt)}
+      vorgabe={werte.email}
+      fehler={fehler.email}
+      gueltig={gueltig.email}
+      autoComplete="email"
+      beschriebenVon={kontaktBezug}
+      onEingabe={eingabe}
+    />
+  );
+
+  // Telefon und E-Mail als Gruppe. In der Anfrage steht die E-Mail vorn, in der Bewerbung das Telefon.
+  const kontakt = (
+    <fieldset className="formular__gruppe formular__kontakt">
+      {bewerbung ? null : <legend id={`${id}-kontakt`}>Wie erreichen wir Sie? Eines genügt.</legend>}
+      <div className="formular__zeile">
+        {bewerbung ? feldTelefon : feldEmail}
+        {bewerbung ? feldEmail : feldTelefon}
+      </div>
+      {fehler.kontakt ? (
+        <p className="feld__fehler feld__fehler--gruppe" id={`${id}-kontakt-fehler`}>
+          <Zeichen name="warnung" />
+          <span>{fehler.kontakt}</span>
+        </p>
+      ) : bewerbung ? (
+        <p className="feld__hinweis feld__hinweis--gruppe" id={`${id}-kontakt-hinweis`}>
+          Eines von beiden genügt: Telefon oder E-Mail.
+        </p>
+      ) : null}
+    </fieldset>
+  );
+
   return (
     <form
       className={`formular${bewerbung ? "" : " formular--anfrage"}`}
-      data-enthuellt={enthuellt ? "" : undefined}
       ref={formular}
       action={aktion}
       onSubmit={pruefe}
@@ -359,34 +510,35 @@ export function Anfrageformular({
           </div>
         </fieldset>
       ) : (
-        // Ein Auswahlfeld des Browsers: Am Handy öffnet es die gewohnte Liste des Geräts.
-        <div className="feld feld--wahl" data-fehler={fehler.leistung ? "true" : undefined}>
-          <div className="feld__rahmen">
-            <select
-              id={`${id}-leistung`}
-              name="leistung"
-              className="feld__eingabe"
-              defaultValue={gewaehlt}
-              required
-              aria-invalid={fehler.leistung ? true : undefined}
-              aria-describedby={`${fehler.leistung ? `${id}-leistung-fehler ` : ""}${id}-leistung-vorab`}
-              onChange={(e) => leistungGewaehlt(e.currentTarget.value)}
-            >
-              <option value="" disabled>
-                Bitte wählen
-              </option>
-              {auswahl.map((a) => (
-                <option value={a.id} key={a.id}>
+        // Das Vorhaben als Marken zum Antippen, mehrere möglich. Beim Wählen tauscht der Haken das Schaltzeichen.
+        <fieldset
+          className="formular__gruppe"
+          data-fehler={fehler.leistung ? "true" : undefined}
+          aria-describedby={fehler.leistung ? `${id}-leistung-fehler` : undefined}
+          onChange={(e) => leistungenGewaehlt(e.currentTarget)}
+        >
+          <legend>
+            Was haben Sie vor?<span className="formular__zusatz">Mehrere möglich</span>
+          </legend>
+          <div className="marken-wahl marken-wahl--gross">
+            {([...auswahl, { id: "anderes", name: "Etwas anderes", zeichen: "sprechblase" }] as Auswahl[]).map((a) => (
+              <label className="wahlmarke" key={a.id}>
+                <input
+                  type="checkbox"
+                  name="leistung"
+                  value={a.id}
+                  defaultChecked={leistungenVorab.includes(a.id)}
+                  aria-invalid={fehler.leistung ? true : undefined}
+                />
+                <span className="marke">
+                  <span className="marke__bild">
+                    <Zeichen name={a.zeichen ?? "plus"} />
+                    <Zeichen name="haken" className="marke__haken" />
+                  </span>
                   {a.name}
-                </option>
-              ))}
-              <option value="anderes">Etwas anderes</option>
-            </select>
-            <label className="feld__beschriftung" htmlFor={`${id}-leistung`}>
-              Worum geht es?
-            </label>
-            <span className="feld__linie" aria-hidden="true" />
-            <Zeichen name="winkel" className="feld__winkel" />
+                </span>
+              </label>
+            ))}
           </div>
           <p className="feld__fehler" id={`${id}-leistung-fehler`}>
             {fehler.leistung ? (
@@ -396,110 +548,25 @@ export function Anfrageformular({
               </>
             ) : null}
           </p>
-          {/* Steht nur da, solange nichts gewählt ist (formular.css): sagt, wie kurz der Rest ist. */}
-          <p className="feld__hinweis formular__vorab" id={`${id}-leistung-vorab`}>
-            Danach nur noch Ihre Nachricht, Ihr Name und wie wir Sie erreichen.
-          </p>
-          <p className="nur-vorlesen" role="status">
-            {enthuellt ? "Die weiteren Felder stehen jetzt darunter." : ""}
-          </p>
-        </div>
+        </fieldset>
       )}
 
       <div className="formular__rest">
-        <Feld
-          id={`${id}-nachricht`}
-          name="nachricht"
-          beschriftung="Ihre Nachricht"
-          mehrzeilig
-          pflicht={!bewerbung}
-          vorgabe={werte.nachricht}
-          fehler={fehler.nachricht}
-          gueltig={gueltig.nachricht}
-          hinweis={
-            leistung ? (
-              (leistung.hinweis ?? <Offen>{`Hinweis des Betriebs: was bei ${leistung.name} in die Nachricht gehört`}</Offen>)
-            ) : undefined
-          }
-          onEingabe={eingabe}
-        />
-
-        {/* Das Foto steht offen: Es spart die meisten Rückfragen. */}
-        {bewerbung ? null : datei}
-
-        <Feld
-          id={`${id}-name`}
-          name="name"
-          beschriftung="Name"
-          pflicht
-          vorgabe={werte.name}
-          fehler={fehler.name}
-          gueltig={gueltig.name}
-          autoComplete="name"
-          onEingabe={eingabe}
-        />
-
-        <fieldset className="formular__gruppe formular__kontakt">
-          {bewerbung ? null : <legend id={`${id}-kontakt`}>Wie erreichen wir Sie? Eines genügt.</legend>}
-          <div className="formular__zeile">
-            <Feld
-              id={`${id}-telefon`}
-              name="telefon"
-              beschriftung="Telefon"
-              art="tel"
-              inputMode="tel"
-              zusatz=""
-              markiert={Boolean(fehler.kontakt)}
-              vorgabe={werte.telefon}
-              fehler={fehler.telefon}
-              gueltig={gueltig.telefon}
-              autoComplete="tel"
-              beschriebenVon={kontaktBezug}
-              onEingabe={eingabe}
-            />
-            <Feld
-              id={`${id}-email`}
-              name="email"
-              beschriftung="E-Mail"
-              art="email"
-              inputMode="email"
-              zusatz=""
-              markiert={Boolean(fehler.kontakt)}
-              vorgabe={werte.email}
-              fehler={fehler.email}
-              gueltig={gueltig.email}
-              autoComplete="email"
-              beschriebenVon={kontaktBezug}
-              onEingabe={eingabe}
-            />
-          </div>
-          {fehler.kontakt ? (
-            <p className="feld__fehler feld__fehler--gruppe" id={`${id}-kontakt-fehler`}>
-              <Zeichen name="warnung" />
-              <span>{fehler.kontakt}</span>
-            </p>
-          ) : bewerbung ? (
-            <p className="feld__hinweis feld__hinweis--gruppe" id={`${id}-kontakt-hinweis`}>
-              Eines von beiden genügt: Telefon oder E-Mail.
-            </p>
-          ) : null}
-        </fieldset>
-
         {bewerbung ? (
-          datei
+          <>
+            {feldNachricht}
+            {feldName}
+            {kontakt}
+            {datei}
+          </>
         ) : (
-          // Der Ort ist freiwillig und steht eingeklappt.
-          <details className="formular__mehr" open={mehr} onToggle={(e) => setMehrOffen(e.currentTarget.open)}>
-            <summary>
-              <Zeichen name="plus" />
-              <span>PLZ oder Ort ergänzen (freiwillig)</span>
-            </summary>
-            <div className="formular__mehr-innen">
+          <>
+            <div className="formular__zeile">
+              {feldName}
               <Feld
                 id={`${id}-ort`}
                 name="ort"
                 beschriftung="PLZ oder Ort"
-                zusatz=""
                 vorgabe={werte.ort}
                 gueltig={gueltig.ort}
                 autoComplete="address-level2"
@@ -507,7 +574,42 @@ export function Anfrageformular({
                 onEingabe={eingabe}
               />
             </div>
-          </details>
+
+            {kontakt}
+
+            {/* Steht nur da, wenn eine Telefonnummer eingetragen ist (formular.css). */}
+            <fieldset className="formular__gruppe formular__zeit">
+              <legend>
+                Wann erreichen wir Sie am besten?<span className="formular__zusatz">freiwillig</span>
+              </legend>
+              <Punkte name="zeit" optionen={zeiten} vorgabe={werte.zeit} />
+            </fieldset>
+
+            <fieldset className="formular__gruppe">
+              <legend>
+                Wer fragt an?<span className="formular__zusatz">freiwillig</span>
+              </legend>
+              <Punkte name="gruppe" optionen={kundengruppen} vorgabe={werte.gruppe} onWahl={setGruppeGewechselt} />
+            </fieldset>
+
+            {/* Steht nur da, wenn Gewerbe oder Hausverwaltung gewählt ist (formular.css). */}
+            <div className="formular__firma">
+              <Feld
+                id={`${id}-firma`}
+                name="firma"
+                beschriftung={gruppe === "hausverwaltung" ? "Name der Hausverwaltung" : "Firma"}
+                vorgabe={werte.firma}
+                gueltig={gueltig.firma}
+                autoComplete="organization"
+                onEingabe={eingabe}
+              />
+            </div>
+
+            {feldNachricht}
+
+            {/* Das Foto steht offen: Es spart die meisten Rückfragen. */}
+            {datei}
+          </>
         )}
 
         <div data-fehler={fehler.einwilligung ? "true" : undefined}>
