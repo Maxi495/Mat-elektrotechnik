@@ -1,5 +1,6 @@
 import { leistungen } from "@/daten/leistungen";
 import { firma } from "@/daten/firma";
+import { assistentAktiv } from "@/lib/assistent/schalter";
 import { Zeichen } from "./Zeichen";
 import { KopfInnen, type MenueLeistung } from "./KopfInnen";
 
@@ -28,7 +29,8 @@ export function Kopfzeile() {
   return (
     <KopfInnen
       leistungen={menue}
-      hauptpunkte={[...hauptpunkte]}
+      // Der Menüpunkt zum KI-Assistenten steht nur da, wenn es den Assistenten gibt.
+      hauptpunkte={[...hauptpunkte, ...(assistentAktiv ? [{ name: "Fragen", pfad: "/fragen" }] : [])]}
       telefon={firma.telefon}
       firmenname={firma.kurzname}
     />
