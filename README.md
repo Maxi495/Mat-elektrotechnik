@@ -41,8 +41,9 @@ Für den Versand von Anfrage und Bewerbung. Ohne sie zeigt das Formular eine Feh
 | `ANTHROPIC_API_KEY` | nein | Schlüssel der Claude Console für den KI-Assistenten. Ohne ihn gibt es den Assistenten nicht (Abschnitt "KI-Assistent") |
 | `ASSISTENT` | nein | `aus` schaltet den KI-Assistenten ab, auch wenn ein Schlüssel da ist |
 | `ASSISTENT_TESTMODUS` | nein | `1` zeigt den Assistenten ohne Schlüssel mit fester Probe-Antwort. Nur lokal, nie auf der veröffentlichten Seite |
+| `NEXT_PUBLIC_GOOGLE_MAPS_KEY` | nein | Schlüssel der Google Cloud Console für die Karte von Google Maps. Ohne ihn bleibt die eigene Karte (Abschnitt "Karte von Google Maps") |
 
-Zugangsdaten stehen nie im Code.
+Zugangsdaten stehen nie im Code. Der Schlüssel für Google Maps ist der einzige Wert, den der Browser zu sehen bekommt: Das ist bei Google Maps immer so. Geschützt wird er in der Google Cloud Console (Abschnitt "Karte von Google Maps").
 
 ## Wo was liegt
 
@@ -108,6 +109,8 @@ Die neun Streifen ("Sicherungsreihe", `bausteine/Abschnitte.tsx`, Bedienung in `
 
 Die Karte auf Startseite, "Über uns" und Kontakt ist eine eigene Karte. Sie lädt nichts von fremden Servern: keine Kacheln, keine Schrift, kein Kartendienst. Eine eingegebene Adresse verlässt den Browser nicht, gerechnet wird auf dem Gerät.
 
+Mit einem Schlüssel für Google Maps steht an derselben Stelle die Karte von Google (nächster Abschnitt). Die eigene Karte bleibt im Code: Sie zeigt sich ohne Schlüssel und springt ein, wenn Google Maps nicht lädt.
+
 | Teil | Wo |
 |---|---|
 | Kartendaten (Straßennetz, Gelände, Straßenverzeichnis) | `public/karte/`, gebaut aus OpenStreetMap |
@@ -125,6 +128,31 @@ Die Karte auf Startseite, "Über uns" und Kontakt ist eine eigene Karte. Sie lä
 - **Grenzen:** Das Verzeichnis kennt Straßen, keine Hausnummern. Ziel ist die Mitte der Straße im gewählten Ort. Adressen außerhalb des Ausschnitts findet die Suche nicht.
 - **Quellenangabe:** "© OpenStreetMap" auf der Karte ist Pflicht (Lizenz ODbL) und bleibt stehen.
 - **Abweichung von `Design.md`, 8.8:** Dort ist die Karte schematisch. Am 26.11.2026 wollte der Auftraggeber eine echte, bedienbare Karte mit Adresseingabe und Fahrzeit. Die Leitung läuft weiter von Germering zu den Orten, jetzt entlang der wirklichen Strecke.
+
+## Karte von Google Maps
+
+Am 03.12.2026 wollte der Auftraggeber an der Stelle der eigenen Karte das echte Google Maps: Adresse eingeben, Weg vom Betrieb dorthin sehen, Fahrzeit mit dem Verkehr von jetzt, Staus sichtbar, dazu die Einschätzung "normaler Arbeitsbereich" oder "bitte anrufen". Das hebt die Entscheidung vom 26.11.2026 für eine Karte ohne Google auf.
+
+| Teil | Wo |
+|---|---|
+| Schlüssel, Laden der Bibliothek, Umkreis, Kartenstil hell und dunkel | `lib/googlekarte.ts` |
+| Zustimmung, Karte, Adresssuche, Strecke, Ergebnis | `bausteine/GoogleKarte.tsx`, `stil/karte.css` (Abschnitt "Karte von Google Maps") |
+| Umschalten zwischen Google-Karte und eigener Karte | `Gebiet()` in `bausteine/Abschnitte.tsx` |
+| Grenze für den normalen Arbeitsbereich | `einsatzgebiet` in `daten/firma.ts` |
+
+- **An und aus:** Die Karte von Google gibt es nur, wenn beim Bau `NEXT_PUBLIC_GOOGLE_MAPS_KEY` gesetzt ist: in Vercel unter Settings, Environment Variables (Production), danach neu veröffentlichen, lokal in `.env.local`. Ohne Schlüssel bleibt alles wie bisher: eigene Karte, kein Abschnitt in der Datenschutzerklärung.
+- **Erst nach Klick:** Zuerst steht das Standbild der eigenen Karte mit der Frage "Karte von Google Maps" da. Erst der Klick auf "Karte laden" holt das Skript von Google. Vorher geht nichts an Google. Die Zustimmung liegt im Sitzungsspeicher des Browsers (`mat-google-karte`) und gilt, bis der Tab zu ist. "Google Maps wieder ausschalten" nimmt sie zurück. Auch mit Zustimmung lädt die Karte erst, wenn der Abschnitt in die Nähe des Bildschirms kommt.
+- **Dienste von Google:** Maps JavaScript API (Karte, Verkehrsebene, Kreis), Places UI Kit (Suchfeld "Basic Place Autocomplete") und Routes API (Strecke mit Verkehr). Alle drei müssen im Google-Cloud-Projekt eingeschaltet sein. Die klassische Places API braucht es nicht.
+- **Regeln für Europa:** Für Rechnungsadressen im Europäischen Wirtschaftsraum gelten eigene Bedingungen (in der Cloud Console annehmen). Inhalte der Places API dürfen dort nicht neben einer Karte stehen. Deshalb kommt die Adresssuche aus dem Places UI Kit, und die gewählte Adresse wird nicht noch einmal als Text angezeigt: Das Suchfeld liefert nur eine Kennung und leert sich nach der Auswahl. Aus der Routes API nutzen wir nur Strecke, Fahrzeit und Entfernung, keine Wegbeschreibung.
+- **Fahrzeit und Staus:** `Route.computeRoutes` mit `routingPreference: "TRAFFIC_AWARE"` und `extraComputations: ["TRAFFIC_ON_POLYLINE"]`. Google färbt die Strecke nach dem Verkehr (`route.createPolylines()`). Die Verkehrsebene der Karte zeigt Staus auf allen Straßen und lässt sich mit dem Schalter "Verkehr" oben links ausblenden. Liegt die Fahrzeit mindestens 2 Minuten über der bei freier Fahrt, nennt das Ergebnis beide.
+- **Kreis:** Der rote Kreis ist aus der Ortsliste abgeleitet (`umkreisMeter`): so groß, dass alle genannten Orte hineinpassen, aufgerundet auf volle Kilometer. Derzeit 11 km. Er ist keine eigene Angabe des Betriebs.
+- **Einschätzung:** Bis `einsatzgebiet.hoechstensMinuten` Fahrzeit heißt es "Das liegt in unserem normalen Arbeitsbereich", darüber "Rufen Sie uns bitte an". Die Zahl steht nicht auf der Seite. Die 60 Minuten sind vorläufig (Maximilian am 03.12.2026: "wird erst nach Absprache geklärt"). Solange `einsatzgebiet.bestaetigt` auf `false` steht, nennt der sichtbare Platzhalter unter den Ortslisten die Grenze als offenen Punkt.
+- **Kein Wegführen zu Google Maps:** Schilder von Geschäften und Haltestellen sind ausgeblendet und nicht anklickbar, Bedienelemente von Google sind aus, es gibt keine Infofenster. Das Google-Logo und "Nutzungsbedingungen" am unteren Rand der Karte müssen bleiben und sind Verweise zu Google. Das verlangen die Bedingungen von Google.
+- **Licht aus:** Die Karte wechselt mit dem Lichtschalter der Seite in einen dunklen Stil (`kartenstil` in `lib/googlekarte.ts`), ohne neu zu laden. Das Suchfeld folgt über `color-scheme`.
+- **Wenn Google nicht lädt:** Schlüssel abgelehnt (`gm_authFailure`), Skript blockiert oder keine Antwort nach 15 Sekunden: Die eigene Karte übernimmt, mit einem Hinweis und "Noch einmal versuchen". Antwortet nur die Strecken-Schnittstelle nicht, steht im Ergebnis die Telefonnummer.
+- **Kosten** (Preisliste von Google, gelesen am 03.12.2026, je Monat und Abrechnungskonto): Karte laden 10.000 mal frei, danach 7 Dollar je 1.000. Adresssuche 10.000 Sitzungen frei, danach 10 Dollar je 1.000. Strecke mit Verkehr auf der Linie zählt als "Compute Routes Enterprise": 1.000 frei, danach 15 Dollar je 1.000. Strecken zu den Orten der Liste merkt sich die Seite 5 Minuten, damit Hin- und Herklicken nicht jedes Mal zählt. Ohne `TRAFFIC_ON_POLYLINE` wäre es die Stufe "Pro" mit 5.000 freien Abfragen, dann aber mit einfarbiger Strecke.
+- **Schutz des Schlüssels in der Cloud Console:** Anwendungsbeschränkung "Websites" mit den eigenen Adressen (`https://matelektrotechnik.vercel.app/*`, `https://www.mat-elektrotechnik.de/*`, `https://mat-elektrotechnik.de/*`, für die Entwicklung `http://localhost:4190/*`), API-Beschränkung auf die drei Dienste, dazu Tageskontingente und eine Budgetwarnung.
+- **Prüfen:** Ohne echten Schlüssel lassen sich nur die Frage vor dem Laden und der Rückfall auf die eigene Karte prüfen (irgendein Wert als Schlüssel in `.env.local`). Karte, Suche und Strecke brauchen einen echten Schlüssel.
 
 ## Schauhaus auf der Smart-Home-Seite
 
@@ -151,6 +179,7 @@ Im Kopf von `/leistungen/smart-home` steht ein gezeichnetes Haus mit drei Schalt
 | `erreichbarkeit.bestaetigt` | `true` zeigt die Uhrzeiten auf der Seite, in der Meta-Beschreibung der Kontaktseite und in den strukturierten Daten |
 | `eCheckBerechtigt` | `true` benennt die Prüfleistung "E-Check & Anlagenprüfung". Nur setzen, wenn Mat Innungsbetrieb mit E-CHECK-Berechtigung ist |
 | `video` | Pfad zum Firmenvideo. Solange `null`, steht auf "Über uns" ein Platzhalter |
+| `einsatzgebiet.hoechstensMinuten`, `einsatzgebiet.bestaetigt` | Grenze der Fahrzeit für den normalen Arbeitsbereich auf der Karte von Google Maps. Vorläufig 60. Nach Absprache mit Mat die Zahl anpassen und `bestaetigt` auf `true` setzen |
 
 ## Vorschaubilder
 

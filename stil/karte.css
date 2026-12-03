@@ -2,6 +2,9 @@
  * Karte des Einzugsgebiets mit Adresssuche und Fahrzeit (bausteine/Gebietskarte.tsx, lib/kartenbild.ts).
  * Eigene Karte aus Daten von OpenStreetMap, ohne fremde Server.
  * Die wenigen Regeln, die die Kartenbibliothek MapLibre selbst braucht, stehen am Ende.
+ *
+ * Mit Schlüssel für Google Maps steht an derselben Stelle die Karte von Google (bausteine/GoogleKarte.tsx).
+ * Sie nutzt denselben Aufbau. Was sie zusätzlich braucht, steht im Abschnitt "Karte von Google Maps".
  */
 
 /* ---------- Aufbau: Suche, Karte, Ergebnis, Ortslisten ---------- */
@@ -505,6 +508,238 @@
 /* Ohne Skript gibt es keine Suche und keine Rechnung: Standbild und Ortslisten bleiben. */
 html:not(.js) :is(.gebiet__suche, .kartenergebnis, .landkarte__knoepfe) {
   display: none;
+}
+
+/* ---------- Karte von Google Maps (bausteine/GoogleKarte.tsx) ---------- */
+
+/* Vor der Zustimmung gibt es kein Ergebnisfeld: Die Zeile dafür entfällt. */
+.gebiet--google:not([data-zugestimmt]) {
+  grid-template-areas:
+    "suche"
+    "karte"
+    "listen";
+}
+
+@media (min-width: 900px) {
+  .gebiet--google:not([data-zugestimmt]) {
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "karte suche"
+      "karte listen";
+  }
+}
+
+/* Google setzt eigene Angaben auf das Element seiner Karte. Deshalb liegt sie in einem eigenen inneren Element. */
+.landkarte__google {
+  width: 100%;
+  height: 100%;
+}
+
+/* Steht die Karte von Google, ist das Standbild der eigenen Karte weg: Googles Inhalte stehen nie neben einer anderen Karte. */
+.gebiet--google[data-mit-karte] .landkarte__standbild {
+  visibility: hidden;
+}
+
+/* Die Zeichen hängen an einem Punkt der Kartenebene von Google. Die Schrift bleibt die der Seite. */
+.gebiet--google :is(.landkarte__firma, .landkarte__ziel) {
+  position: absolute;
+  font-family: var(--schrift-text);
+}
+
+/* Frage vor dem Laden: Das Standbild tritt zurück, die Karte mit der Frage steht ruhig davor. */
+.kartenfrage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: var(--a-4);
+  background: color-mix(in srgb, var(--f-grund) 45%, transparent);
+}
+
+.kartenfrage__karte {
+  display: grid;
+  justify-items: start;
+  gap: var(--a-3);
+  width: min(100%, 24rem);
+  padding: var(--a-5);
+  border-radius: var(--r-mittel);
+  background: var(--f-grund);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--anthrazit) 10%, transparent),
+    0 24px 48px -24px color-mix(in srgb, var(--anthrazit) 45%, transparent);
+}
+
+[data-licht="aus"] .kartenfrage__karte {
+  box-shadow:
+    0 0 0 1px var(--f-linie),
+    0 24px 48px -24px #000;
+}
+
+.kartenfrage__titel {
+  color: var(--f-titel);
+  font-family: var(--schrift-titel);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.kartenfrage__karte .knopf {
+  margin-top: var(--a-1);
+}
+
+/* Verweise im Text rund um die Karte: Datenschutz, Telefon, Anfrage */
+.gebiet--google :is(.kartenfrage__karte, .kartenergebnis, .kartensuche) a:not(.knopf) {
+  color: var(--f-verweis);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .gebiet--google :is(.kartenfrage__karte, .kartenergebnis, .kartensuche) a:not(.knopf):hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Schalter für die Verkehrsebene, oben links auf der Karte. Der Knoten ist gefüllt, wenn sie an ist. */
+.kartenschalter {
+  position: absolute;
+  top: var(--a-3);
+  left: var(--a-3);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--a-2);
+  min-height: var(--antippen);
+  padding: 0 18px 0 14px;
+  border-radius: var(--r-rund);
+  background: #fff;
+  color: #000;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--anthrazit) 10%, transparent),
+    0 10px 24px -12px color-mix(in srgb, var(--anthrazit) 55%, transparent);
+  transition: scale var(--d-sofort) var(--k-schalter);
+}
+
+.kartenschalter::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #8c8c8c;
+  transition:
+    background-color var(--d-sofort) linear,
+    box-shadow var(--d-sofort) linear;
+}
+
+.kartenschalter[aria-pressed="true"]::before {
+  background: var(--rot);
+  box-shadow: inset 0 0 0 2px var(--rot);
+}
+
+.kartenschalter:active {
+  scale: 0.97;
+}
+
+/* Suchfeld von Google (Places UI Kit) */
+.kartensuche__beschriftung {
+  margin-bottom: 6px;
+  color: var(--f-titel);
+  font-size: var(--gr-klein);
+  font-weight: 600;
+}
+
+.googlesuche {
+  /* Höhe des Felds von Google, damit beim Laden nichts springt */
+  min-height: 50px;
+  border-radius: var(--r-klein);
+}
+
+/* Solange Google Maps lädt, hält ein ruhiger Platzhalter die Stelle des Felds */
+.googlesuche:empty {
+  background: var(--f-karte);
+}
+
+.googlesuche gmp-basic-place-autocomplete {
+  display: block;
+  width: 100%;
+  /* Das Feld folgt dem Schalter "Licht aus" der Seite, nicht der Einstellung des Geräts */
+  color-scheme: light;
+  border: 1px solid var(--f-feldrand, var(--f-linie));
+  border-radius: var(--r-klein);
+  background-color: var(--f-grund);
+  font-size: 1.0625rem;
+  --gmp-mat-color-surface: var(--f-grund);
+  --gmp-mat-color-on-surface: var(--f-titel);
+  --gmp-mat-color-on-surface-variant: var(--f-leise);
+  --gmp-mat-color-primary: var(--rot);
+  --gmp-mat-color-outline-decorative: var(--f-linie);
+  --gmp-mat-font-family: var(--schrift-text);
+}
+
+[data-licht="aus"] .googlesuche gmp-basic-place-autocomplete {
+  color-scheme: dark;
+}
+
+/* Bauteile, die Google zum Gestalten freigibt: Eingabe, Rahmen bei Fokus, Liste der Vorschläge */
+.googlesuche gmp-basic-place-autocomplete::part(input) {
+  color: var(--f-titel);
+  font-family: var(--schrift-text);
+  caret-color: var(--rot);
+}
+
+.googlesuche gmp-basic-place-autocomplete::part(focus-ring) {
+  border-color: var(--rot);
+}
+
+.googlesuche gmp-basic-place-autocomplete::part(prediction-list) {
+  font-family: var(--schrift-text);
+}
+
+.kartensuche > .klein {
+  margin-top: var(--a-2);
+}
+
+.gebiet--google .gebiet__suche > .kartenergebnis__hinweis {
+  margin-top: var(--a-3);
+}
+
+/*
+ * Googles Fußzeile (Kartendaten, Nutzungsbedingungen) endet vor der runden Ecke der Karte, damit dort kein Wort
+ * abgeschnitten wird. Der Streifen bis zum Rand bekommt denselben hellen Grund wie die Fußzeile.
+ * Ändert Google den Aufbau, greift die Regel nicht mehr und die Fußzeile steht wieder ganz am Rand.
+ */
+.landkarte__google div:has(> .gm-style-cc) {
+  padding-right: 18px;
+  background: linear-gradient(to left, rgb(245 245 245 / 0.7) 18px, transparent 18px);
+}
+
+/* Einschätzung unter der Fahrzeit: normaler Arbeitsbereich oder bitte anrufen */
+.karteneinschaetzung {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--a-3);
+  padding-top: var(--a-3);
+  border-top: 1px solid var(--f-linie);
+  color: var(--f-titel);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.karteneinschaetzung .zeichen {
+  flex: none;
+  margin-top: 1px;
+  color: var(--rot);
+}
+
+.kartenergebnis__aus .textknopf {
+  color: var(--f-leise);
+  font-weight: 500;
 }
 
 /* ---------- Was die Kartenbibliothek MapLibre braucht (Auszug aus maplibre-gl.css, Version 6) ---------- */

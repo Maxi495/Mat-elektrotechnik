@@ -39,12 +39,15 @@ export function Gebietskarte({
   orte,
   firma,
   standbild,
+  hinweis,
   children,
 }: {
   orte: KartenOrt[];
   firma: { name: string; strasse: string; lon: number; lat: number };
   /** Standbild der Karte: Platzhalter, bis die Karte geladen ist, und Ersatz ohne Skript. */
   standbild?: { bild: StaticImageData; alt: string };
+  /** Kurzer Hinweis über dem Ergebnis, zum Beispiel wenn diese Karte für Google Maps einspringt (bausteine/GoogleKarte.tsx). */
+  hinweis?: React.ReactNode;
   /** Hinweise unter den Ortslisten */
   children?: React.ReactNode;
 }) {
@@ -327,6 +330,7 @@ export function Gebietskarte({
       </figure>
 
       <div className="kartenergebnis" aria-live="polite">
+        {hinweis ? <p className="klein">{hinweis}</p> : null}
         {ergebnis === null ? (
           <p className="kartenergebnis__hinweis">
             Wählen Sie einen Ort oder geben Sie Ihre Straße ein. Die Karte zeigt den Weg von unserem Betrieb zu Ihnen.

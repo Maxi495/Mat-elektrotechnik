@@ -91,6 +91,17 @@ export const firma = {
 
   einzugsgebietZeile:
     "Elektro-Meisterbetrieb in Germering, tätig im Landkreis Fürstenfeldbruck und im Raum München.",
+
+  /**
+   * Karte von Google Maps: Bis zu dieser Fahrzeit ab Betrieb nennt die Karte eine Adresse
+   * "normaler Arbeitsbereich", darüber bittet sie um einen Anruf. Die Zahl steht nicht auf der Seite.
+   * Vorläufig: Maximilian am 03.12.2026, "wird erst nach Absprache geklärt, mach solange 60 min".
+   * Sobald Mat die Grenze nennt: Zahl anpassen und bestaetigt auf true setzen, dann entfällt der Platzhalter.
+   */
+  einsatzgebiet: {
+    hoechstensMinuten: 60,
+    bestaetigt: false,
+  },
 } as const;
 
 /** Sichtbarer Platzhalter für fehlende Inhalte. Alle Vorkommen stehen in der Liste offener Punkte. */
