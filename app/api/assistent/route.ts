@@ -18,14 +18,17 @@ import { seitenName, systemText } from "@/lib/assistent/wissen";
 
 export const maxDuration = 60;
 
-/** Modell für die Antworten. Wer es wechselt, prüft unten "fallbacks" und "output_config" für das neue Modell. */
-const MODELL = "claude-opus-5-5";
+/**
+ * Modell für die Antworten: Claude Haiku 5.5, das schnelle und günstige Modell. So entschieden am 03.12.2026.
+ * Wer das Modell wechselt, prüft unten die Einstellungen der Anfrage für das neue Modell (README, "KI-Assistent").
+ */
+const MODELL = "claude-haiku-5-5";
 
 /**
- * Obergrenze für eine Antwort. Das Modell denkt vor dem Schreiben kurz nach, und auch das zählt mit.
+ * Obergrenze für eine Antwort. Das Modell denkt vor dem Schreiben nach, und auch das zählt mit.
  * Die Antworten selbst sollen kurz sein, das regelt der Auftrag.
  */
-const HOECHSTENS_TOKEN = 4096;
+const HOECHSTENS_TOKEN = 8192;
 
 let client: Anthropic | null = null;
 function anthropic(): Anthropic {
@@ -111,7 +114,7 @@ export async function POST(anfrage: Request): Promise<Response> {
 
   if (assistentTestmodus) return probeAntwort(verlauf[verlauf.length - 1].text);
 
-  const nachrichten: Anthropic.Beta.BetaMessageParam[] = verlauf.map((n) => ({
+  const nachrichten: Anthropic.MessageParam[] = verlauf.map((n) => ({
     role: n.rolle === "nutzer" ? "user" : "assistant",
     content: n.text,
   }));
@@ -135,16 +138,13 @@ export async function POST(anfrage: Request): Promise<Response> {
         }
       };
       try {
-        const antwort = anthropic().beta.messages.stream(
+        const antwort = anthropic().messages.stream(
           {
             model: MODELL,
             max_tokens: HOECHSTENS_TOKEN,
-            // Kurze Auskünfte: wenig Nachdenken, schnelle Antwort.
-            output_config: { effort: "low" },
-            // Lehnt die Sicherheitsprüfung des Modells eine harmlose Frage ab, versucht Anthropic sie
-            // auf einem Ersatzmodell noch einmal, im selben Aufruf.
-            betas: ["server-side-fallback-2026-07-01"],
-            fallbacks: "default",
+            // Hohe Sorgfalt: Bei diesem Modell hält sie die Regeln des Auftrags am zuverlässigsten ein
+            // (nichts erfinden, keine Preise, keine Anleitung). Kommt die Antwort zu langsam: "medium".
+            output_config: { effort: "high" },
             // Auftrag und Wissen sind bei jeder Frage gleich: Marke für den Zwischenspeicher am Ende des Blocks.
             system: [{ type: "text", text: systemText, cache_control: { type: "ephemeral" } }],
             messages: nachrichten,
@@ -169,6 +169,8 @@ export async function POST(anfrage: Request): Promise<Response> {
         );
 
         if (fertig.stop_reason === "refusal") {
+          // Die Sicherheitsprüfung des Modells hat abgelehnt. Für dieses Modell gibt es kein Ersatzmodell
+          // auf dem Server: Der Besucher bekommt einen ruhigen Hinweis und kann anders fragen.
           sende({ a: "ende", grund: "abgelehnt" });
         } else if (fertig.stop_reason === "max_tokens") {
           sende({ a: "ende", grund: "gekuerzt" });
