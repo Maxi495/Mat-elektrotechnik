@@ -38,6 +38,9 @@ Für den Versand von Anfrage und Bewerbung. Ohne sie zeigt das Formular eine Feh
 | `ANFRAGE_ABSENDER` | nein | Absenderadresse. Standard `SMTP_USER` |
 | `INDEXIERUNG` | nein | `an` gibt die Seite für Suchmaschinen frei, `aus` sperrt sie. Ohne Angabe: frei nur auf der echten Domain |
 | `ANFRAGE_TESTMODUS` | nein | `1` verschickt nichts und schreibt die Nachricht ins Protokoll. Nur zum Testen |
+| `ANTHROPIC_API_KEY` | nein | Schlüssel der Claude Console für den KI-Assistenten. Ohne ihn gibt es den Assistenten nicht (Abschnitt "KI-Assistent") |
+| `ASSISTENT` | nein | `aus` schaltet den KI-Assistenten ab, auch wenn ein Schlüssel da ist |
+| `ASSISTENT_TESTMODUS` | nein | `1` zeigt den Assistenten ohne Schlüssel mit fester Probe-Antwort. Nur lokal, nie auf der veröffentlichten Seite |
 
 Zugangsdaten stehen nie im Code.
 
@@ -49,7 +52,7 @@ Zugangsdaten stehen nie im Code.
 | `app/` | Die Seiten. Jede Seite gibt ihren Inhalt im Baustein `Seite` zurück |
 | `bausteine/` | Bausteine nach `Design.md`, Abschnitt 9 |
 | `stil/` | Gestaltung. `werte.css` enthält die zentralen Variablen aus `Design.md`, Abschnitt 12 |
-| `lib/` | Bewegung, Bedienung, SEO, Umgebung, Karte |
+| `lib/` | Bewegung, Bedienung, SEO, Umgebung, Karte. `lib/assistent/`: Auftrag, Wissen und Schutz des KI-Assistenten |
 | `werkzeuge/` | Skripte, die Daten für die Seite bauen (Karte) |
 | `public/karte/` | Kartendaten, gebaut aus OpenStreetMap |
 | `bilder/` | Fotos von der bisherigen Webseite. `bilder/bewertungen/`: Profilbilder zu den Google-Bewertungen |
@@ -78,6 +81,21 @@ Die Anfrage steht auf einer eigenen Seite, `/anfrage`, und zusätzlich als Absch
   - `Informationsarchitektur.md` und `SEO-Optimierung.md` kennen keine eigene Anfrage-Seite. Sie ist dazugekommen, die Formulare auf `/kontakt` und am Ende von Startseite und Leistungsseiten stehen weiter dort.
   - `Design.md` (8.1, 9.12): Stecker und Steckdose am Ende der Leitung gibt es nicht mehr. Die Leitung endet im Knoten des letzten Abschnitts (`.abschnitt--ende` in `stil/leitung.css`), auf der Kontaktseite im roten Band. Die Danke-Seite zeigt statt der leuchtenden Steckdose einen Haken.
   - `Design.md` (9.12): Die Leistung wählt man in einem Auswahlfeld statt über zehn Marken. Das Bewerbungsformular behält seine Marken.
+
+## KI-Assistent
+
+Ein Chat-Fenster unten rechts, in dem Besucher Fragen stellen. Gewünscht vom Auftraggeber am 03.12.2026. Die Antworten erzeugt Claude von Anthropic.
+
+- **An und aus:** Der Assistent erscheint nur, wenn der Server den Schlüssel `ANTHROPIC_API_KEY` hat. In Vercel unter Settings, Environment Variables eintragen und neu veröffentlichen, lokal in `.env.local`. Ohne Schlüssel gibt es weder den Knopf noch die Schnittstelle noch den Abschnitt in der Datenschutzerklärung. Der Schalter steht in `lib/assistent/schalter.ts`.
+- **Wissen:** Der Assistent wird nicht trainiert, und es gibt keine eigene Wissensdatei. `lib/assistent/wissen.ts` stellt Auftrag und Wissen bei jedem Bau aus den Datendateien unter `daten/` zusammen, aus denen auch die Seiten entstehen. Wer Inhalte ändert, ändert sie wie bisher in `daten/`. Platzhalter `[OFFEN: ...]` werden dabei zu "Keine Angabe: ...": Der Assistent sagt dann, dass er es nicht weiß, statt zu raten. Unbestätigte Uhrzeiten und die Wortlaute der Google-Bewertungen gehen nicht hinein, vom Team nur Zahl und Funktionen.
+- **Auftrag** (steht am Anfang von `wissen.ts`): nur Tatsachen aus dem Wissen, keine Preise, Termine oder Zusagen, keine Anleitung für Arbeiten an der Elektrik, bei Gefahr zuerst 112, Sie-Form, kurze Antworten, Links nur auf eigene Seiten sowie Telefon und E-Mail des Betriebs.
+- **Schnittstelle:** `app/api/assistent/route.ts`. Modell `claude-opus-5-5` mit niedriger Denktiefe, die Antwort kommt Stück für Stück. Auftrag und Wissen liegen bei Anthropic fünf Minuten im Zwischenspeicher. Lehnt die Sicherheitsprüfung des Modells eine harmlose Frage ab, versucht Anthropic sie im selben Aufruf auf einem Ersatzmodell (`fallbacks`). Die Seite speichert nichts. Ins Protokoll gehen nur Verbrauchszahlen, nie Fragen oder Antworten.
+- **Schutz vor Missbrauch:** nur Aufrufe von der eigenen Seite, höchstens 600 Zeichen je Frage und zwölf Fragen je Gespräch (`lib/assistent/grenzen.ts`), acht Fragen je Minute und vierzig je Stunde je Absender (`lib/assistent/bremse.ts`). Die Bremse zählt je Server-Instanz und ist keine harte Kostengrenze. Die harte Grenze ist eine Ausgabengrenze für den Schlüssel in der Claude Console.
+- **Fenster:** `bausteine/Assistent.tsx` und `stil/assistent.css`. Am Rechner steht es in der Ecke, am Handy füllt es den Bildschirm. Wie die Kopfzeile bleibt es immer hell. Am Handy weicht der Knopf zusammen mit der festen Leiste, solange ein Formular im Bild ist. Die Fragen zum Antippen kommen aus `lib/assistent/vorschlaege.ts`, auf Leistungsseiten sind es die ersten drei häufigen Fragen der Leistung. Das Gespräch lebt nur im Fenster und ist nach dem Neuladen weg. Antworten zeigen nur Text, Listen und erlaubte Links, egal was das Modell schreibt.
+- **Prüfen ohne Schlüssel:** `ASSISTENT_TESTMODUS=1` in `.env.local` zeigt den Assistenten mit fester Probe-Antwort und ohne Kosten. Die Wörter "störung", "voll", "ablehnen" und "lang" in der Frage lösen die jeweiligen Zustände aus. Den Text, den der Assistent bei jeder Frage mitbekommt, zeigt im Testmodus `curl -X POST localhost:4190/api/assistent -H "Content-Type: application/json" --data '{"wissen":true}'`.
+- **Kosten** (geschätzt am 03.12.2026, nicht gemessen): Auftrag und Wissen sind rund 60.000 Zeichen, grob 20.000 bis 25.000 Token. Mit `claude-opus-5-5` kostet die erste Frage nach einer Pause damit etwa 10 bis 13 US-Cent, jede weitere innerhalb von fünf Minuten etwa 1 bis 2 Cent. Die echten Zahlen stehen je Frage im Protokoll von Vercel (Zeilen mit `[assistent]`). `claude-haiku-5-5` wäre rund vierzigmal billiger. Für den Wechsel `MODELL` in `route.ts` ändern und dort `betas` und `fallbacks` entfernen, weil es für dieses Modell kein Ersatzmodell auf dem Server gibt.
+- **Offen (Stand 03.12.2026):** Mit echtem Schlüssel ist der Assistent noch nicht geprüft, weder die Verbindung zu Anthropic noch die Güte der Antworten. Der Abschnitt in der Datenschutzerklärung ist ein Entwurf mit Platzhalter und muss rechtlich geprüft werden.
+- **Abweichung von den Vorgaben:** Die vier Grundlagen-Dateien kennen keinen Assistenten. Er ist auf Wunsch des Auftraggebers dazugekommen. Die Texte zu Geschichte und Werten (`daten/unternehmen.ts`), die drei Fragen zur Anfrage (`daten/fragen.ts`) und die Schritte der Bewerbung (`daten/stellen.ts`) standen vorher in den Seiten und liegen jetzt als Daten vor, im Wortlaut unverändert, damit Seite und Assistent dieselbe Quelle haben.
 
 ## Karte des Einzugsgebiets
 

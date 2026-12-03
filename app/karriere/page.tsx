@@ -7,7 +7,7 @@ import { Offen } from "@/bausteine/Fliesstext";
 import { Abschnitt, Seite, Seitenkopf, nr } from "@/bausteine/Geruest";
 import { KnopfLink } from "@/bausteine/Knopf";
 import { Zeichen } from "@/bausteine/Zeichen";
-import { offeneStellen, stellen, vorteile } from "@/daten/stellen";
+import { bewerbungsSchritte, offeneStellen, stellen, vorteile } from "@/daten/stellen";
 import { seitenMeta } from "@/lib/seo";
 
 import arbeitsalltag from "@/bilder/rohbau-leerrohre-decke.webp";
@@ -18,21 +18,6 @@ export const metadata: Metadata = seitenMeta({
     "Elektroinstallateur, Projektleiter oder Ausbildung zum Elektroniker: offene Stellen bei Mat-Elektrotechnik in Germering. Jetzt in wenigen Minuten bewerben.",
   pfad: "/karriere",
 });
-
-const schritte = [
-  {
-    titel: "Bewerbung senden",
-    text: "Füllen Sie das kurze Formular aus. Ein Lebenslauf ist freiwillig.",
-  },
-  {
-    titel: "Kennenlernen",
-    text: "Wir melden uns bei Ihnen und vereinbaren ein Vorstellungsgespräch.",
-  },
-  {
-    titel: "Loslegen",
-    text: "Passt es für beide Seiten, klären wir den Einstieg.",
-  },
-];
 
 /** Karriere. Abschnitte: Informationsarchitektur.md, 7.6. Dunkler Auftritt nach Design.md, Abschnitt 14. */
 export default function Karriere() {
@@ -138,7 +123,7 @@ export default function Karriere() {
 
       {/* 6. Ablauf der Bewerbung in drei Schritten */}
       <Abschnitt titel="In drei Schritten zum neuen Arbeitsplatz">
-        <Ablauf schritte={schritte} dauerHinweis={false} />
+        <Ablauf schritte={bewerbungsSchritte} dauerHinweis={false} />
       </Abschnitt>
 
       {/* 7. Kurzes Bewerbungsformular */}

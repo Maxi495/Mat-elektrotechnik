@@ -30,7 +30,9 @@ export type WeiteresZeichen =
   | "pause"
   | "weiter"
   | "lupe"
-  | "minus";
+  | "minus"
+  | "sprechblase"
+  | "stopp";
 
 export type ZeichenArt = ZeichenName | WeiteresZeichen;
 
@@ -163,6 +165,14 @@ const zeichen: Record<ZeichenArt, ReactNode> = {
   // Karte: Suche und Verkleinern
   lupe: [<circle key="k" cx="10.5" cy="10.5" r="6" pathLength={1} />, L("M15 15l5 5")],
   minus: [L("M5 12h14")],
+  // KI-Assistent: Sprechblase mit drei Punkten, Anhalten
+  sprechblase: [
+    L("M5.5 5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H12l-4.5 3.8v-3.8h-2a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"),
+    L("M8.5 10.75h.01"),
+    L("M12 10.75h.01"),
+    L("M15.5 10.75h.01"),
+  ],
+  stopp: [L("M7.5 7.5h9v9h-9z")],
 };
 
 export function Zeichen({

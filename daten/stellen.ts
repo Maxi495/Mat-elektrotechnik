@@ -161,3 +161,19 @@ export const vorteile: { titel: string; text: string }[] = [
     text: "Sie arbeiten in einem jungen, motivierten Team mit gutem Betriebsklima.",
   },
 ];
+
+/** Ablauf der Bewerbung in drei Schritten, für die Karriereseite und das Wissen des KI-Assistenten. */
+export const bewerbungsSchritte: { titel: string; text: string }[] = [
+  {
+    titel: "Bewerbung senden",
+    text: "Füllen Sie das kurze Formular aus. Ein Lebenslauf ist freiwillig.",
+  },
+  {
+    titel: "Kennenlernen",
+    text: "Wir melden uns bei Ihnen und vereinbaren ein Vorstellungsgespräch.",
+  },
+  {
+    titel: "Loslegen",
+    text: "Passt es für beide Seiten, klären wir den Einstieg.",
+  },
+];

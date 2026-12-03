@@ -109,8 +109,11 @@
   --z-leitung: 1;
   --z-inhalt: 2;
   --z-handyleiste: 40;
+  /* KI-Assistent: Der Knopf liegt über der Handyleiste und unter dem Menü, das offene Fenster über der Kopfzeile. */
+  --z-assistent: 42;
   --z-menue: 45;
   --z-kopf: 50;
+  --z-assistent-offen: 60;
   --z-zeiger: 90;
 
   --antippen: 48px;

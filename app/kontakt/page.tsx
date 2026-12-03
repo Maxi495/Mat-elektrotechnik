@@ -4,7 +4,8 @@ import { Anfrage, Fragen, Gebiet } from "@/bausteine/Abschnitte";
 import { Offen } from "@/bausteine/Fliesstext";
 import { Abschlussband, Abschnitt, JsonLd, Seite, Seitenkopf } from "@/bausteine/Geruest";
 import { KnopfLink } from "@/bausteine/Knopf";
-import { adresszeile, firma, offen } from "@/daten/firma";
+import { adresszeile, firma } from "@/daten/firma";
+import { fragenZurAnfrage } from "@/daten/fragen";
 import { fragenLd, seitenMeta } from "@/lib/seo";
 
 /*
@@ -18,22 +19,6 @@ export const metadata: Metadata = seitenMeta({
     : `${adresszeile}. Telefon ${firma.telefon.anzeige}. Montag bis Freitag erreichbar. Schreiben Sie uns oder rufen Sie an.`,
   pfad: "/kontakt",
 });
-
-const fragen = [
-  {
-    frage: "Wie schnell melden Sie sich?",
-    antwort: `Wir melden uns bei Ihnen, sobald wir Ihre Anfrage gelesen haben. ${offen("übliche Rückmeldezeit")} Wenn es eilt, rufen Sie uns an: ${firma.telefon.anzeige}.`,
-  },
-  {
-    frage: "Was sollte in der Anfrage stehen?",
-    antwort:
-      "Worum es geht, wo das Objekt liegt und wie wir Sie erreichen. Fotos helfen bei der ersten Einschätzung, zum Beispiel vom Zählerschrank.",
-  },
-  {
-    frage: "Kostet die Beratung etwas?",
-    antwort: "Nein. Die Beratung ist kostenlos.",
-  },
-];
 
 /** Kontakt. Abschnitte: Informationsarchitektur.md, 7.7. Das Formular steht zusätzlich für sich auf /anfrage. */
 export default function Kontakt() {
@@ -80,8 +65,8 @@ export default function Kontakt() {
 
       {/* 4. Drei häufige Fragen zur Anfrage */}
       <Abschnitt titel="Drei Fragen zur Anfrage">
-        <Fragen fragen={fragen} />
-        <JsonLd daten={fragenLd(fragen)} />
+        <Fragen fragen={fragenZurAnfrage} />
+        <JsonLd daten={fragenLd(fragenZurAnfrage)} />
       </Abschnitt>
 
       {/* 5. Abschluss mit Weg zur Anfrage */}

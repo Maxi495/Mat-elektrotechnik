@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Offen } from "@/bausteine/Fliesstext";
 import { Abschlussband, Seite, Seitenkopf } from "@/bausteine/Geruest";
 import { adresszeile, firma } from "@/daten/firma";
+import { assistentAktiv } from "@/lib/assistent/schalter";
 import { seitenMeta } from "@/lib/seo";
 
 export const metadata: Metadata = seitenMeta({
@@ -74,6 +75,30 @@ export default function Datenschutz() {
               Wenn Sie uns anrufen oder eine E-Mail schreiben, verarbeiten wir Ihre Angaben, um Ihr
               Anliegen zu beantworten.
             </p>
+
+            {/* Steht nur da, wenn der KI-Assistent eingeschaltet ist (lib/assistent/schalter.ts). */}
+            {assistentAktiv ? (
+              <>
+                <h2>KI-Assistent</h2>
+                <p>
+                  Auf dieser Webseite können Sie einem KI-Assistenten Fragen stellen. Wenn Sie das tun,
+                  verarbeitet der Server Ihre Frage, den bisherigen Verlauf des Gesprächs und die Angabe,
+                  auf welcher Seite Sie gerade sind. Er übermittelt das an Anthropic, den Anbieter des
+                  KI-Dienstes Claude, der daraus die Antwort erzeugt. Ihre IP-Adresse nutzt der Server
+                  kurzzeitig, um übermäßig viele Anfragen zu begrenzen. An Anthropic gibt er sie nicht
+                  weiter.
+                </p>
+                <p>
+                  Diese Webseite speichert das Gespräch nicht, weder auf dem Server noch in Ihrem Browser.
+                  Es endet, wenn Sie die Seite neu laden oder schließen. Bitte geben Sie im Gespräch keine
+                  persönlichen Daten ein. Die Antworten erzeugt eine KI. Sie können Fehler enthalten und
+                  sind keine verbindliche Auskunft.
+                </p>
+                <p>
+                  <Offen>Vertragspartner bei Anthropic, Rechtsgrundlage, Auftragsverarbeitung, Übermittlung in Länder außerhalb der EU und Speicherdauer bei Anthropic</Offen>
+                </p>
+              </>
+            ) : null}
 
             <h2>Cookies und Speicher im Browser</h2>
             <p>

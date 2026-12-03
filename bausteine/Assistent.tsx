@@ -1,0 +1,593 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { GRENZEN, type Ereignis, type Nachricht } from "@/lib/assistent/grenzen";
+import { Zeichen } from "./Zeichen";
+
+/**
+ * KI-Assistent: Knopf unten rechts und Fenster für das Gespräch.
+ *
+ * Am Rechner steht das Fenster in der Ecke und die Seite bleibt bedienbar. Am Handy füllt es den Bildschirm.
+ * Die Antwort kommt Stück für Stück von /api/assistent. Das Gespräch lebt nur in diesem Fenster:
+ * Nichts wird im Browser oder auf dem Server gespeichert, nach dem Neuladen ist es weg.
+ *
+ * Ohne Skript gibt es den Assistenten nicht (stil/assistent.css blendet ihn dann aus).
+ */
+
+type Art = "stoerung" | "voll" | "abgelehnt" | "gekuerzt";
+
+const HINWEISE: Record<Art, string> = {
+  stoerung: "Das hat gerade nicht geklappt. Bitte versuchen Sie es noch einmal.",
+  voll: "Gerade kommen sehr viele Fragen an. Bitte versuchen Sie es in einer Minute noch einmal.",
+  abgelehnt:
+    "Dazu kann ich nichts sagen. Fragen zu unseren Leistungen, zum Ablauf und zum Betrieb beantworte ich gern.",
+  gekuerzt: "Die Antwort wurde an dieser Stelle gekürzt. Fragen Sie gern gezielter nach.",
+};
+
+/* ---------------------------------------------------------------- Antworttext */
+
+const VERWEIS = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
+
+type Block = { art: "absatz"; zeilen: string[] } | { art: "liste"; punkte: string[]; nummern: boolean };
+
+/** Zerlegt eine Antwort in Absätze und einfache Listen. Mehr Form kennt das Fenster nicht. */
+function bloecke(text: string): Block[] {
+  const ergebnis: Block[] = [];
+  for (const teil of text.split(/\n{2,}/)) {
+    let absatz: string[] = [];
+    let liste: string[] = [];
+    let nummern = false;
+    const schliesse = () => {
+      if (absatz.length > 0) ergebnis.push({ art: "absatz", zeilen: absatz });
+      if (liste.length > 0) ergebnis.push({ art: "liste", punkte: liste, nummern });
+      absatz = [];
+      liste = [];
+    };
+    for (const zeile of teil.split("\n")) {
+      if (!zeile.trim()) continue;
+      const punkt = /^\s*(?:[-•*]|(\d+)[.)])\s+(.*)$/.exec(zeile);
+      if (punkt) {
+        if (absatz.length > 0) schliesse();
+        if (liste.length === 0) nummern = Boolean(punkt[1]);
+        liste.push(punkt[2]);
+      } else {
+        if (liste.length > 0) schliesse();
+        absatz.push(zeile.trim());
+      }
+    }
+    schliesse();
+  }
+  return ergebnis;
+}
+
+/**
+ * Text einer Zeile mit Links. Erlaubt sind nur Pfade dieser Webseite sowie Telefon und E-Mail des Betriebs.
+ * Jeder andere Verweis erscheint als schlichter Text, egal was das Modell schreibt.
+ */
+function mitLinks(text: string, erlaubt: Set<string>, beiLink: () => void): ReactNode[] {
+  // Fettdruck und Überschriften sind nicht vorgesehen. Kommen sie doch, bleibt nur der Text.
+  const sauber = text.replace(/\*\*([^*]+)\*\*/g, "$1").replace(/^#{1,6}\s+/, "");
+  const teile: ReactNode[] = [];
+  let ende = 0;
+  let nr = 0;
+  for (const treffer of sauber.matchAll(VERWEIS)) {
+    const start = treffer.index ?? 0;
+    if (start > ende) teile.push(sauber.slice(ende, start));
+    const [ganz, name, ziel] = treffer;
+    if (/^\/(?![/\\])/.test(ziel)) {
+      teile.push(
+        <Link href={ziel} key={nr++} onClick={beiLink}>
+          {name}
+        </Link>,
+      );
+    } else if (erlaubt.has(ziel)) {
+      teile.push(
+        <a href={ziel} key={nr++}>
+          {name}
+        </a>,
+      );
+    } else {
+      teile.push(name);
+    }
+    ende = start + ganz.length;
+  }
+  if (ende < sauber.length) teile.push(sauber.slice(ende));
+  return teile;
+}
+
+function Antworttext({
+  text,
+  laeuft = false,
+  erlaubt,
+  beiLink,
+}: {
+  text: string;
+  laeuft?: boolean;
+  erlaubt: Set<string>;
+  beiLink: () => void;
+}) {
+  // Solange die Antwort entsteht, bleibt ein halb angekommener Link unsichtbar, statt als Klammern zu flackern.
+  const sichtbar = laeuft ? text.replace(/\[[^\]\n]*$|\[[^\]\n]*\]\([^)\n]*$/, "") : text;
+  const liste = bloecke(sichtbar);
+  const zeiger = laeuft ? <span className="assistent__zeiger" aria-hidden="true" key="zeiger" /> : null;
+  if (liste.length === 0) {
+    return (
+      <div className="assistent__antwort">
+        <p>{zeiger}</p>
+      </div>
+    );
+  }
+  return (
+    <div className="assistent__antwort">
+      {liste.map((b, i) => {
+        const letzter = i === liste.length - 1;
+        if (b.art === "absatz") {
+          return (
+            <p key={i}>
+              {b.zeilen.map((z, n) => (
+                <span key={n}>
+                  {n > 0 ? <br /> : null}
+                  {mitLinks(z, erlaubt, beiLink)}
+                </span>
+              ))}
+              {letzter ? zeiger : null}
+            </p>
+          );
+        }
+        const Liste = b.nummern ? "ol" : "ul";
+        return (
+          <Liste key={i}>
+            {b.punkte.map((p, n) => (
+              <li key={n}>
+                {mitLinks(p, erlaubt, beiLink)}
+                {letzter && n === b.punkte.length - 1 ? zeiger : null}
+              </li>
+            ))}
+          </Liste>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Fenster */
+
+const SCHMAL = "(max-width: 639px)";
+const beobachteBreite = (melde: () => void) => {
+  const abfrage = window.matchMedia(SCHMAL);
+  abfrage.addEventListener("change", melde);
+  return () => abfrage.removeEventListener("change", melde);
+};
+
+export function Assistent({
+  firmenname,
+  telefon,
+  email,
+  vorschlaege,
+}: {
+  firmenname: string;
+  telefon: { anzeige: string; href: string };
+  email: string;
+  /** Fragen zum Antippen je Seite. Der Eintrag "*" gilt für alle übrigen Seiten. */
+  vorschlaege: Record<string, string[]>;
+}) {
+  const pfad = usePathname();
+  const id = useId();
+  const [offen, setOffen] = useState(false);
+  const [verlauf, setVerlauf] = useState<Nachricht[]>([]);
+  /** Die Antwort, die gerade entsteht. null heißt: Es läuft nichts. */
+  const [laufend, setLaufend] = useState<string | null>(null);
+  /** Eine Frage, auf die keine Antwort kam. Sie bleibt stehen, bis man es noch einmal versucht. */
+  const [offeneFrage, setOffeneFrage] = useState<string | null>(null);
+  const [hinweis, setHinweis] = useState<Art | null>(null);
+  const [eingabe, setEingabe] = useState("");
+
+  /** Am Handy füllt das Fenster den Bildschirm. */
+  const blatt = useSyncExternalStore(
+    beobachteBreite,
+    () => window.matchMedia(SCHMAL).matches,
+    () => false,
+  );
+
+  const fenster = useRef<HTMLElement>(null);
+  const knopf = useRef<HTMLButtonElement>(null);
+  const feld = useRef<HTMLTextAreaElement>(null);
+  const liste = useRef<HTMLDivElement>(null);
+  const abbruch = useRef<AbortController | null>(null);
+  /** Der Verlauf folgt neuen Zeilen nur, solange man nicht selbst nach oben gescrollt hat. */
+  const haftet = useRef(true);
+  const warOffen = useRef(false);
+
+  const beschaeftigt = laufend !== null;
+  const amEnde = verlauf.length + 1 > GRENZEN.nachrichten;
+  const erlaubt = new Set([telefon.href, `mailto:${email}`]);
+
+  // Am Handy liegt das Fenster über der ganzen Seite: Nach einem Seitenwechsel ist es zu.
+  const [letzterPfad, setLetzterPfad] = useState(pfad);
+  if (pfad !== letzterPfad) {
+    setLetzterPfad(pfad);
+    if (blatt) setOffen(false);
+  }
+
+  const fragen =
+    vorschlaege[pfad] ?? (pfad.startsWith("/karriere") ? vorschlaege["/karriere"] : undefined) ?? vorschlaege["*"] ?? [];
+
+  // Öffnen: Fokus ins Fenster. Schließen: zurück zum Knopf.
+  useEffect(() => {
+    if (offen) {
+      warOffen.current = true;
+      // Am Handy würde der Fokus im Feld sofort die Tastatur über die Vorschläge schieben.
+      (blatt ? fenster.current : feld.current)?.focus({ preventScroll: true });
+    } else if (warOffen.current) {
+      warOffen.current = false;
+      knopf.current?.focus({ preventScroll: true });
+    }
+    // Nur beim Öffnen und Schließen, nicht wenn sich währenddessen die Fensterbreite ändert.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offen]);
+
+  // Am Handy: Seite dahinter sperren und das Fenster an den sichtbaren Bereich über der Tastatur binden.
+  useEffect(() => {
+    if (!offen || !blatt) return;
+    const wurzel = document.documentElement;
+    const hinten = document.querySelectorAll<HTMLElement>("header.kopf, .handymenue, main, footer, .handyleiste");
+    wurzel.dataset.assistent = "blatt";
+    hinten.forEach((el) => el.setAttribute("inert", ""));
+
+    const sicht = window.visualViewport;
+    const masse = () => {
+      if (!sicht || !fenster.current) return;
+      fenster.current.style.setProperty("--sicht-hoehe", `${Math.round(sicht.height)}px`);
+      fenster.current.style.setProperty("--sicht-oben", `${Math.round(sicht.offsetTop)}px`);
+    };
+    masse();
+    sicht?.addEventListener("resize", masse);
+    sicht?.addEventListener("scroll", masse);
+    return () => {
+      sicht?.removeEventListener("resize", masse);
+      sicht?.removeEventListener("scroll", masse);
+      delete wurzel.dataset.assistent;
+      hinten.forEach((el) => el.removeAttribute("inert"));
+    };
+  }, [offen, blatt]);
+
+  // Neue Zeilen im Blick halten.
+  useEffect(() => {
+    const el = liste.current;
+    if (el && haftet.current) el.scrollTop = el.scrollHeight;
+  }, [verlauf, laufend, hinweis, offeneFrage, offen]);
+
+  // Beim Verlassen der Seite läuft keine Anfrage weiter.
+  useEffect(() => () => abbruch.current?.abort(), []);
+
+  const passeFeldAn = () => {
+    const el = feld.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight + 2, 132)}px`;
+  };
+
+  /**
+   * Der Fokus bleibt im Fenster, auch wenn der Auslöser verschwindet (ein Vorschlag, "Noch einmal versuchen",
+   * der Knopf zum Anhalten). Am Rechner steht er im Feld. Am Handy geht er ans Fenster selbst:
+   * So fährt die Tastatur ein und die Antwort hat Platz.
+   */
+  const haltFokus = () => {
+    requestAnimationFrame(() => {
+      passeFeldAn();
+      (blatt ? fenster.current : feld.current)?.focus({ preventScroll: true });
+    });
+  };
+
+  async function frage(roh: string) {
+    const text = roh.trim().slice(0, GRENZEN.frageZeichen);
+    if (!text || beschaeftigt || amEnde) return;
+
+    const bisher = verlauf;
+    const mitFrage: Nachricht[] = [...bisher, { rolle: "nutzer", text }];
+    setVerlauf(mitFrage);
+    setOffeneFrage(null);
+    setHinweis(null);
+    setEingabe("");
+    setLaufend("");
+    haftet.current = true;
+    haltFokus();
+
+    const halt = new AbortController();
+    abbruch.current = halt;
+    let antwort = "";
+
+    /** Die Frage blieb ohne Antwort: Sie steht weiter da, zählt aber nicht zum Verlauf für die nächste Frage. */
+    const ohneAntwort = (art: Art) => {
+      setVerlauf(bisher);
+      setOffeneFrage(text);
+      setHinweis(art);
+    };
+
+    try {
+      const erwiderung = await fetch("/api/assistent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ verlauf: mitFrage, seite: pfad }),
+        signal: halt.signal,
+      });
+      if (!erwiderung.ok || !erwiderung.body) {
+        ohneAntwort(erwiderung.status === 429 ? "voll" : "stoerung");
+        return;
+      }
+
+      const leser = erwiderung.body.getReader();
+      const dekodierer = new TextDecoder();
+      let rest = "";
+      let schluss: Ereignis | null = null;
+      for (;;) {
+        const { value, done } = await leser.read();
+        if (done) break;
+        rest += dekodierer.decode(value, { stream: true });
+        let umbruch: number;
+        while ((umbruch = rest.indexOf("\n")) >= 0) {
+          const zeile = rest.slice(0, umbruch);
+          rest = rest.slice(umbruch + 1);
+          if (!zeile) continue;
+          const ereignis = JSON.parse(zeile) as Ereignis;
+          if (ereignis.a === "text") {
+            antwort += ereignis.t;
+            setLaufend(antwort);
+          } else {
+            schluss = ereignis;
+          }
+        }
+      }
+
+      const fertig = schluss as Ereignis | null;
+      if (fertig?.a === "ende" && fertig.grund !== "abgelehnt" && antwort.trim()) {
+        setVerlauf([...mitFrage, { rolle: "assistent", text: antwort.trim().slice(0, GRENZEN.antwortZeichen) }]);
+        if (fertig.grund === "gekuerzt") setHinweis("gekuerzt");
+      } else if (fertig?.a === "ende" && fertig.grund === "abgelehnt") {
+        // Was bis dahin ankam, gilt nicht und verschwindet.
+        ohneAntwort("abgelehnt");
+      } else {
+        ohneAntwort(fertig?.a === "fehler" && fertig.art === "voll" ? "voll" : "stoerung");
+      }
+    } catch {
+      if (halt.signal.aborted) {
+        // Selbst angehalten: Was schon da ist, bleibt stehen. War noch nichts da, kommt die Frage zurück ins Feld.
+        if (antwort.trim()) {
+          setVerlauf([...mitFrage, { rolle: "assistent", text: antwort.trim().slice(0, GRENZEN.antwortZeichen) }]);
+        } else {
+          setVerlauf(bisher);
+          setEingabe(text);
+        }
+        haltFokus();
+      } else {
+        ohneAntwort("stoerung");
+      }
+    } finally {
+      if (abbruch.current === halt) abbruch.current = null;
+      setLaufend(null);
+    }
+  }
+
+  const neuesGespraech = () => {
+    abbruch.current?.abort();
+    setVerlauf([]);
+    setOffeneFrage(null);
+    setHinweis(null);
+    setEingabe("");
+    haftet.current = true;
+    requestAnimationFrame(() => {
+      passeFeldAn();
+      feld.current?.focus({ preventScroll: true });
+    });
+  };
+
+  const absenden = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (beschaeftigt) abbruch.current?.abort();
+    else void frage(eingabe);
+  };
+
+  const taste = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      if (!beschaeftigt) void frage(eingabe);
+    }
+  };
+
+  /** Ein Link im Gespräch führt auf eine Seite: Am Handy gibt das Fenster sie frei. */
+  const beiLink = () => {
+    if (blatt) setOffen(false);
+  };
+
+  const leer = verlauf.length === 0 && !beschaeftigt && offeneFrage === null;
+
+  return (
+    <div className="assistent">
+      <button
+        type="button"
+        className="assistent__knopf"
+        ref={knopf}
+        hidden={offen}
+        aria-haspopup="dialog"
+        aria-expanded={offen}
+        aria-controls={`${id}-fenster`}
+        onClick={() => setOffen(true)}
+      >
+        <Zeichen name="sprechblase" />
+        <span className="assistent__knopftext">Assistent fragen</span>
+      </button>
+
+      {offen ? (
+        <section
+          className="assistent__fenster"
+          id={`${id}-fenster`}
+          ref={fenster}
+          role="dialog"
+          aria-modal={blatt ? true : undefined}
+          aria-labelledby={`${id}-titel`}
+          aria-describedby={`${id}-art`}
+          tabIndex={-1}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              setOffen(false);
+            }
+          }}
+        >
+          <header className="assistent__kopf">
+            <div>
+              <h2 id={`${id}-titel`}>Was möchten Sie wissen?</h2>
+              <p className="assistent__art" id={`${id}-art`}>
+                KI-Assistent von {firmenname}
+              </p>
+            </div>
+            <button type="button" className="assistent__zu" aria-label="Assistent schließen" onClick={() => setOffen(false)}>
+              <Zeichen name="kreuz" />
+            </button>
+          </header>
+
+          <div
+            className="assistent__verlauf"
+            ref={liste}
+            role="log"
+            aria-live="polite"
+            aria-busy={beschaeftigt}
+            aria-label="Gespräch"
+            tabIndex={0}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              haftet.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+            }}
+          >
+            <div className="assistent__antwort">
+              <p>
+                Ich bin ein KI-Assistent und beantworte Fragen zu den Leistungen, zum Ablauf und zum Betrieb von{" "}
+                {firmenname}. Preise und Termine klärt das Team mit Ihnen persönlich.
+              </p>
+              <p className="assistent__klein">
+                Meine Antworten können Fehler enthalten. Ihre Eingaben gehen zur Beantwortung an den KI-Dienst
+                Anthropic. Mehr dazu im{" "}
+                <Link href="/datenschutz" onClick={beiLink}>
+                  Datenschutz
+                </Link>
+                .
+              </p>
+            </div>
+
+            {leer && fragen.length > 0 ? (
+              <ul className="assistent__vorschlaege" aria-label="Häufige Fragen">
+                {fragen.map((f) => (
+                  <li key={f}>
+                    <button type="button" onClick={() => void frage(f)}>
+                      <span>{f}</span>
+                      <Zeichen name="pfeil" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {verlauf.map((n, i) =>
+              n.rolle === "nutzer" ? (
+                <p className="assistent__frage" key={i}>
+                  <span className="nur-vorlesen">Ihre Frage: </span>
+                  {n.text}
+                </p>
+              ) : (
+                <Antworttext text={n.text} erlaubt={erlaubt} beiLink={beiLink} key={i} />
+              ),
+            )}
+
+            {offeneFrage !== null ? (
+              <p className="assistent__frage">
+                <span className="nur-vorlesen">Ihre Frage: </span>
+                {offeneFrage}
+              </p>
+            ) : null}
+
+            {beschaeftigt ? <Antworttext text={laufend} laeuft erlaubt={erlaubt} beiLink={beiLink} /> : null}
+
+            {hinweis ? (
+              <div className="assistent__hinweis" data-art={hinweis}>
+                <p>
+                  {hinweis === "stoerung" || hinweis === "voll" ? <Zeichen name="warnung" /> : null}
+                  <span>
+                    {HINWEISE[hinweis]}
+                    {hinweis === "stoerung" ? (
+                      <>
+                        {" "}
+                        Oder rufen Sie an: <a href={telefon.href}>{telefon.anzeige}</a>.
+                      </>
+                    ) : null}
+                  </span>
+                </p>
+                {offeneFrage !== null && hinweis !== "abgelehnt" ? (
+                  <button type="button" className="assistent__nochmal" onClick={() => void frage(offeneFrage)}>
+                    Noch einmal versuchen
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+
+          {amEnde ? (
+            <div className="assistent__schluss">
+              <p>Für weitere Fragen beginnen Sie bitte ein neues Gespräch.</p>
+              <button type="button" className="assistent__nochmal" onClick={neuesGespraech}>
+                Neues Gespräch
+              </button>
+            </div>
+          ) : (
+            <form className="assistent__eingabe" onSubmit={absenden}>
+              <label className="nur-vorlesen" htmlFor={`${id}-feld`}>
+                Ihre Frage
+              </label>
+              <textarea
+                id={`${id}-feld`}
+                className="assistent__feld"
+                ref={feld}
+                rows={1}
+                value={eingabe}
+                maxLength={GRENZEN.frageZeichen}
+                placeholder="Ihre Frage"
+                enterKeyHint="send"
+                autoComplete="off"
+                aria-describedby={eingabe.length >= GRENZEN.frageZeichen ? `${id}-grenze` : undefined}
+                onChange={(e) => {
+                  setEingabe(e.target.value);
+                  passeFeldAn();
+                }}
+                onKeyDown={taste}
+              />
+              <button
+                type="submit"
+                className="assistent__senden"
+                data-haelt={beschaeftigt ? "" : undefined}
+                disabled={!beschaeftigt && eingabe.trim().length === 0}
+                aria-label={beschaeftigt ? "Antwort anhalten" : "Frage senden"}
+              >
+                <Zeichen name={beschaeftigt ? "stopp" : "pfeil"} />
+              </button>
+              {eingabe.length >= GRENZEN.frageZeichen ? (
+                <p className="assistent__grenze" id={`${id}-grenze`}>
+                  Höchstens {GRENZEN.frageZeichen} Zeichen je Frage.
+                </p>
+              ) : null}
+            </form>
+          )}
+        </section>
+      ) : null}
+    </div>
+  );
+}

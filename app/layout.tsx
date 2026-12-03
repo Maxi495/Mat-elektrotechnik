@@ -7,6 +7,7 @@ import "@/stil/grund.css";
 import "@/stil/bausteine.css";
 import "@/stil/formular.css";
 import "@/stil/kopf-fuss.css";
+import "@/stil/assistent.css";
 import "@/stil/leitung.css";
 import "@/stil/seiten.css";
 import "@/stil/karte.css";
@@ -14,12 +15,15 @@ import "@/stil/schauhaus.css";
 import "@/stil/haus3d.css";
 import "@/stil/bewegung.css";
 
+import { Assistent } from "@/bausteine/Assistent";
 import { Bedienung } from "@/bausteine/Bedienung";
 import { Fusszeile } from "@/bausteine/Fusszeile";
 import { JsonLd } from "@/bausteine/Geruest";
 import { Handyleiste } from "@/bausteine/Handyleiste";
 import { Kopfzeile } from "@/bausteine/Kopfzeile";
 import { firma } from "@/daten/firma";
+import { assistentAktiv } from "@/lib/assistent/schalter";
+import { assistentVorschlaege } from "@/lib/assistent/vorschlaege";
 import { betriebLd } from "@/lib/seo";
 import { basisUrl, indexierbar } from "@/lib/umgebung";
 
@@ -99,6 +103,15 @@ export default function Grundgeruest({ children }: { children: ReactNode }) {
         </main>
         <Fusszeile />
         <Handyleiste telefon={firma.telefon.href} />
+        {/* KI-Assistent: nur mit Schlüssel der Claude Console auf dem Server (lib/assistent/schalter.ts). */}
+        {assistentAktiv ? (
+          <Assistent
+            firmenname={firma.kurzname}
+            telefon={{ anzeige: firma.telefon.anzeige, href: firma.telefon.href }}
+            email={firma.email}
+            vorschlaege={assistentVorschlaege}
+          />
+        ) : null}
         <Bedienung />
         <JsonLd daten={betriebLd()} />
       </body>
