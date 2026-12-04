@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type DragEvent,
   type FormEvent,
   type ReactNode,
 } from "react";
@@ -322,6 +323,49 @@ export function Anfrageformular({
   }
 
   const dateiFeld = bewerbung ? "lebenslauf" : "foto";
+
+  /*
+   * Datei hineinziehen (seit 04.12.2026): Das ganze Dateifeld nimmt eine Datei an, die man mit der Maus darauf
+   * ablegt. Sie landet im normalen Dateifeld und läuft durch dieselbe Prüfung wie eine ausgewählte Datei.
+   * Ohne Skript gibt es den Hinweis aufs Ziehen nicht, das Auswahlfeld des Browsers bleibt.
+   */
+  const [ziehen, setZiehen] = useState(false);
+  const ziehtDatei = (e: DragEvent<HTMLDivElement>) => Array.from(e.dataTransfer.types).includes("Files");
+  const passendeDatei = (datei: File) =>
+    datei.type.startsWith("image/") || (bewerbung && /\.(pdf|docx?|odt)$/i.test(datei.name));
+
+  function ueberDateifeld(e: DragEvent<HTMLDivElement>) {
+    if (!ziehtDatei(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+    if (!ziehen) setZiehen(true);
+  }
+
+  function vomDateifeldWeg(e: DragEvent<HTMLDivElement>) {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setZiehen(false);
+  }
+
+  function aufDateifeldAbgelegt(e: DragEvent<HTMLDivElement>) {
+    if (!ziehtDatei(e)) return;
+    e.preventDefault();
+    setZiehen(false);
+    const datei = e.dataTransfer.files[0];
+    const feld = e.currentTarget.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!datei || !feld) return;
+    if (!passendeDatei(datei)) {
+      setEigeneFehler((f) => ({
+        ...f,
+        [dateiFeld]: bewerbung
+          ? "Dieses Dateiformat können wir nicht annehmen. Bitte eine PDF-, Word-Datei oder ein Foto."
+          : "Dieses Dateiformat können wir nicht annehmen. Bitte ein Foto, zum Beispiel JPG oder PNG.",
+      }));
+      return;
+    }
+    const ablage = new DataTransfer();
+    ablage.items.add(datei);
+    feld.files = ablage.files;
+    void dateiGewaehlt(feld);
+  }
   // Bewerbung: die gewählte Stelle.
   const gewaehlt = werte.stelle ?? vorauswahl ?? "";
   // Anfrage: die gewählten Leistungen. Vom Server kommen sie als Liste mit Kommas zurück.
@@ -350,11 +394,29 @@ export function Anfrageformular({
   };
 
   const datei = (
-    <div className="feld-datei" data-fehler={fehler[dateiFeld] ? "true" : undefined}>
+    <div
+      className="feld-datei"
+      data-fehler={fehler[dateiFeld] ? "true" : undefined}
+      data-ziehen={ziehen ? "true" : undefined}
+      onDragEnter={ueberDateifeld}
+      onDragOver={ueberDateifeld}
+      onDragLeave={vomDateifeldWeg}
+      onDrop={aufDateifeldAbgelegt}
+    >
       <label className="formular__beschriftung" htmlFor={`${id}-datei`}>
         {bewerbung ? "Lebenslauf hochladen (freiwillig)" : "Foto hinzufügen (freiwillig)"}
       </label>
-      <input
+      <div className="feld-datei__ablage">
+        {mitSkript ? (
+          // Nur für die Maus: Mit Tastatur und Vorleseprogramm wählt man über das Auswahlfeld darunter.
+          <p className="feld-datei__ziehen" aria-hidden="true">
+            <Zeichen name={bewerbung ? "brief" : "foto"} />
+            <span>
+              {ziehen ? "Jetzt loslassen" : bewerbung ? "Datei hierher ziehen oder auswählen" : "Foto hierher ziehen oder auswählen"}
+            </span>
+          </p>
+        ) : null}
+        <input
         id={`${id}-datei`}
         type="file"
         name={dateiFeld}
@@ -367,6 +429,7 @@ export function Anfrageformular({
         }
         onChange={(e) => dateiGewaehlt(e.currentTarget)}
       />
+      </div>
       {bewerbung ? (
         <p className="feld__hinweis" id={`${id}-datei-hinweis`}>
           PDF, Word oder Foto, höchstens 3,5 MB.

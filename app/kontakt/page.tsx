@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { Anfrage, Gebiet } from "@/bausteine/Abschnitte";
 import { Offen } from "@/bausteine/Fliesstext";
-import { Abschlussband, Abschnitt, JsonLd, Seite } from "@/bausteine/Geruest";
+import { Abschnitt, JsonLd, Seite } from "@/bausteine/Geruest";
 import { KnopfLink } from "@/bausteine/Knopf";
 import { adresszeile, firma } from "@/daten/firma";
 import { brotkrumenLd, seitenMeta } from "@/lib/seo";
@@ -25,7 +25,8 @@ export const metadata: Metadata = seitenMeta({
  * Brotkrumen, Überschrift "Kontakt" und dem Satz zur Erreichbarkeit ist entfallen. Die Hauptüberschrift ist
  * jetzt "Ihre Anfrage an Mat-Elektrotechnik". Die Brotkrumen bleiben für Suchmaschinen in den strukturierten Daten.
  * Ebenfalls am 04.12.2026 entfallen: der Abschnitt "Drei Fragen zur Anfrage". Die Fragen selbst stehen weiter in
- * daten/fragen.ts, der KI-Assistent kennt sie von dort.
+ * daten/fragen.ts, der KI-Assistent kennt sie von dort. Das rote Abschlussband am Ende ist ebenfalls entfallen,
+ * die Seite endet mit der Anfahrt.
  */
 export default function Kontakt() {
   return (
@@ -44,9 +45,10 @@ export default function Kontakt() {
         text="Schreiben Sie uns, was Sie vorhaben. Wir melden uns und beraten Sie."
       />
 
-      {/* 2. Karte und Anfahrt */}
+      {/* 2. Karte und Anfahrt. Hier endet die Leitung (abschnitt--ende in leitung.css). */}
       <Abschnitt
         art="nebel"
+        className="abschnitt--ende"
         titel="So finden Sie uns in Germering"
         vorspann={
           <>
@@ -64,12 +66,6 @@ export default function Kontakt() {
           <Offen>Anfahrtsbeschreibung und Parkmöglichkeiten</Offen>
         </p>
       </Abschnitt>
-
-      {/* 3. Abschluss mit Weg zur Anfrage */}
-      <Abschlussband
-        titel="Sagen Sie uns, was Sie vorhaben"
-        text="Wir melden uns bei Ihnen und beraten Sie. Die Beratung ist kostenlos."
-      />
     </Seite>
   );
 }
