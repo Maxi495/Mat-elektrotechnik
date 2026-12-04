@@ -20,7 +20,11 @@ const nextConfig: NextConfig = {
   },
 
   async redirects() {
-    return weiterleitungen;
+    return [
+      ...weiterleitungen,
+      // Ältere Programme und manche Vorschaudienste fragen fest nach /favicon.ico.
+      { source: "/favicon.ico", destination: "/icon.svg", statusCode: 301 },
+    ];
   },
 
   async headers() {

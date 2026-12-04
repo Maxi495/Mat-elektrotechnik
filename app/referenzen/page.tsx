@@ -34,9 +34,14 @@ export default function Referenzen() {
 
       {/* 2. Filter und 3. Projektkarten */}
       <Abschnitt art="nebel" eng titel="Projekte nach Leistung und Kundengruppe">
+        {/* Zur Wahl stehen nur Leistungen und Kundengruppen, zu denen es schon ein Projekt gibt: kein Filter mit 0 Treffern. */}
         <Referenzfilter
-          leistungen={leistungen.map((l) => ({ id: l.id, name: l.name }))}
-          gruppen={(Object.keys(gruppenNamen) as Gruppe[]).map((g) => ({ id: g, name: gruppenNamen[g] }))}
+          leistungen={leistungen
+            .filter((l) => referenzen.some((r) => r.leistungen.includes(l.id)))
+            .map((l) => ({ id: l.id, name: l.name }))}
+          gruppen={(Object.keys(gruppenNamen) as Gruppe[])
+            .filter((g) => referenzen.some((r) => r.gruppe === g))
+            .map((g) => ({ id: g, name: gruppenNamen[g] }))}
         >
           <div className="referenzraster">
             {referenzen.map((r) => (

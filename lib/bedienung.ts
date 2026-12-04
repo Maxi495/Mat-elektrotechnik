@@ -782,6 +782,29 @@ export function starteSeiteLeicht(): Aufraeumen {
   };
 }
 
+/* ------------------------------------------------------------------ Seitlich rollbare Reihe */
+
+/**
+ * Die Reihe "Auf einen Blick" rollt am Handy seitlich. Solange sie rollt, ist sie auch mit der Tastatur
+ * erreichbar: Der Fokus kann auf ihr stehen, die Pfeiltasten rollen sie.
+ */
+function rollreihen(wurzel: ParentNode): Aufraeumen {
+  const reihen = Array.from(wurzel.querySelectorAll<HTMLElement>(".vertrauen"));
+  if (reihen.length === 0) return () => {};
+  const pruefe = () => {
+    for (const reihe of reihen) {
+      if (reihe.scrollWidth > reihe.clientWidth + 1) reihe.tabIndex = 0;
+      else reihe.removeAttribute("tabindex");
+    }
+  };
+  pruefe();
+  window.addEventListener("resize", pruefe);
+  return () => {
+    window.removeEventListener("resize", pruefe);
+    reihen.forEach((reihe) => reihe.removeAttribute("tabindex"));
+  };
+}
+
 /** Alles, was zu einer Seite gehört. Läuft bei jedem Seitenwechsel neu. */
 export function richteSeiteEin(wurzel: ParentNode = document): Aufraeumen {
   const abbau = [
@@ -791,6 +814,7 @@ export function richteSeiteEin(wurzel: ParentNode = document): Aufraeumen {
     laufband(wurzel),
     bewertungen(wurzel),
     zaehler(wurzel),
+    rollreihen(wurzel),
   ];
   return () => abbau.forEach((a) => a());
 }

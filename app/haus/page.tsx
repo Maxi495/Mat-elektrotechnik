@@ -11,7 +11,7 @@ import { seitenMeta } from "@/lib/seo";
 export const metadata: Metadata = seitenMeta({
   titel: "Alle Leistungen im Haus | Mat-Elektrotechnik Germering",
   beschreibung:
-    "Vom Dach bis zum Technikraum: Sehen Sie im 3D-Haus, wo Photovoltaik, Wallbox, Smart Home, Zählerschrank und die anderen Leistungen von Mat-Elektrotechnik sitzen.",
+    "Vom Dach bis zum Technikraum: Sehen Sie im 3D-Haus, wo Photovoltaik, Wallbox, Smart Home, Zählerschrank und weitere Leistungen von Mat-Elektrotechnik sitzen.",
   pfad: "/haus",
 });
 

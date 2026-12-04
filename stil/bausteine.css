@@ -171,6 +171,17 @@
   padding: 0 22px;
 }
 
+/* Sehr schmale Handys: Lange Beschriftungen brechen in zwei Zeilen um, statt aus dem Bild zu laufen. */
+@media (max-width: 360px) {
+  .knopf {
+    max-width: 100%;
+    padding: 10px 22px;
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
 .knopf--breit {
   width: 100%;
 }

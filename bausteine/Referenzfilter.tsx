@@ -7,7 +7,8 @@ type Wahl = { id: string; name: string };
 
 /**
  * Filter der Referenzen (Informationsarchitektur.md, 7.4; Design.md, 8.8 und 9.13):
- * nach Leistung (neun) und nach Kundengruppe (drei). Gewählt: Rot hell mit rotem Text und Haken.
+ * nach Leistung und nach Kundengruppe, jeweils nur, wo es schon ein Projekt gibt (app/referenzen/page.tsx).
+ * Gewählt: Rot hell mit rotem Text und Haken.
  * Die Karten ordnen sich fließend neu (GSAP Flip, 420 ms), ausgefilterte schrumpfen und verschwinden.
  *
  * Die Karten selbst stehen als normaler Seiteninhalt im Quelltext. Ohne Skript sind alle sichtbar.

@@ -293,6 +293,11 @@ export function Anfrageformular({
   const [letzterStand, setLetzterStand] = useState(stand);
   if (stand !== letzterStand) {
     setLetzterStand(stand);
+    // Abgeschickt: Die Felder sind wieder leer, also gelten auch die grünen Haken nicht mehr.
+    if (stand.status === "gesendet") {
+      setGueltig({});
+      setEigeneFehler({});
+    }
     if (stufen && stand.status === "fehler" && stand.fehler && Object.keys(stand.fehler).length > 0) {
       setSchritt(ersterSchritt(stand.fehler));
     }
@@ -304,9 +309,11 @@ export function Anfrageformular({
   }
 
   // Erfolg: Nach der Anfrage folgt die Danke-Seite. Die Bewerbung bestätigt an Ort und Stelle.
+  // Die Danke-Seite ersetzt die Formularseite im Verlauf. Mit einem neuen Eintrag käme man mit der Zurück-Taste
+  // auf die abgeschickte Formularseite, und die schickte einen sofort wieder zur Danke-Seite.
   useEffect(() => {
     if (stand.status !== "gesendet" || bewerbung) return;
-    router.push("/kontakt/danke");
+    router.replace("/kontakt/danke");
   }, [stand.status, bewerbung, router]);
 
   // Nach einem Fehler vom Server zum ersten markierten Feld springen.

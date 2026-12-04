@@ -36,13 +36,13 @@ export function Handyleiste({ telefon }: { telefon: string }) {
   }, [pfad]);
 
   return (
-    <div className="handyleiste" data-versteckt={versteckt ? "true" : undefined}>
+    <nav className="handyleiste" aria-label="Schnell Kontakt aufnehmen" data-versteckt={versteckt ? "true" : undefined}>
       <a className="knopf knopf--zweit" href={telefon}>
         <span className="knopf__text">Jetzt anrufen</span>
       </a>
       <Link className="knopf knopf--haupt" href={ziel}>
         <span className="knopf__text">Anfrage stellen</span>
       </Link>
-    </div>
+    </nav>
   );
 }

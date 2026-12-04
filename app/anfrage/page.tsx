@@ -10,7 +10,7 @@ import { seitenMeta } from "@/lib/seo";
 export const metadata: Metadata = seitenMeta({
   titel: "Anfrage stellen | Mat-Elektrotechnik Germering",
   beschreibung:
-    "Sagen Sie uns, worum es geht: Elektroinstallation, Photovoltaik, Wallbox und mehr. Mat-Elektrotechnik aus Germering meldet sich bei Ihnen. Die Beratung ist kostenlos.",
+    "Sagen Sie uns, worum es geht: Elektroinstallation, Photovoltaik, Wallbox und mehr. Mat-Elektrotechnik aus Germering meldet sich. Die Beratung ist kostenlos.",
   pfad: "/anfrage",
 });
 

@@ -114,6 +114,23 @@ h3,
   font-stretch: 100%;
   color: var(--f-titel);
   text-wrap: balance;
+  /* Lange Wörter wie "Datenschutzerklärung" brechen um, statt am Handy aus dem Bild zu laufen. */
+  overflow-wrap: break-word;
+}
+
+/*
+ * Schmale Handys (bis 380 px, zum Beispiel 360 px bei vielen Android-Geräten und 375 px beim kleinen iPhone):
+ * In der großen Seitenüberschrift trennt der Browser sehr lange Wörter nach deutschen Regeln (lang="de"),
+ * etwa "Datenschutz-erklärung". Nur dort und nur ab 16 Buchstaben, damit sonst keine Trennstriche entstehen.
+ */
+@media (max-width: 380px) {
+  h1 {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    -webkit-hyphenate-limit-before: 6;
+    -webkit-hyphenate-limit-after: 6;
+    hyphenate-limit-chars: 16 6 6;
+  }
 }
 
 .titel-schau {
