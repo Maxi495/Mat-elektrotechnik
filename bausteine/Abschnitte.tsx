@@ -406,12 +406,15 @@ export function Anfrage({
   vorauswahl,
   ende,
   hauptueberschrift,
+  schritte,
 }: {
   titel: string;
   text?: ReactNode;
   vorauswahl?: Leistung["id"];
   ende?: boolean;
   hauptueberschrift?: boolean;
+  /** Formular in drei Schritten (nur Kontakt, siehe Anfrageformular). */
+  schritte?: boolean;
 }) {
   return (
     <section className={`abschnitt${ende ? " abschnitt--ende" : ""}`} id="anfrage">
@@ -432,6 +435,7 @@ export function Anfrage({
           <Anfrageformular
             auswahl={leistungen.map((l) => ({ id: l.id, name: l.name, zeichen: l.zeichen }))}
             vorauswahl={vorauswahl}
+            schritte={schritte}
           />
           <Telefonzeile />
         </div>

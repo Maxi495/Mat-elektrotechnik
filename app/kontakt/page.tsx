@@ -41,6 +41,7 @@ export default function Kontakt() {
       {/* 1. Das Anfrageformular, darunter die Telefonnummer */}
       <Anfrage
         hauptueberschrift
+        schritte
         titel="Ihre Anfrage an Mat-Elektrotechnik"
         text="Schreiben Sie uns, was Sie vorhaben. Wir melden uns und beraten Sie."
       />

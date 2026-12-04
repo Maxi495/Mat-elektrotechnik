@@ -632,3 +632,335 @@ textarea.feld__eingabe {
 [data-licht="aus"] .formular__status[data-art="erfolg"] {
   color: #fff;
 }
+
+/* ---------- Anfrage in drei Schritten (Kontakt und /anfrage, seit 04.12.2026) ---------- */
+
+/*
+ * Mit Skript steht immer nur ein Schritt da, oben zeigt eine dreiteilige Leitung, wo man ist.
+ * Ohne Skript (kein .js am html) stehen alle drei Schritte untereinander, mit sichtbarer Überschrift,
+ * alle Bereiche offen und ohne Weiter und Zurück.
+ */
+.formular--schritte {
+  gap: var(--a-6);
+}
+
+.schritte {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--a-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html:not(.js) .schritte {
+  display: none;
+}
+
+.schritte li {
+  position: relative;
+  padding-top: var(--a-3);
+  color: var(--f-leise);
+  font-size: var(--gr-klein);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* Die Leitung: grau, darüber füllt sich Rot von links, sobald der Schritt erreicht ist. */
+.schritte li::before,
+.schritte li::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  border-radius: var(--r-rund);
+  background: var(--f-linie);
+}
+
+.schritte li::after {
+  background: var(--rot);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--d-ruhig) var(--k-strom);
+}
+
+.schritte li[data-stand]::after {
+  transform: scaleX(1);
+}
+
+.schritte li[data-stand="jetzt"] {
+  color: var(--f-titel);
+  font-weight: 600;
+}
+
+.schritte__nr {
+  margin-right: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.schritte button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--f-linie);
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .schritte button:hover {
+    color: var(--f-titel);
+    text-decoration-color: var(--rot);
+  }
+}
+
+.schritte button:focus-visible {
+  outline: 3px solid var(--f-titel);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.schritt {
+  display: grid;
+  gap: var(--a-5);
+  min-width: 0;
+}
+
+.js .formular--schritte .schritt:not([data-aktiv]) {
+  display: none;
+}
+
+/* Die Überschrift des Schritts ist mit Skript nur für Screenreader da (die Leitung oben zeigt den Namen). */
+.schritt__titel {
+  margin: 0;
+  font-size: var(--gr-h3);
+}
+
+.js .schritt__titel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.schritt__fuss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--a-4);
+  margin-top: var(--a-2);
+}
+
+.schritt__fuss > .knopf--haupt {
+  margin-left: auto;
+}
+
+html:not(.js) .schritt__fuss--weiter,
+html:not(.js) .schritt__zurueck {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .formular--schritte[data-bewegt] .schritt[data-aktiv] {
+    animation: feld-ein var(--d-ruhig) var(--k-schalter) backwards;
+  }
+}
+
+/*
+ * Schritt 2: erst der Bereich, dann seine Leistungen. Höchstens zwei Bereiche nebeneinander, in schmalen
+ * Spalten einer. Offene Bereiche stehen über die volle Breite direkt unter ihrer Zeile (dense füllt die Lücke).
+ */
+.bereiche {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(14rem, calc(50% - var(--a-2))), 1fr));
+  grid-auto-flow: row dense;
+  gap: var(--a-2);
+}
+
+.bereich-knopf {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--a-3);
+  min-height: 72px;
+  padding: var(--a-3) var(--a-4);
+  border: 1px solid var(--f-feldrand);
+  border-radius: var(--r-klein);
+  background: var(--f-grund);
+  color: var(--f-titel);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--d-sofort) linear,
+    background-color var(--d-sofort) linear,
+    scale var(--d-sofort) var(--k-schalter);
+}
+
+html:not(.js) .bereich-knopf:not(.bereich-knopf--wahl) {
+  display: none;
+}
+
+@media (hover: hover) {
+  .bereich-knopf:hover {
+    border-color: var(--rot);
+  }
+}
+
+.bereich-knopf:active {
+  scale: 0.985;
+}
+
+.bereich-knopf:focus-visible,
+.bereich-knopf--wahl:has(input:focus-visible) {
+  outline: 3px solid var(--f-titel);
+  outline-offset: 3px;
+}
+
+.bereich-knopf[aria-expanded="true"] {
+  border-color: var(--rot);
+}
+
+.bereich-knopf__zeichen {
+  width: 24px;
+  height: 24px;
+  color: var(--rot);
+}
+
+.bereich-knopf__name {
+  display: block;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.bereich-knopf__liste {
+  display: block;
+  margin-top: 2px;
+  color: var(--f-leise);
+  font-size: var(--gr-klein);
+  line-height: 1.35;
+}
+
+.bereich-knopf__ende {
+  display: flex;
+  align-items: center;
+  gap: var(--a-2);
+}
+
+/* Wie viele Leistungen in diesem Bereich gewählt sind, auch wenn er zugeklappt ist. */
+.bereich-knopf__zahl {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--r-rund);
+  background: var(--rot);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bereich-knopf__winkel {
+  width: 18px;
+  height: 18px;
+  color: var(--f-leise);
+  transition: rotate var(--d-schnell) var(--k-schalter);
+}
+
+.bereich-knopf[aria-expanded="true"] .bereich-knopf__winkel {
+  rotate: 180deg;
+  color: var(--rot);
+}
+
+/* "Etwas anderes": selbst ein Kästchen zum Ankreuzen, kein Bereich. */
+.bereich-knopf--wahl input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  appearance: none;
+  cursor: pointer;
+}
+
+.bereich-knopf__kasten {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--f-feldrand);
+  border-radius: 6px;
+  background: var(--f-grund);
+  transition:
+    background-color var(--d-sofort) linear,
+    border-color var(--d-sofort) linear;
+}
+
+.bereich-knopf__kasten .zeichen {
+  width: 14px;
+  height: 14px;
+  color: #fff;
+  opacity: 0;
+  scale: 0.4;
+  transition: opacity var(--d-sofort) linear, scale var(--d-schnell) var(--k-feder);
+}
+
+.bereich-knopf--wahl:has(input:checked) {
+  border-color: var(--rot);
+  background: var(--rot-hell);
+}
+
+.bereich-knopf--wahl:has(input:checked) .bereich-knopf__kasten {
+  border-color: var(--rot);
+  background: var(--rot);
+}
+
+.bereich-knopf--wahl:has(input:checked) .bereich-knopf__kasten .zeichen {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Die Leistungen eines offenen Bereichs */
+.bereich {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--a-3);
+  padding: var(--a-4);
+  border-radius: var(--r-klein);
+  background: var(--f-karte);
+}
+
+.js .bereich:not([data-offen]) {
+  display: none;
+}
+
+/* Nur ohne Skript zu sehen: Mit Skript steht der Name schon auf dem Knopf darüber. */
+.bereich__titel {
+  margin: 0;
+  color: var(--f-leise);
+  font-size: var(--gr-klein);
+  font-weight: 600;
+}
+
+.js .bereich__titel {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .bereich[data-offen] {
+    animation: feld-ein var(--d-ruhig) var(--k-schalter) backwards;
+  }
+}

@@ -8,7 +8,8 @@ import { Seite } from "./Geruest";
  *
  * Der Rahmen ist derselbe wie auf jeder Seite: Kopfzeile mit Menü und Knopf, Leitung, feste Leiste am Handy, Fußzeile.
  *
- * Das Formular beginnt mit der Frage "Was haben Sie vor?". Mit `leistung` ist diese Leistung dort schon gewählt.
+ * Seit 04.12.2026 läuft das Formular hier in drei Schritten: erst Über Sie, dann das Vorhaben, dann die Details.
+ * Mit `leistung` ist diese Leistung im zweiten Schritt schon gewählt und ihr Bereich offen.
  */
 export function Anfrageseite({ leistung }: { leistung?: Leistung }) {
   return (
@@ -23,6 +24,7 @@ export function Anfrageseite({ leistung }: { leistung?: Leistung }) {
           <Anfrageformular
             auswahl={leistungen.map((l) => ({ id: l.id, name: l.name, zeichen: l.zeichen }))}
             vorauswahl={leistung?.id}
+            schritte
           />
 
           <Telefonzeile />
