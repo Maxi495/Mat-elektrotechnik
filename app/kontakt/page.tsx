@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { Anfrage, Gebiet } from "@/bausteine/Abschnitte";
+import { Gebiet } from "@/bausteine/Abschnitte";
+import { Anfrageblock } from "@/bausteine/Anfrageseite";
 import { Offen } from "@/bausteine/Fliesstext";
 import { Abschnitt, JsonLd, Seite } from "@/bausteine/Geruest";
 import { KnopfLink } from "@/bausteine/Knopf";
@@ -27,6 +28,9 @@ export const metadata: Metadata = seitenMeta({
  * Ebenfalls am 04.12.2026 entfallen: der Abschnitt "Drei Fragen zur Anfrage". Die Fragen selbst stehen weiter in
  * daten/fragen.ts, der KI-Assistent kennt sie von dort. Das rote Abschlussband am Ende ist ebenfalls entfallen,
  * die Seite endet mit der Anfahrt.
+ * Seit 05.12.2026 (Wunsch des Auftraggebers vom 04.12.) steht die Anfrage schmal und mittig wie auf /anfrage
+ * (Anfrageblock), mit derselben Überschriftgröße. Vorher stand sie links im breiten Raster, rechts blieb der
+ * halbe Bildschirm leer. Zurückgekommen ist dabei nichts von dem, was am 04.12. entfiel.
  */
 export default function Kontakt() {
   return (
@@ -39,9 +43,8 @@ export default function Kontakt() {
       />
 
       {/* 1. Das Anfrageformular, darunter die Telefonnummer */}
-      <Anfrage
-        hauptueberschrift
-        schritte
+      <Anfrageblock
+        teil
         titel="Ihre Anfrage an Mat-Elektrotechnik"
         text="Schreiben Sie uns, was Sie vorhaben. Wir melden uns und beraten Sie."
       />

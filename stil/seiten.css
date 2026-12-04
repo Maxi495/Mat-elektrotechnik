@@ -951,6 +951,11 @@ html:not(.js) .sicherung {
   padding: clamp(32px, 7vh, 88px) var(--rand) clamp(48px, 9vh, 104px);
 }
 
+/* Am Anfang von /kontakt folgen weitere Abschnitte: Der Block ist dann nur so hoch wie sein Inhalt. */
+.anfrageseite--teil {
+  min-height: 0;
+}
+
 .anfrageseite__innen {
   display: grid;
   align-content: start;

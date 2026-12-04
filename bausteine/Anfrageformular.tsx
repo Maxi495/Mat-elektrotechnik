@@ -5,8 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Fragment,
   useActionState,
+  useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -239,18 +241,39 @@ function Punkte({
   );
 }
 
-export function Anfrageformular({
-  art = "anfrage",
-  auswahl,
-  vorauswahl,
-  schritte,
-}: {
+type Eigenschaften = {
   art?: "anfrage" | "bewerbung";
   /** Anfrage: die neun Leistungen. Bewerbung: die offenen Stellen. */
   auswahl: Auswahl[];
   vorauswahl?: string;
   /** Nur Anfrage: in drei Schritten statt alles auf einmal (Kontakt und /anfrage). */
   schritte?: boolean;
+};
+
+/**
+ * Hülle um das Formular: Nach einer abgeschickten Anfrage beginnt es neu, sobald die Seite verlassen wird.
+ *
+ * Next.js behält verlassene Seiten samt ihrem Zustand und zeigt sie beim nächsten Besuch wieder, auch nach einem
+ * Klick auf einen Link (node_modules/next/dist/docs/01-app/02-guides/preserving-ui-state.md). Ohne den Neubeginn
+ * stünde nach der Danke-Seite auf /kontakt und /anfrage noch die Bestätigung im Formular, mit gesperrtem Knopf.
+ * Der neue Schlüssel setzt das ganze Formular zurück: Schritt, gewählte Leistungen, Antwort des Servers.
+ * Eine angefangene Anfrage bleibt dagegen stehen, und die Bewerbung zeigt ihre Bestätigung weiter an.
+ */
+export function Anfrageformular(eigenschaften: Eigenschaften) {
+  const [runde, setRunde] = useState(0);
+  const neuBeginnen = useCallback(() => setRunde((n) => n + 1), []);
+  return <Formular key={runde} {...eigenschaften} neuBeginnen={neuBeginnen} />;
+}
+
+function Formular({
+  art = "anfrage",
+  auswahl,
+  vorauswahl,
+  schritte,
+  neuBeginnen,
+}: Eigenschaften & {
+  /** Setzt das ganze Formular zurück (siehe Hülle). */
+  neuBeginnen: () => void;
 }) {
   const bewerbung = art === "bewerbung";
   const stufen = Boolean(schritte) && !bewerbung;
@@ -311,10 +334,27 @@ export function Anfrageformular({
   // Erfolg: Nach der Anfrage folgt die Danke-Seite. Die Bewerbung bestätigt an Ort und Stelle.
   // Die Danke-Seite ersetzt die Formularseite im Verlauf. Mit einem neuen Eintrag käme man mit der Zurück-Taste
   // auf die abgeschickte Formularseite, und die schickte einen sofort wieder zur Danke-Seite.
+  // Weitergeleitet wird je Antwort des Servers genau einmal: Die Seite bleibt samt ihrem Zustand erhalten, und beim
+  // Wiederkommen laufen ihre Effekte erneut. Steht im Verlauf noch ein älterer Eintrag derselben Seite (nach einem
+  // Sprung zu #anfrage), darf er nicht noch einmal zur Danke-Seite schicken.
+  const weitergeleitet = useRef<typeof stand | null>(null);
+  const abgeschickt = useRef(false);
   useEffect(() => {
-    if (stand.status !== "gesendet" || bewerbung) return;
+    if (stand.status !== "gesendet" || bewerbung || weitergeleitet.current === stand) return;
+    weitergeleitet.current = stand;
+    abgeschickt.current = true;
     router.replace("/kontakt/danke");
-  }, [stand.status, bewerbung, router]);
+  }, [stand, bewerbung, router]);
+
+  // Die Seite wird verlassen (Next.js blendet sie nur aus): Nach einer abgeschickten Anfrage beginnt das Formular neu.
+  useLayoutEffect(
+    () => () => {
+      if (!abgeschickt.current) return;
+      abgeschickt.current = false;
+      neuBeginnen();
+    },
+    [neuBeginnen],
+  );
 
   // Nach einem Fehler vom Server zum ersten markierten Feld springen.
   useEffect(() => {

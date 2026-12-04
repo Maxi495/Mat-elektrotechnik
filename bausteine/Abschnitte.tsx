@@ -398,23 +398,18 @@ export function Telefonzeile() {
  * Dasselbe Formular steht für sich auf /anfrage. Bis 04.12.2026 standen rechts daneben Telefon, Erreichbarkeit,
  * E-Mail und Adresse (Direktkontakt). Das wollte der Auftraggeber nicht mehr, die Bewerbung hat die Spalte noch.
  * Mit `ende` endet die Leitung im Knoten dieses Abschnitts (leitung.css).
- * Mit `hauptueberschrift` ist der Titel die Hauptüberschrift der Seite (/kontakt beginnt mit diesem Abschnitt).
+ * Auf /kontakt und /anfrage steht stattdessen der schmale Block mit drei Schritten (bausteine/Anfrageseite.tsx).
  */
 export function Anfrage({
   titel,
   text,
   vorauswahl,
   ende,
-  hauptueberschrift,
-  schritte,
 }: {
   titel: string;
   text?: ReactNode;
   vorauswahl?: Leistung["id"];
   ende?: boolean;
-  hauptueberschrift?: boolean;
-  /** Formular in drei Schritten (nur Kontakt, siehe Anfrageformular). */
-  schritte?: boolean;
 }) {
   return (
     <section className={`abschnitt${ende ? " abschnitt--ende" : ""}`} id="anfrage">
@@ -422,20 +417,12 @@ export function Anfrage({
       <div className="rahmen anfrage__raster">
         <div>
           <header className="abschnitt__kopf" data-erscheint-kopf>
-            {hauptueberschrift ? (
-              // Gleich groß wie sonst, nur eine Ebene höher.
-              <h1 className="titel-2" data-zeilen>
-                {titel}
-              </h1>
-            ) : (
-              <h2 data-zeilen>{titel}</h2>
-            )}
+            <h2 data-zeilen>{titel}</h2>
             {text ? <p className="vorspann">{text}</p> : null}
           </header>
           <Anfrageformular
             auswahl={leistungen.map((l) => ({ id: l.id, name: l.name, zeichen: l.zeichen }))}
             vorauswahl={vorauswahl}
-            schritte={schritte}
           />
           <Telefonzeile />
         </div>
