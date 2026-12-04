@@ -732,12 +732,21 @@ function Gespraech({
   if (seite) {
     return (
       <div className="gespraech" data-leer={leer ? "" : undefined} data-bereit={bereit ? "" : undefined}>
+        {/*
+          Seit 04.12.2026 ohne Satz darunter (Wunsch des Auftraggebers), dafür mit einem Zeichen über der Frage:
+          ein Blitz mit zwei Lötpunkten in einem Kreis, um den ein Ring kreist wie Strom in der Leitung
+          (gewählt aus drei Entwürfen: "Strom-Ring"). Die Bewegung steht in stil/assistent.css.
+        */}
         <header className="gespraech__kopf">
+          <span className="gespraech__zeichen" aria-hidden="true">
+            <span className="gespraech__ring" />
+            <svg viewBox="0 0 32 32" focusable="false">
+              <path className="gespraech__blitz" d="M18.8 4.2 9.8 17.6h6.8L13.2 27.8" pathLength={1} />
+              <circle className="gespraech__punkt" cx="18.8" cy="4.2" r="1.9" />
+              <circle className="gespraech__punkt" cx="13.2" cy="27.8" r="1.9" />
+            </svg>
+          </span>
           <h1>Was möchten Sie wissen?</h1>
-          <p className="vorspann">
-            Der KI-Assistent von {firmenname} beantwortet Fragen zu Leistungen, Ablauf und Betrieb. Preise und Termine
-            klärt das Team mit Ihnen persönlich.
-          </p>
         </header>
 
         <div className="assistent__verlauf" role="log" aria-live="polite" aria-busy={beschaeftigt} aria-label="Gespräch">

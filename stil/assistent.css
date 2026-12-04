@@ -724,11 +724,91 @@ html[data-assistent="blatt"] {
   font-size: clamp(2rem, 3vw + 1.375rem, 3.25rem);
 }
 
-.gespraech__kopf .vorspann {
-  max-width: 34rem;
-  color: var(--f-leise);
-  font-size: var(--gr-text);
-  text-wrap: pretty;
+/*
+ * Zeichen über der Frage (seit 04.12.2026, "Strom-Ring"): ein Blitz mit zwei Lötpunkten in einem zartroten Kreis.
+ * Um ihn kreist ein Ring von Mat-Rot bis Glühlicht wie Strom in der Leitung, der Blitz lädt sich dabei immer
+ * wieder auf. Bei weniger Bewegung im Gerät steht beides still.
+ */
+.gespraech__zeichen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: var(--a-2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, var(--weiss) 0%, var(--rot-hell) 78%);
+  box-shadow: 0 16px 40px -18px color-mix(in srgb, var(--rot) 55%, transparent);
+  color: var(--rot);
+}
+
+[data-licht="aus"] .gespraech__zeichen {
+  background: radial-gradient(circle at 50% 38%, #2a1018 0%, #1d0b12 80%);
+  color: #ff5c80;
+}
+
+.gespraech__ring {
+  position: absolute;
+  inset: 0;
+  padding: 2.5px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    color-mix(in srgb, var(--rot) 15%, transparent) 120deg,
+    var(--rot) 250deg,
+    #ff7a96 310deg,
+    var(--gluehlicht) 350deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.gespraech__zeichen svg {
+  width: 38px;
+  height: 38px;
+  overflow: visible;
+}
+
+.gespraech__blitz {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gespraech__punkt {
+  fill: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gespraech__ring {
+    animation: gespraech-dreh 2.8s linear infinite;
+  }
+
+  .gespraech__blitz {
+    stroke-dasharray: 1;
+    animation: gespraech-strom 2.8s var(--k-strom) infinite;
+  }
+}
+
+@keyframes gespraech-dreh {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gespraech-strom {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  45%,
+  100% {
+    stroke-dashoffset: 0;
+  }
 }
 
 /* Im laufenden Gespräch bleibt die Überschrift nur für Vorleseprogramme. */
