@@ -4,7 +4,6 @@ import { Offen } from "@/bausteine/Fliesstext";
 import { Abschlussband, Seite, Seitenkopf } from "@/bausteine/Geruest";
 import { adresszeile, firma } from "@/daten/firma";
 import { assistentAktiv } from "@/lib/assistent/schalter";
-import { googleKartenSchluessel } from "@/lib/googlekarte";
 import { seitenMeta } from "@/lib/seo";
 
 export const metadata: Metadata = seitenMeta({
@@ -102,33 +101,6 @@ export default function Datenschutz() {
               </>
             ) : null}
 
-            {/* Steht nur da, wenn die Karte von Google Maps eingebaut ist (lib/googlekarte.ts). */}
-            {googleKartenSchluessel ? (
-              <>
-                <h2>Karte von Google Maps</h2>
-                <p>
-                  Beim Einzugsgebiet können Sie eine Karte von Google Maps laden. Sie lädt erst, wenn Sie auf
-                  „Karte laden“ klicken. Vorher geht von dieser Webseite nichts an Google. Mit dem Klick
-                  ruft Ihr Browser die Karte direkt bei Google ab. Google erhält dabei Ihre IP-Adresse,
-                  Angaben zu Browser und Gerät und die Angabe, von welcher Webseite der Abruf kommt. Die
-                  Karte lädt weitere Dateien von Google nach, zum Beispiel Kartenbilder und Schriften.
-                </p>
-                <p>
-                  Wenn Sie eine Adresse eintippen, gehen Ihre Eingabe und der gewählte Ort an Google. Daraus
-                  berechnet Google die Strecke von unserem Betrieb zu diesem Ort und die Fahrzeit mit dem
-                  aktuellen Verkehr. Diese Webseite speichert weder Ihre Eingabe noch das Ergebnis.
-                </p>
-                <p>
-                  Grundlage ist Ihre Einwilligung (Art. 6 Abs. 1 Buchstabe a DSGVO), die Sie mit dem Klick
-                  geben. Sie gilt, bis Sie den Tab schließen. Mit „Google Maps wieder ausschalten“ unter
-                  der Karte nehmen Sie sie sofort zurück.
-                </p>
-                <p>
-                  <Offen>Vertragspartner bei Google, Übermittlung in Länder außerhalb der EU, Speicherdauer bei Google, Cookies und Speicher von Google im Browser und Verweis auf die Datenschutzerklärung von Google</Offen>
-                </p>
-              </>
-            ) : null}
-
             <h2>Cookies und Speicher im Browser</h2>
             <p>
               Diese Webseite setzt keine Cookies zur Reichweitenmessung oder Werbung. Im Speicher Ihres
@@ -138,18 +110,13 @@ export default function Datenschutz() {
               {assistentAktiv
                 ? " Wenn Sie den KI-Assistenten nutzen, kommt Ihr Gespräch mit ihm dazu, bis Sie den Tab schließen."
                 : null}
-              {googleKartenSchluessel
-                ? " Wenn Sie die Karte von Google Maps laden, merken wir uns Ihre Zustimmung, bis Sie den Tab schließen."
-                : null}
             </p>
 
             <h2>Schriften, Karten und andere Dienste</h2>
             <p>
-              Die Schriften dieser Webseite liegen auf dem eigenen Server. Die Webseite selbst lädt keine
-              Schriften von Google oder anderen Anbietern nach.{" "}
-              {googleKartenSchluessel
-                ? "Die Karte von Google Maps lädt erst nach Ihrem Klick, siehe oben. Videos anderer Anbieter sind nicht eingebettet."
-                : "Karten und Videos anderer Anbieter sind nicht eingebettet."}
+              Die Schriften dieser Webseite liegen auf dem eigenen Server. Es werden keine Schriften von
+              Google oder anderen Anbietern nachgeladen. Karten und Videos anderer Anbieter sind nicht
+              eingebettet.
             </p>
             <p>
               Links zu Google Maps, zum Google-Profil und zu Facebook öffnen die Seiten dieser Anbieter.

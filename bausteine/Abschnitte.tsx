@@ -10,10 +10,8 @@ import { teamgroesse } from "@/daten/team";
 import { zielgruppen } from "@/daten/zielgruppen";
 import { Anfrageformular } from "./Anfrageformular";
 import { Fliesstext, Offen, teile } from "./Fliesstext";
-import { googleKartenSchluessel, umkreisMeter } from "@/lib/googlekarte";
 import { Gebietskarte } from "./Gebietskarte";
 import { nr } from "./Geruest";
-import { GoogleKarte } from "./GoogleKarte";
 import { Bewertungskarte } from "./Karten";
 import { Kippschalter, Sterne, Zeichen, type ZeichenArt } from "./Zeichen";
 
@@ -325,41 +323,18 @@ export function Fragen({ fragen }: { fragen: { frage: string; antwort: string }[
  * Karte, Suche und Rechnung: bausteine/Gebietskarte.tsx. Die Ortslisten stehen als Text im Quelltext.
  */
 export function Gebiet() {
-  const kartenorte = orte.map(({ name, bereich, lon, lat }) => ({ name, bereich, lon, lat }));
-  const betrieb = { name: firma.kurzname, strasse: firma.adresse.strasse, ...firma.adresse.lage };
-  const standbild = {
-    bild: kartenStandbild,
-    alt: `Karte des Einzugsgebiets: der Betrieb in Germering, darum ${orte
-      .filter((o) => o.bereich !== "kern")
-      .map((o) => o.name)
-      .join(", ")}`,
-  };
-
-  // Mit Schlüssel: Karte von Google Maps mit Verkehr (bausteine/GoogleKarte.tsx). Ohne Schlüssel: die eigene Karte.
-  if (googleKartenSchluessel) {
-    return (
-      <GoogleKarte
-        orte={kartenorte}
-        firma={betrieb}
-        telefon={{ anzeige: firma.telefon.anzeige, href: firma.telefon.href }}
-        standbild={standbild}
-        radiusMeter={umkreisMeter(firma.adresse.lage, orte)}
-        hoechstensMinuten={firma.einsatzgebiet.hoechstensMinuten}
-      >
-        <p className="klein">Auf Anfrage arbeiten wir im ganzen Münchner Stadtgebiet.</p>
-        <p className="klein">
-          <Offen>
-            {firma.einsatzgebiet.bestaetigt
-              ? "Einzugsgebiet von Mat bestätigen lassen"
-              : `Einzugsgebiet von Mat bestätigen lassen, dazu die Grenze von ${firma.einsatzgebiet.hoechstensMinuten} Minuten Fahrzeit für den normalen Arbeitsbereich`}
-          </Offen>
-        </p>
-      </GoogleKarte>
-    );
-  }
-
   return (
-    <Gebietskarte orte={kartenorte} firma={betrieb} standbild={standbild}>
+    <Gebietskarte
+      orte={orte.map(({ name, bereich, lon, lat }) => ({ name, bereich, lon, lat }))}
+      firma={{ name: firma.kurzname, strasse: firma.adresse.strasse, ...firma.adresse.lage }}
+      standbild={{
+        bild: kartenStandbild,
+        alt: `Karte des Einzugsgebiets: der Betrieb in Germering, darum ${orte
+          .filter((o) => o.bereich !== "kern")
+          .map((o) => o.name)
+          .join(", ")}`,
+      }}
+    >
       <p className="klein">Auf Anfrage arbeiten wir im ganzen Münchner Stadtgebiet.</p>
       <p className="klein">
         <Offen>Einzugsgebiet von Mat bestätigen lassen</Offen>

@@ -23,7 +23,6 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "@types/google.maps": "^3.67.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
