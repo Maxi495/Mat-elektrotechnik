@@ -327,7 +327,7 @@ export function Anfrageformular({
   /*
    * Datei hineinziehen (seit 04.12.2026): Das ganze Dateifeld nimmt eine Datei an, die man mit der Maus darauf
    * ablegt. Sie landet im normalen Dateifeld und läuft durch dieselbe Prüfung wie eine ausgewählte Datei.
-   * Ohne Skript gibt es den Hinweis aufs Ziehen nicht, das Auswahlfeld des Browsers bleibt.
+   * Ein eigener Satz dazu steht auf Wunsch des Auftraggebers nicht da. Beim Darüberziehen färbt sich das Feld rot.
    */
   const [ziehen, setZiehen] = useState(false);
   const ziehtDatei = (e: DragEvent<HTMLDivElement>) => Array.from(e.dataTransfer.types).includes("Files");
@@ -406,17 +406,7 @@ export function Anfrageformular({
       <label className="formular__beschriftung" htmlFor={`${id}-datei`}>
         {bewerbung ? "Lebenslauf hochladen (freiwillig)" : "Foto hinzufügen (freiwillig)"}
       </label>
-      <div className="feld-datei__ablage">
-        {mitSkript ? (
-          // Nur für die Maus: Mit Tastatur und Vorleseprogramm wählt man über das Auswahlfeld darunter.
-          <p className="feld-datei__ziehen" aria-hidden="true">
-            <Zeichen name={bewerbung ? "brief" : "foto"} />
-            <span>
-              {ziehen ? "Jetzt loslassen" : bewerbung ? "Datei hierher ziehen oder auswählen" : "Foto hierher ziehen oder auswählen"}
-            </span>
-          </p>
-        ) : null}
-        <input
+      <input
         id={`${id}-datei`}
         type="file"
         name={dateiFeld}
@@ -429,7 +419,6 @@ export function Anfrageformular({
         }
         onChange={(e) => dateiGewaehlt(e.currentTarget)}
       />
-      </div>
       {bewerbung ? (
         <p className="feld__hinweis" id={`${id}-datei-hinweis`}>
           PDF, Word oder Foto, höchstens 3,5 MB.
