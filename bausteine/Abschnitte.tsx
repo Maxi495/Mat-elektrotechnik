@@ -380,21 +380,38 @@ export function Direktkontakt() {
   );
 }
 
+/** Telefonnummer unter dem Anfrageformular, auf /anfrage und im Anfrage-Abschnitt. */
+export function Telefonzeile() {
+  return (
+    <p className="telefonzeile">
+      <span>Lieber gleich sprechen?</span>
+      <a href={firma.telefon.href}>
+        <Zeichen name="telefon" />
+        {firma.telefon.anzeige}
+      </a>
+    </p>
+  );
+}
+
 /**
- * Anfrage-Abschnitt am Seitenende: links das Anfrageformular (oben das Vorhaben als Marken), rechts Telefon,
- * E-Mail, Adresse und Erreichbarkeit. Dasselbe Formular steht für sich auf /anfrage.
+ * Anfrage-Abschnitt am Seitenende: Überschrift, Anfrageformular und darunter die Telefonnummer.
+ * Dasselbe Formular steht für sich auf /anfrage. Bis 04.12.2026 standen rechts daneben Telefon, Erreichbarkeit,
+ * E-Mail und Adresse (Direktkontakt). Das wollte der Auftraggeber nicht mehr, die Bewerbung hat die Spalte noch.
  * Mit `ende` endet die Leitung im Knoten dieses Abschnitts (leitung.css).
+ * Mit `hauptueberschrift` ist der Titel die Hauptüberschrift der Seite (/kontakt beginnt mit diesem Abschnitt).
  */
 export function Anfrage({
   titel,
   text,
   vorauswahl,
   ende,
+  hauptueberschrift,
 }: {
   titel: string;
   text?: ReactNode;
   vorauswahl?: Leistung["id"];
   ende?: boolean;
+  hauptueberschrift?: boolean;
 }) {
   return (
     <section className={`abschnitt${ende ? " abschnitt--ende" : ""}`} id="anfrage">
@@ -402,26 +419,22 @@ export function Anfrage({
       <div className="rahmen anfrage__raster">
         <div>
           <header className="abschnitt__kopf" data-erscheint-kopf>
-            <h2 data-zeilen>{titel}</h2>
+            {hauptueberschrift ? (
+              // Gleich groß wie sonst, nur eine Ebene höher.
+              <h1 className="titel-2" data-zeilen>
+                {titel}
+              </h1>
+            ) : (
+              <h2 data-zeilen>{titel}</h2>
+            )}
             {text ? <p className="vorspann">{text}</p> : null}
           </header>
           <Anfrageformular
-            auswahl={leistungen.map((l) => ({
-              id: l.id,
-              name: l.name,
-              hinweis: l.anfrageHinweis,
-              zeichen: l.zeichen,
-              zeile: l.zeile,
-            }))}
+            auswahl={leistungen.map((l) => ({ id: l.id, name: l.name, zeichen: l.zeichen }))}
             vorauswahl={vorauswahl}
           />
+          <Telefonzeile />
         </div>
-        <aside className="anfrage__seite" aria-label="Direkter Kontakt">
-          <Direktkontakt />
-          <p className="klein">
-            <Offen>{`übliche Rückmeldezeit auf Anfragen`}</Offen>
-          </p>
-        </aside>
       </div>
     </section>
   );

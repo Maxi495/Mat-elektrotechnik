@@ -24,17 +24,15 @@ import { Zeichen, type ZeichenArt } from "./Zeichen";
  * die Kundengruppe, die Nachricht und das Foto. Zwei Zusatzfragen kommen nur, wenn sie passen: die Uhrzeit
  * für den Rückruf, sobald eine Telefonnummer dasteht, und die Firma bei Gewerbe und Hausverwaltung.
  * Das regelt allein das Stylesheet (formular.css), es geht also auch ohne Skript.
+ * Unter den Feldern der Anfrage stehen seit 04.12.2026 keine grauen Hinweise mehr, nur Fehlermeldungen.
  * Kommt man von einer Leistungsseite, ist die Leistung schon gewählt.
  *
  * Ohne Skript schickt der Browser das Formular ab, die Server-Funktion prüft und leitet zur Danke-Seite.
  * Mit Skript prüfen wir schon vor dem Absenden, der Knopf wird zum Ladekreis, dann folgt die Danke-Seite.
  */
 
-/**
- * `hinweis`: was der Betrieb zu dieser Leistung in der Nachricht lesen möchte. Fehlt er, steht dort ein Beispiel aus `zeile`.
- * `zeichen` und `zeile`: Schaltzeichen und Menüzeile der Leistung. Nur die Anfrage braucht sie.
- */
-type Auswahl = { id: string; name: string; hinweis?: string; zeichen?: ZeichenArt; zeile?: string };
+/** `zeichen`: Schaltzeichen der Leistung auf ihrer Marke. Nur die Anfrage braucht es. */
+type Auswahl = { id: string; name: string; zeichen?: ZeichenArt };
 
 const kundengruppen = Object.entries(anfrageGruppen).map(([id, name]) => ({ id, name }));
 const zeiten = Object.entries(rueckrufzeiten).map(([id, zeit]) => ({ id, name: zeit.name }));
@@ -215,9 +213,7 @@ export function Anfrageformular({
   const [stand, aktion, laeuft] = useActionState(bewerbung ? sendeBewerbung : sendeAnfrage, anfang);
   const [eigeneFehler, setEigeneFehler] = useState<Record<string, string>>({});
   const [gueltig, setGueltig] = useState<Record<string, boolean>>({});
-  // Gewählte Leistungen und Kundengruppe, sobald sie hier im Browser geändert werden:
-  // Der Hinweis unter der Nachricht und der Name des Firmenfelds folgen ihnen.
-  const [leistungenGewechselt, setLeistungenGewechselt] = useState<string[] | null>(null);
+  // Die Kundengruppe, sobald sie hier im Browser geändert wird: Der Name des Firmenfelds folgt ihr.
   const [gruppeGewechselt, setGruppeGewechselt] = useState<string | null>(null);
   // Im Browser true, beim Vorab-Rendern false: So bleibt die Prüfung des Browsers ohne Skript erhalten.
   const mitSkript = useSyncExternalStore(
@@ -336,25 +332,15 @@ export function Anfrageformular({
       : vorauswahl
         ? [vorauswahl]
         : [];
-  const leistungen = leistungenGewechselt ?? leistungenVorab;
   const gruppe = gruppeGewechselt ?? werte.gruppe ?? "";
-  // Der Hinweis unter der Nachricht folgt der ersten gewählten Leistung.
-  const leistung = auswahl.find((a) => leistungen.includes(a.id));
-  const nachrichtHinweis = bewerbung
-    ? undefined
-    : (leistung?.hinweis ??
-      (leistung?.zeile
-        ? `Zum Beispiel: ${leistung.zeile}.`
-        : "Ein paar Sätze genügen: was Sie vorhaben und um welches Gebäude es geht."));
   // Wie viele Angaben nach der Prüfung im Browser noch fehlen. Die Zahl sinkt, während man sie nachträgt.
   const fehlt = Object.keys(eigeneFehler).length;
 
   const kontaktBezug = fehler.kontakt ? `${id}-kontakt-fehler` : bewerbung ? `${id}-kontakt-hinweis` : undefined;
 
+  // Sobald eine Leistung gewählt ist, verschwindet die Meldung über den Marken.
   const leistungenGewaehlt = (marken: HTMLFieldSetElement) => {
-    const jetzt = Array.from(marken.querySelectorAll<HTMLInputElement>("input:checked"), (feld) => feld.value);
-    setLeistungenGewechselt(jetzt);
-    if (jetzt.length === 0) return;
+    if (!marken.querySelector("input:checked")) return;
     setEigeneFehler((f) => {
       if (!f.leistung) return f;
       const neu = { ...f };
@@ -374,12 +360,18 @@ export function Anfrageformular({
         name={dateiFeld}
         accept={bewerbung ? ".pdf,.doc,.docx,.odt,image/*" : "image/*"}
         aria-invalid={fehler[dateiFeld] ? true : undefined}
-        aria-describedby={`${fehler[dateiFeld] ? `${id}-datei-fehler ` : ""}${id}-datei-hinweis`}
+        aria-describedby={
+          [fehler[dateiFeld] ? `${id}-datei-fehler` : "", bewerbung ? `${id}-datei-hinweis` : ""]
+            .filter(Boolean)
+            .join(" ") || undefined
+        }
         onChange={(e) => dateiGewaehlt(e.currentTarget)}
       />
-      <p className="feld__hinweis" id={`${id}-datei-hinweis`}>
-        {bewerbung ? "PDF, Word oder Foto, höchstens 3,5 MB." : "Zum Beispiel vom Zählerschrank. Höchstens 3,5 MB."}
-      </p>
+      {bewerbung ? (
+        <p className="feld__hinweis" id={`${id}-datei-hinweis`}>
+          PDF, Word oder Foto, höchstens 3,5 MB.
+        </p>
+      ) : null}
       <p className="feld__fehler" id={`${id}-datei-fehler`}>
         {fehler[dateiFeld] ? (
           <>
@@ -401,7 +393,6 @@ export function Anfrageformular({
       vorgabe={werte.nachricht}
       fehler={fehler.nachricht}
       gueltig={gueltig.nachricht}
-      hinweis={nachrichtHinweis}
       onEingabe={eingabe}
     />
   );
@@ -570,7 +561,6 @@ export function Anfrageformular({
                 vorgabe={werte.ort}
                 gueltig={gueltig.ort}
                 autoComplete="address-level2"
-                hinweis="Hilft uns bei der Einsatzplanung."
                 onEingabe={eingabe}
               />
             </div>

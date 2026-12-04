@@ -1,8 +1,7 @@
-import { firma } from "@/daten/firma";
 import { leistungen, type Leistung } from "@/daten/leistungen";
+import { Telefonzeile } from "./Abschnitte";
 import { Anfrageformular } from "./Anfrageformular";
 import { Seite } from "./Geruest";
-import { Zeichen } from "./Zeichen";
 
 /**
  * Die Anfrage-Seite: nur das Formular, schmal und ruhig. Gewünscht am 29.11.2026.
@@ -22,23 +21,11 @@ export function Anfrageseite({ leistung }: { leistung?: Leistung }) {
           </header>
 
           <Anfrageformular
-            auswahl={leistungen.map((l) => ({
-              id: l.id,
-              name: l.name,
-              hinweis: l.anfrageHinweis,
-              zeichen: l.zeichen,
-              zeile: l.zeile,
-            }))}
+            auswahl={leistungen.map((l) => ({ id: l.id, name: l.name, zeichen: l.zeichen }))}
             vorauswahl={leistung?.id}
           />
 
-          <p className="anfrageseite__telefon">
-            <span>Lieber gleich sprechen?</span>
-            <a href={firma.telefon.href}>
-              <Zeichen name="telefon" />
-              {firma.telefon.anzeige}
-            </a>
-          </p>
+          <Telefonzeile />
         </div>
       </div>
     </Seite>

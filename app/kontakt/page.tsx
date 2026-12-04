@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 
-import { Anfrage, Fragen, Gebiet } from "@/bausteine/Abschnitte";
+import { Anfrage, Gebiet } from "@/bausteine/Abschnitte";
 import { Offen } from "@/bausteine/Fliesstext";
-import { Abschlussband, Abschnitt, JsonLd, Seite, Seitenkopf } from "@/bausteine/Geruest";
+import { Abschlussband, Abschnitt, JsonLd, Seite } from "@/bausteine/Geruest";
 import { KnopfLink } from "@/bausteine/Knopf";
 import { adresszeile, firma } from "@/daten/firma";
-import { fragenZurAnfrage } from "@/daten/fragen";
-import { fragenLd, seitenMeta } from "@/lib/seo";
+import { brotkrumenLd, seitenMeta } from "@/lib/seo";
 
 /*
  * Titel, Hauptüberschrift und Meta-Beschreibung: SEO-Optimierung.md, Kapitel 8.
@@ -20,29 +19,32 @@ export const metadata: Metadata = seitenMeta({
   pfad: "/kontakt",
 });
 
-/** Kontakt. Abschnitte: Informationsarchitektur.md, 7.7. Das Formular steht zusätzlich für sich auf /anfrage. */
+/**
+ * Kontakt. Abschnitte: Informationsarchitektur.md, 7.7. Das Formular steht zusätzlich für sich auf /anfrage.
+ * Seit 04.12.2026 beginnt die Seite direkt mit der Anfrage (Wunsch des Auftraggebers): Der Seitenkopf mit
+ * Brotkrumen, Überschrift "Kontakt" und dem Satz zur Erreichbarkeit ist entfallen. Die Hauptüberschrift ist
+ * jetzt "Ihre Anfrage an Mat-Elektrotechnik". Die Brotkrumen bleiben für Suchmaschinen in den strukturierten Daten.
+ * Ebenfalls am 04.12.2026 entfallen: der Abschnitt "Drei Fragen zur Anfrage". Die Fragen selbst stehen weiter in
+ * daten/fragen.ts, der KI-Assistent kennt sie von dort.
+ */
 export default function Kontakt() {
   return (
     <Seite>
-      {/* 1. Überschrift, ein Satz zur Rückmeldezeit */}
-      <Seitenkopf
-        krumen={[{ name: "Kontakt", pfad: "/kontakt" }]}
-        titel="Kontakt"
-        vorspann={
-          <>
-            Schreiben Sie uns oder rufen Sie an. Wir sind telefonisch von Montag bis Freitag für Sie da.{" "}
-            <Offen>übliche Rückmeldezeit</Offen>
-          </>
-        }
+      <JsonLd
+        daten={brotkrumenLd([
+          { name: "Start", pfad: "/" },
+          { name: "Kontakt", pfad: "/kontakt" },
+        ])}
       />
 
-      {/* 2. Links das Anfrageformular, rechts Telefon, E-Mail, Adresse, Erreichbarkeit */}
+      {/* 1. Das Anfrageformular, darunter die Telefonnummer */}
       <Anfrage
+        hauptueberschrift
         titel="Ihre Anfrage an Mat-Elektrotechnik"
         text="Schreiben Sie uns, was Sie vorhaben. Wir melden uns und beraten Sie."
       />
 
-      {/* 3. Karte und Anfahrt */}
+      {/* 2. Karte und Anfahrt */}
       <Abschnitt
         art="nebel"
         titel="So finden Sie uns in Germering"
@@ -63,13 +65,7 @@ export default function Kontakt() {
         </p>
       </Abschnitt>
 
-      {/* 4. Drei häufige Fragen zur Anfrage */}
-      <Abschnitt titel="Drei Fragen zur Anfrage">
-        <Fragen fragen={fragenZurAnfrage} />
-        <JsonLd daten={fragenLd(fragenZurAnfrage)} />
-      </Abschnitt>
-
-      {/* 5. Abschluss mit Weg zur Anfrage */}
+      {/* 3. Abschluss mit Weg zur Anfrage */}
       <Abschlussband
         titel="Sagen Sie uns, was Sie vorhaben"
         text="Wir melden uns bei Ihnen und beraten Sie. Die Beratung ist kostenlos."

@@ -987,7 +987,8 @@ html:not(.js) .sicherung {
   }
 }
 
-.anfrageseite__telefon {
+/* Telefonnummer unter dem Anfrageformular (Telefonzeile in bausteine/Abschnitte.tsx) */
+.telefonzeile {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -997,7 +998,7 @@ html:not(.js) .sicherung {
   color: var(--f-leise);
 }
 
-.anfrageseite__telefon a {
+.telefonzeile a {
   display: inline-flex;
   align-items: center;
   gap: var(--a-2);
@@ -1007,20 +1008,20 @@ html:not(.js) .sicherung {
   border-radius: var(--r-klein);
 }
 
-.anfrageseite__telefon .zeichen {
+.telefonzeile .zeichen {
   width: 20px;
   height: 20px;
   color: var(--rot);
 }
 
 @media (hover: hover) {
-  .anfrageseite__telefon a:hover {
+  .telefonzeile a:hover {
     text-decoration: underline;
     text-decoration-color: var(--rot);
     text-underline-offset: 0.25em;
   }
 }
 
-.anfrageseite__telefon a:active {
+.telefonzeile a:active {
   color: var(--rot-dunkel);
 }

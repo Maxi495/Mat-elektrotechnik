@@ -13,6 +13,11 @@
   }
 }
 
+/* Im Anfrage-Abschnitt steht die Telefonzeile direkt unter dem Formular. */
+.anfrage__raster .telefonzeile {
+  margin-top: var(--a-6);
+}
+
 .anfrage__seite {
   display: grid;
   gap: var(--a-6);
