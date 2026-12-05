@@ -48,13 +48,27 @@
 }
 
 .kopf:focus-within .kopf__leiste,
-.kopf[data-menue="offen"] .kopf__leiste {
+.kopf[data-menue="offen"] .kopf__leiste,
+.kopf:has(.hat-menue[data-offen="true"]) .kopf__leiste {
   transform: none;
 }
 
 .kopf:focus-within .kopf__innen,
-.kopf[data-menue="offen"] .kopf__innen {
+.kopf[data-menue="offen"] .kopf__innen,
+.kopf:has(.hat-menue[data-offen="true"]) .kopf__innen {
   transform: none;
+}
+
+/*
+ * Offenes Aufklappmenü (auch nur mit der Maus geöffnet): Die Kopfzeile bleibt in voller Höhe stehen.
+ * Das Menü hängt am Inhalt der Kopfzeile. Rückte beim Rollen nur die Leiste hoch, blieb zwischen ihr und
+ * dem Menü ein Schlitz von 12 px, durch den die Seite zu sehen war (behoben am 05.12.2026).
+ */
+@media (hover: hover) {
+  .kopf:has(.hat-menue:hover) .kopf__leiste,
+  .kopf:has(.hat-menue:hover) .kopf__innen {
+    transform: none;
+  }
 }
 
 .kopf__logo {

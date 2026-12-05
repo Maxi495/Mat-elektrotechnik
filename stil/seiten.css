@@ -1030,3 +1030,45 @@ html:not(.js) .sicherung {
 .telefonzeile a:active {
   color: var(--rot-dunkel);
 }
+
+/* ---------- Aufruf zur Anfrage am Seitenende (Anfrage in bausteine/Abschnitte.tsx) ---------- */
+
+.aufruf__innen {
+  display: grid;
+  justify-items: center;
+  gap: var(--a-5);
+  text-align: center;
+}
+
+.aufruf__titel {
+  max-width: 16ch;
+  font-size: clamp(2.5rem, 1.4rem + 5vw, 5rem);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.aufruf__innen .vorspann {
+  max-width: 46ch;
+  margin: 0;
+}
+
+.aufruf__knopf {
+  min-height: 68px;
+  margin-top: var(--a-4);
+  padding: 0 44px;
+  font-size: 1.25rem;
+}
+
+.aufruf__innen .telefonzeile {
+  justify-content: center;
+  margin-top: var(--a-5);
+  border-top: 0;
+  padding-top: 0;
+}
+
+@media (max-width: 480px) {
+  .aufruf__knopf {
+    width: 100%;
+    padding: 0 28px;
+  }
+}

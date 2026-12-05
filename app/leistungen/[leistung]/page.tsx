@@ -220,7 +220,6 @@ export default async function Leistungsseite({ params }: PageProps<"/leistungen/
       {/* 10. Anfrage mit vorausgewählter Leistung */}
       <Anfrage
         ende
-        titel={`Anfrage zu ${l.name} stellen`}
         text="Schreiben Sie uns, was Sie vorhaben. Ein Foto hilft bei der ersten Einschätzung."
         vorauswahl={l.id}
       />

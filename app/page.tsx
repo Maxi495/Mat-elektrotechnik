@@ -212,9 +212,8 @@ export default function Startseite() {
         </div>
       </section>
 
-      {/* 11. Abschluss: schlichtes Anfrageformular und direkter Kontakt. Dasselbe Formular steht für sich auf /anfrage. */}
+      {/* 11. Abschluss: großer Aufruf zur Anfrage mit Knopf zum Formular auf /anfrage. */}
       <Anfrage
-        titel="Sagen Sie uns, was Sie vorhaben"
         text="Wir melden uns bei Ihnen und beraten Sie. Die Beratung ist kostenlos."
         ende
       />

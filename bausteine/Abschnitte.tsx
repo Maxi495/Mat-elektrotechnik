@@ -8,11 +8,11 @@ import kartenStandbild from "@/bilder/karte-einzugsgebiet.webp";
 import type { Bewertung } from "@/daten/bewertungen";
 import { teamgroesse } from "@/daten/team";
 import { zielgruppen } from "@/daten/zielgruppen";
-import { Anfrageformular } from "./Anfrageformular";
 import { Fliesstext, Offen, teile } from "./Fliesstext";
 import { Gebietskarte } from "./Gebietskarte";
 import { nr } from "./Geruest";
 import { Bewertungskarte } from "./Karten";
+import { KnopfLink } from "./Knopf";
 import { Kippschalter, Sterne, Zeichen, type ZeichenArt } from "./Zeichen";
 
 /* ------------------------------------------------------------------ Vertrauensleiste */
@@ -394,38 +394,35 @@ export function Telefonzeile() {
 }
 
 /**
- * Anfrage-Abschnitt am Seitenende: Überschrift, Anfrageformular und darunter die Telefonnummer.
- * Dasselbe Formular steht für sich auf /anfrage. Bis 04.12.2026 standen rechts daneben Telefon, Erreichbarkeit,
- * E-Mail und Adresse (Direktkontakt). Das wollte der Auftraggeber nicht mehr, die Bewerbung hat die Spalte noch.
+ * Aufruf zur Anfrage am Seitenende: große Überschrift in der Mitte, ein Satz, ein großer Knopf zum Formular
+ * und darunter die Telefonnummer. Seit 05.12.2026 (Wunsch des Auftraggebers) steht hier kein Formular mehr,
+ * der Knopf führt zur Anfrage-Seite. Mit `vorauswahl` ist dort die Leistung schon gewählt.
  * Mit `ende` endet die Leitung im Knoten dieses Abschnitts (leitung.css).
- * Auf /kontakt und /anfrage steht stattdessen der schmale Block mit drei Schritten (bausteine/Anfrageseite.tsx).
+ * Das Formular selbst steht auf /anfrage und /kontakt (bausteine/Anfrageseite.tsx).
  */
 export function Anfrage({
-  titel,
+  titel = "Sie haben eine Anfrage?",
   text,
   vorauswahl,
   ende,
 }: {
-  titel: string;
+  titel?: string;
   text?: ReactNode;
   vorauswahl?: Leistung["id"];
   ende?: boolean;
 }) {
   return (
-    <section className={`abschnitt${ende ? " abschnitt--ende" : ""}`} id="anfrage">
+    <section className={`abschnitt aufruf${ende ? " abschnitt--ende" : ""}`} id="anfrage">
       <span className="abschnitt__knoten knoten" data-knoten aria-hidden="true" />
-      <div className="rahmen anfrage__raster">
-        <div>
-          <header className="abschnitt__kopf" data-erscheint-kopf>
-            <h2 data-zeilen>{titel}</h2>
-            {text ? <p className="vorspann">{text}</p> : null}
-          </header>
-          <Anfrageformular
-            auswahl={leistungen.map((l) => ({ id: l.id, name: l.name, zeichen: l.zeichen }))}
-            vorauswahl={vorauswahl}
-          />
-          <Telefonzeile />
-        </div>
+      <div className="rahmen aufruf__innen">
+        <h2 className="aufruf__titel" data-zeilen>
+          {titel}
+        </h2>
+        {text ? <p className="vorspann">{text}</p> : null}
+        <KnopfLink href={vorauswahl ? `/anfrage/${vorauswahl}` : "/anfrage"} className="aufruf__knopf">
+          Hier anfragen
+        </KnopfLink>
+        <Telefonzeile />
       </div>
     </section>
   );

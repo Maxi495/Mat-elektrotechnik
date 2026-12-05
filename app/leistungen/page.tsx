@@ -54,7 +54,6 @@ export default function Leistungsuebersicht() {
       {/* 4. Nicht sicher, was Sie brauchen? */}
       <Anfrage
         ende
-        titel="Nicht sicher, was Sie brauchen?"
         text={
           <>
             Beschreiben Sie uns einfach Ihr Vorhaben. Wir sagen Ihnen, welche Leistung dazu passt.

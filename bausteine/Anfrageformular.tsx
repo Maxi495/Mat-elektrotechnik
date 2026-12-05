@@ -23,7 +23,7 @@ import { Zeichen, type ZeichenArt } from "./Zeichen";
 /**
  * Anfrageformular (Informationsarchitektur.md, Abschnitt 10; Design.md, 9.12 und 8.8) und Bewerbungsformular.
  *
- * Die Anfrage steht auf /anfrage und am Ende vieler Seiten. Seit 03.12.2026 steht alles von Anfang an da:
+ * Die Anfrage steht auf /anfrage und /kontakt (bis 05.12.2026 auch am Ende vieler Seiten). Seit 03.12.2026 steht alles von Anfang an da:
  * oben das Vorhaben als Marken zum Antippen (mehrere möglich), darunter Name, Ort, E-Mail und Telefon,
  * die Kundengruppe, die Nachricht und das Foto. Zwei Zusatzfragen kommen nur, wenn sie passen: die Uhrzeit
  * für den Rückruf, sobald eine Telefonnummer dasteht, und die Firma bei Gewerbe und Hausverwaltung.

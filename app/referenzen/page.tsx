@@ -63,7 +63,6 @@ export default function Referenzen() {
       {/* 5. Anfrage */}
       <Anfrage
         ende
-        titel="Ihr Projekt könnte das nächste sein"
         text="Schreiben Sie uns, was Sie vorhaben. Wir melden uns und beraten Sie."
       />
     </Seite>
