@@ -16,7 +16,7 @@ import teamHof from "@/bilder/team-fahrzeuge-hof.webp";
 import elmar from "@/bilder/elmar-2023-preisuebergabe.webp";
 
 export const metadata: Metadata = seitenMeta({
-  titel: "Über uns | Elektro-Meisterbetrieb Germering | Mat",
+  titel: "Über uns: Meisterbetrieb in Germering | Mat-Elektrotechnik",
   beschreibung:
     "Mat-Elektrotechnik aus Germering: 2010 gegründet, seit 2018 GmbH. Lernen Sie Team, Geschichte und Auszeichnungen des Elektro-Meisterbetriebs kennen.",
   pfad: "/unternehmen",

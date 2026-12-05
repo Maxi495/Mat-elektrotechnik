@@ -17,7 +17,7 @@ export function Leistungskarte({ leistung, i = 0 }: { leistung: Leistung; i?: nu
       <p>{leistung.kurztext}</p>
       <p>
         <Link className="textlink karte__verweis" href={leistung.pfad}>
-          Mehr zu {leistung.name}
+          Mehr {leistung.zu}
         </Link>
       </p>
     </article>
@@ -67,7 +67,7 @@ export function Referenzkarte({
           href={haupt.pfad}
           data-zeiger="ansehen"
           data-licht
-          aria-label={`${r.titel}: mehr zu ${haupt.name}`}
+          aria-label={`${r.titel}: mehr ${haupt.zu}`}
         >
           {bild}
         </Link>

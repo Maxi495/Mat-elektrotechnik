@@ -25,8 +25,8 @@ export async function generateMetadata({ params }: PageProps<"/anfrage/[leistung
   const l = leistungNachSlug(slug);
   if (!l) return {};
   return seitenMeta({
-    titel: `Anfrage zu ${l.name} | Mat-Elektrotechnik`,
-    beschreibung: `Ihre Anfrage zu ${l.name} an Mat-Elektrotechnik in Germering. Wir melden uns bei Ihnen. Die Beratung ist kostenlos.`,
+    titel: `Anfrage: ${l.name} | Mat-Elektrotechnik`,
+    beschreibung: `Ihre Anfrage ${l.zu} an Mat-Elektrotechnik in Germering. Wir melden uns bei Ihnen. Die Beratung ist kostenlos.`,
     pfad: "/anfrage",
     index: false,
   });

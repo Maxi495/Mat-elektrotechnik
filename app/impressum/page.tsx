@@ -6,7 +6,7 @@ import { firma } from "@/daten/firma";
 import { seitenMeta } from "@/lib/seo";
 
 export const metadata: Metadata = seitenMeta({
-  titel: "Impressum | Mat-Elektrotechnik GmbH Germering",
+  titel: "Impressum | Mat-Elektrotechnik",
   beschreibung:
     "Impressum der Mat-Elektrotechnik GmbH, Industriestraße 12, 82110 Germering: Anbieter, Vertretung, Registereintrag und Kontakt.",
   pfad: "/impressum",
@@ -96,7 +96,7 @@ export default function Impressum() {
             <p>
               Die Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht.
               Vervielfältigung, Bearbeitung und Verbreitung außerhalb der Grenzen des Urheberrechts
-              brauchen unsere schriftliche Zustimmung.
+              bedürfen unserer schriftlichen Zustimmung.
             </p>
           </div>
         </div>

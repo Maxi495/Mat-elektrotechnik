@@ -190,6 +190,14 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
+/* Hält ein Wort mit Bindestrich zusammen, etwa den Firmennamen in großen Überschriften.
+   Unter 360 px Breite passt "Mat-Elektrotechnik" in 36 px nicht in eine Zeile, dort darf es umbrechen. */
+@media (min-width: 360px) {
+  .ohne-umbruch {
+    white-space: nowrap;
+  }
+}
+
 .nur-vorlesen {
   position: absolute;
   width: 1px;

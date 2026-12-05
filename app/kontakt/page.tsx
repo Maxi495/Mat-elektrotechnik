@@ -13,7 +13,7 @@ import { brotkrumenLd, seitenMeta } from "@/lib/seo";
  * Die Uhrzeiten erscheinen in der Beschreibung erst, wenn sie in daten/firma.ts bestätigt sind.
  */
 export const metadata: Metadata = seitenMeta({
-  titel: "Kontakt & Anfahrt | Mat-Elektrotechnik Germering",
+  titel: "Kontakt & Anfahrt Germering | Mat-Elektrotechnik",
   beschreibung: firma.erreichbarkeit.bestaetigt
     ? `${adresszeile}. Telefon ${firma.telefon.anzeige}. Mo–Fr 7–16 Uhr. Schreiben Sie uns oder rufen Sie an.`
     : `${adresszeile}. Telefon ${firma.telefon.anzeige}. Montag bis Freitag erreichbar. Schreiben Sie uns oder rufen Sie an.`,

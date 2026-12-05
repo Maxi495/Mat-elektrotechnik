@@ -198,7 +198,7 @@ const seiten: [pfad: string, name: string][] = [
   ["/kontakt", "Kontakt und Anfahrt"],
   ["/anfrage", "Anfrage stellen"],
   ["/fragen", "KI-Assistent (die Seite dieses Chats)"],
-  ...leistungen.map((l): [string, string] => [`/anfrage/${l.slug}`, `Anfrage zu ${l.name}`]),
+  ...leistungen.map((l): [string, string] => [`/anfrage/${l.slug}`, `Anfrage ${l.zu}`]),
   ["/impressum", "Impressum"],
   ["/datenschutz", "Datenschutz"],
 ];

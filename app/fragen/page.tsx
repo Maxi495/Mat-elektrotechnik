@@ -9,7 +9,7 @@ import { assistentTippfragen, assistentVorschlaege } from "@/lib/assistent/vorsc
 import { seitenMeta } from "@/lib/seo";
 
 export const metadata: Metadata = seitenMeta({
-  titel: "KI-Assistent | Mat-Elektrotechnik Germering",
+  titel: "KI-Assistent | Mat-Elektrotechnik",
   beschreibung:
     "Stellen Sie dem KI-Assistenten von Mat-Elektrotechnik Ihre Frage zu Leistungen, Ablauf und Betrieb. Preise und Termine klärt das Team persönlich.",
   pfad: "/fragen",

@@ -7,7 +7,7 @@ import { assistentAktiv } from "@/lib/assistent/schalter";
 import { seitenMeta } from "@/lib/seo";
 
 export const metadata: Metadata = seitenMeta({
-  titel: "Datenschutz | Mat-Elektrotechnik GmbH Germering",
+  titel: "Datenschutz | Mat-Elektrotechnik",
   beschreibung:
     "Datenschutzerklärung der Mat-Elektrotechnik GmbH: welche Daten diese Webseite verarbeitet, zu welchem Zweck und welche Rechte Sie haben.",
   pfad: "/datenschutz",
@@ -62,7 +62,7 @@ export default function Datenschutz() {
               § 26 BDSG.
             </p>
             <p>
-              Das Formular schickt Ihre Angaben als E-Mail an uns. Sie werden auf dieser Webseite nicht
+              Das Formular schickt Ihre Angaben als E-Mail an uns. Auf dieser Webseite werden sie nicht
               gespeichert. <Offen>E-Mail-Dienstleister und Speicherdauer von Anfragen und Bewerbungen</Offen>
             </p>
             <p>
@@ -105,8 +105,8 @@ export default function Datenschutz() {
             <p>
               Diese Webseite setzt keine Cookies zur Reichweitenmessung oder Werbung. Im Speicher Ihres
               Browsers merken wir uns zwei Dinge, die nur auf Ihrem Gerät bleiben: ob Sie den Lichtschalter
-              in der Fußzeile auf „Licht aus“ gestellt haben und ob die Eingangsbewegung der Startseite
-              in diesem Besuch schon gelaufen ist. Beides dient allein der Darstellung.
+              in der Fußzeile auf „Licht aus“ gestellt haben und ob die Eingangsanimation der Startseite
+              bei diesem Besuch schon gelaufen ist. Beides dient allein der Darstellung.
               {assistentAktiv
                 ? " Wenn Sie den KI-Assistenten nutzen, kommt Ihr Gespräch mit ihm dazu, bis Sie den Tab schließen."
                 : null}

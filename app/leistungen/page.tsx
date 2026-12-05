@@ -9,7 +9,7 @@ import { leistungen } from "@/daten/leistungen";
 import { seitenMeta } from "@/lib/seo";
 
 export const metadata: Metadata = seitenMeta({
-  titel: "Leistungen | Elektriker Germering | Mat-Elektrotechnik",
+  titel: "Elektro-Leistungen Germering | Mat-Elektrotechnik",
   beschreibung:
     "Neun Leistungen aus einer Hand: Elektroinstallation, Wallbox, Photovoltaik, Smart Home, Zählerschrank, Prüfung, Netzwerk, Blitzschutz und SAT-Anlagen.",
   pfad: "/leistungen",

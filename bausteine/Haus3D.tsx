@@ -12,6 +12,8 @@ import { Zeichen } from "./Zeichen";
 export interface Hauspunkt {
   id: LeistungId;
   name: string;
+  /** Name mit "zu" und Artikel, siehe daten/leistungen.ts */
+  zu: string;
   /** Zwei Zeilen zur Leistung */
   kurz: string;
   /** Ort im Haus */
@@ -265,7 +267,7 @@ export function Haus3D({ punkte, standbild, children }: { punkte: Hauspunkt[]; s
               <p>{gewaehlt.kurz}</p>
               <p>
                 <Link className="textlink karte__verweis" href={gewaehlt.pfad}>
-                  Mehr zu {gewaehlt.name}
+                  Mehr {gewaehlt.zu}
                 </Link>
               </p>
             </article>

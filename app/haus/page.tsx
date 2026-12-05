@@ -9,9 +9,9 @@ import { leistungen } from "@/daten/leistungen";
 import { seitenMeta } from "@/lib/seo";
 
 export const metadata: Metadata = seitenMeta({
-  titel: "Alle Leistungen im Haus | Mat-Elektrotechnik Germering",
+  titel: "Alle Leistungen im Haus | Mat-Elektrotechnik",
   beschreibung:
-    "Vom Dach bis zum Technikraum: Sehen Sie im 3D-Haus, wo Photovoltaik, Wallbox, Smart Home, Zählerschrank und weitere Leistungen von Mat-Elektrotechnik sitzen.",
+    "Vom Dach bis zum Technikraum: Im 3D-Haus sehen Sie, wo Photovoltaik, Wallbox, Smart Home und die anderen Leistungen von Mat-Elektrotechnik sitzen.",
   pfad: "/haus",
 });
 
@@ -23,7 +23,7 @@ export const metadata: Metadata = seitenMeta({
  * und Geräte ohne 3D. Reihenfolge und Namen wie im Menü.
  */
 export default function Haus() {
-  const punkte: Hauspunkt[] = leistungen.map((l) => ({ id: l.id, name: l.name, kurz: l.kurztext, ort: l.hausOrt, pfad: l.pfad, zeichen: l.zeichen }));
+  const punkte: Hauspunkt[] = leistungen.map((l) => ({ id: l.id, name: l.name, zu: l.zu, kurz: l.kurztext, ort: l.hausOrt, pfad: l.pfad, zeichen: l.zeichen }));
   return (
     <Seite>
       <Haus3D
@@ -57,7 +57,7 @@ export default function Haus() {
                 <p>{l.kurztext}</p>
                 <p>
                   <Link className="textlink karte__verweis" href={l.pfad}>
-                    Mehr zu {l.name}
+                    Mehr {l.zu}
                   </Link>
                 </p>
               </article>

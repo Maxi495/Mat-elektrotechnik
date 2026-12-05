@@ -13,7 +13,7 @@ import { seitenMeta } from "@/lib/seo";
 
 /* Titel, Hauptüberschrift und Meta-Beschreibung: SEO-Optimierung.md, Kapitel 8. */
 export const metadata: Metadata = seitenMeta({
-  titel: "Referenzen | Elektroprojekte in Germering & München",
+  titel: "Referenzen: Elektroprojekte Germering | Mat-Elektrotechnik",
   beschreibung:
     "Ausgewählte Projekte: Photovoltaik, Blitzschutz, Netzwerk und Elektroinstallation für Privat- und Gewerbekunden.",
   pfad: "/referenzen",

@@ -129,7 +129,7 @@ export function Seitenkopf({
   children,
 }: {
   krumen: Krume[];
-  titel: string;
+  titel: ReactNode;
   vorspann?: ReactNode;
   bild?: StaticImageData;
   bildAlt?: string;

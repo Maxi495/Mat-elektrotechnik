@@ -8,9 +8,9 @@ import { seitenMeta } from "@/lib/seo";
  * Informationsarchitektur.md sah das Formular auf /kontakt und am Ende der Seiten vor (5.1, 7.7, Abschnitt 10).
  */
 export const metadata: Metadata = seitenMeta({
-  titel: "Anfrage stellen | Mat-Elektrotechnik Germering",
+  titel: "Anfrage stellen | Mat-Elektrotechnik",
   beschreibung:
-    "Sagen Sie uns, worum es geht: Elektroinstallation, Photovoltaik, Wallbox und mehr. Mat-Elektrotechnik aus Germering meldet sich. Die Beratung ist kostenlos.",
+    "Sagen Sie uns, worum es geht, etwa Photovoltaik oder eine Wallbox. Mat-Elektrotechnik aus Germering meldet sich bei Ihnen. Die Beratung ist kostenlos.",
   pfad: "/anfrage",
 });
 

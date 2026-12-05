@@ -110,7 +110,7 @@ export function Sicherungsreihe() {
               <div className="sicherung__inhalt-innen">
                 <p>{l.kurztext}</p>
                 <Link className="textlink" href={l.pfad}>
-                  Mehr zu {l.name}
+                  Mehr {l.zu}
                 </Link>
               </div>
             </div>
@@ -187,7 +187,8 @@ export function Gesamtnote() {
 export function Bewertungsreihe({ liste, laufband = true }: { liste: Bewertung[]; laufband?: boolean }) {
   const hinweis = (
     <p className="klein">
-      Bewertungen mit fünf Sternen aus unserem Google-Profil, im Wortlaut (Stand{" "}
+      Bewertungen mit fünf Sternen aus unserem Google-Profil, im Wortlaut
+      {liste.some((b) => b.uebersetzt) ? ", einzelne von Google übersetzt" : ""} (Stand{" "}
       {standDatum.format(new Date(firma.google.stand))}).
     </p>
   );
@@ -195,18 +196,22 @@ export function Bewertungsreihe({ liste, laufband = true }: { liste: Bewertung[]
   if (!laufband) {
     return (
       <>
+        <div style={{ marginBottom: "var(--a-5)" }}>{hinweis}</div>
         <div className="kartenraster kartenraster--fuellt" data-reihe>
           {liste.map((b) => (
             <Bewertungskarte bewertung={b} key={b.id} />
           ))}
         </div>
-        <div style={{ marginTop: "var(--a-5)" }}>{hinweis}</div>
       </>
     );
   }
 
   return (
     <div className="laufband" data-laufband>
+      {/* Der Hinweis zur Herkunft steht vor den Bewertungen, nicht erst darunter. */}
+      <div className="rahmen" style={{ marginBottom: "var(--a-5)" }}>
+        {hinweis}
+      </div>
       <div
         className="laufband__bahn"
         tabIndex={0}
@@ -218,7 +223,6 @@ export function Bewertungsreihe({ liste, laufband = true }: { liste: Bewertung[]
         ))}
       </div>
       <div className="rahmen laufband__fuss">
-        {hinweis}
         <div className="laufband__pfeile">
           {/* Erscheint nur, wenn das Band von selbst läuft (lib/bedienung.ts). */}
           <button

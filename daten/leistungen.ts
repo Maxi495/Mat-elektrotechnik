@@ -59,6 +59,11 @@ export interface Leistung {
   pfad: string;
   /** Name im Menü, in Kacheln, im Haus, in der Fußzeile und im Formular. Überall gleich. */
   name: string;
+  /**
+   * Name mit "zu" und Artikel für Sätze und Überschriften ("Mehr zur Elektroinstallation", "Das passt zum Smart Home").
+   * In Sätzen steht "und" statt "&".
+   */
+  zu: string;
   /** Eine Zeile für das Aufklappmenü. */
   zeile: string;
   /** Zwei Zeilen für Sicherungsreihe, Karten und Haus. */
@@ -97,18 +102,23 @@ const pruefungName = firma.eCheckBerechtigt
   ? "E-Check & Anlagenprüfung"
   : "Anlagenprüfung & DGUV V3";
 
+const pruefungZu = firma.eCheckBerechtigt
+  ? "zum E-Check und zur Anlagenprüfung"
+  : "zur Anlagenprüfung nach DGUV V3";
+
 const ablaufDauer = offen("ungefähre Dauer je Schritt");
 
 const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
   /* ------------------------------------------------------------------ 1 */
   elektroinstallation: {
     name: "Elektroinstallation",
+    zu: "zur Elektroinstallation",
     zeile: "Neubau, Umbau, Sanierung und Reparaturen",
     kurztext:
       "Licht- und Kraftinstallation für Wohnung, Haus und Gewerbe. Planung und Ausführung kommen aus einer Hand.",
     zeichen: "steckdose",
     seo: {
-      titel: "Elektroinstallation Germering | Neubau & Sanierung | Mat",
+      titel: "Elektroinstallation Germering | Mat-Elektrotechnik",
       h1: "Elektroinstallation in Germering: Neubau, Umbau und Sanierung",
       beschreibung:
         "Licht- und Kraftinstallation für Wohnung, Haus und Gewerbe. Planung und Ausführung aus einer Hand. Angebot anfragen.",
@@ -130,7 +140,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
         },
         {
           titel: "Umbau und Altbausanierung",
-          text: "Alte Leitungen, zu wenige Stromkreise, fehlender Schutz: Wir prüfen die bestehende Anlage, erneuern, was nötig ist, und erweitern die Installation um neue Räume und Verbraucher. Wer mag, bereitet dabei gleich ein [Smart Home](leistung:smart-home) vor.",
+          text: "Alte Leitungen, zu wenige Stromkreise, fehlender Schutz: Wir prüfen die bestehende Anlage, erneuern, was nötig ist, und erweitern die Installation um neue Räume und Verbraucher. Auf Wunsch bereiten wir dabei gleich ein [Smart Home](leistung:smart-home) vor.",
         },
         {
           titel: "Beleuchtung innen und außen",
@@ -208,7 +218,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
           "Ja. Wir kommen auch für einzelne Steckdosen, den Tausch von Leuchten und die Fehlersuche.",
       },
       {
-        frage: "Arbeiten Sie mit Architekten und anderen Gewerken zusammen?",
+        frage: "Arbeiten Sie mit Architekten und den Gewerken am Bau zusammen?",
         antwort:
           "Ja. Bei Neubau und Sanierung stimmen wir uns mit Bauleitung, Architekt und den anderen Gewerken ab.",
       },
@@ -231,13 +241,14 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
   /* ------------------------------------------------------------------ 2 */
   wallbox: {
     name: "Wallbox & E-Mobilität",
+    zu: "zur Wallbox und E-Mobilität",
     zeile: "Ladepunkt für Eigenheim, Tiefgarage und Firma",
     kurztext:
       "Wir prüfen Ihre Hausinstallation, montieren die Wallbox und melden sie beim Netzbetreiber an.",
     zeichen: "ladepunkt",
     seo: {
-      titel: "Wallbox-Installation Germering & München-West | Mat",
-      h1: "Wallbox installieren lassen in Germering",
+      titel: "Wallbox-Installation Germering | Mat-Elektrotechnik",
+      h1: "Wallbox in Germering installieren lassen",
       beschreibung:
         "Wallbox für Eigenheim, Tiefgarage und Firma: Beratung, Anmeldung beim Netzbetreiber und Montage vom Elektrofachbetrieb aus Germering.",
     },
@@ -258,7 +269,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
         },
         {
           titel: "Montage und Inbetriebnahme",
-          text: "Wir legen die Zuleitung, setzen die nötigen Schutzeinrichtungen und montieren die Wallbox an Wand oder Stele. Nach der Messung nehmen wir den Ladepunkt in Betrieb und zeigen Ihnen die Bedienung.",
+          text: "Wir verlegen die Zuleitung, setzen die nötigen Schutzeinrichtungen und montieren die Wallbox an Wand oder Stele. Nach der Messung nehmen wir den Ladepunkt in Betrieb und zeigen Ihnen die Bedienung.",
         },
         {
           titel: "Anmeldung beim Netzbetreiber",
@@ -302,7 +313,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
         },
         {
           titel: "Montage",
-          text: "Wir legen die Zuleitung, montieren die Wallbox und passen den Zählerschrank an, wenn nötig.",
+          text: "Wir verlegen die Zuleitung, montieren die Wallbox und passen den Zählerschrank an, wenn nötig.",
         },
         {
           titel: "Abnahme",
@@ -364,12 +375,13 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
   /* ------------------------------------------------------------------ 3 */
   photovoltaik: {
     name: "Photovoltaik",
+    zu: "zur Photovoltaik",
     zeile: "PV-Anlagen und Speicher für Haus und Gewerbe",
     kurztext:
       "Beratung, Planung und Montage Ihrer PV-Anlage, mit oder ohne Speicher. Alles aus einer Hand.",
     zeichen: "solarzelle",
     seo: {
-      titel: "Photovoltaik Germering | Planung & Montage | Mat",
+      titel: "Photovoltaik Germering | Mat-Elektrotechnik",
       h1: "Photovoltaikanlagen in Germering und Umgebung",
       beschreibung:
         "PV-Anlage mit oder ohne Speicher: Planung, Montage, Anmeldung und Wartung vom Elektrobetrieb vor Ort. Unverbindlich beraten lassen.",
@@ -494,6 +506,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
   /* ------------------------------------------------------------------ 4 */
   "smart-home": {
     name: "Smart Home",
+    zu: "zum Smart Home",
     zeile: "Licht, Jalousien, Klima und Sound zentral steuern",
     kurztext:
       "Licht, Jalousien, Heizung und Sicherheit zentral steuern. Geplant und installiert für Neubau und Nachrüstung.",
@@ -537,7 +550,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
         },
         {
           titel: "KNX-Businstallation",
-          text: "KNX ist ein herstellerunabhängiger Standard für die Gebäudesteuerung. Im Neubau planen wir die Busleitung von Anfang an in die [Elektroinstallation](leistung:elektroinstallation) ein, im Bestand rüsten wir schrittweise nach. Strom vom eigenen Dach bindet die Steuerung über die [Photovoltaikanlage](leistung:photovoltaik) ein.",
+          text: "KNX ist ein herstellerunabhängiger Standard für die Gebäudesteuerung. Im Neubau planen wir die Busleitung von Anfang an in die [Elektroinstallation](leistung:elektroinstallation) ein, im Bestand rüsten wir schrittweise nach. Auch eine [Photovoltaikanlage](leistung:photovoltaik) binden wir in die Steuerung ein.",
         },
       ],
     },
@@ -628,12 +641,13 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
   /* ------------------------------------------------------------------ 5 */
   verteilerbau: {
     name: "Zählerschrank & Verteilerbau",
+    zu: "zum Zählerschrank und Verteilerbau",
     zeile: "Zählerschrank erneuern, Verteiler planen und bauen",
     kurztext:
       "Neuer Zählerschrank für Wärmepumpe, Wallbox oder PV-Anlage. Geplant, gebaut und mit dem Netzbetreiber abgestimmt.",
     zeichen: "sicherungsautomat",
     seo: {
-      titel: "Zählerschrank & Verteilerbau Germering | Mat",
+      titel: "Zählerschrank & Verteilerbau Germering | Mat-Elektrotechnik",
       h1: "Zählerschrank erneuern und Verteiler bauen",
       beschreibung:
         "Neuer Zählerschrank für Wärmepumpe, Wallbox oder PV-Anlage. Planung, Bau und Abstimmung mit dem Netzbetreiber.",
@@ -663,11 +677,11 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
         },
         {
           titel: "Schaltschränke für Gewerbe",
-          text: "Wir fertigen Wandler- und Zählerverteiler, Steuerverteiler und Motor Control Center, vom Wohnbau bis zur Firmeneinspeisung. Jeder Schaltschrank wird vor der Auslieferung nach den geltenden Normen geprüft.",
+          text: "Wir fertigen Wandler- und Zählerverteiler, Steuerverteiler und Motor-Control-Center, vom Wohnbau bis zur Firmeneinspeisung. Jeder Schaltschrank wird vor der Auslieferung nach den geltenden Normen geprüft.",
         },
         {
           titel: "Steuerungen",
-          text: "In den Verteiler bauen wir auch Steuerungen für Heizung, elektrische Jalousien, Tore und Leistung ein.",
+          text: "In den Verteiler bauen wir auch Steuerungen für Heizung, elektrische Jalousien und Tore sowie für das Lastmanagement ein.",
         },
         {
           titel: "Sanierung und Wartung",
@@ -723,7 +737,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
       {
         frage: "Wann muss der Zählerschrank erneuert werden?",
         antwort:
-          "Solange an der Anlage nichts Wesentliches geändert wird, darf ein alter Zählerschrank meist bleiben. Kommen Wallbox, Wärmepumpe oder Photovoltaik dazu, verlangen die Anschlussbedingungen des Netzbetreibers oft einen Schrank nach heutigem Stand.",
+          "Solange an der Anlage nichts Wesentliches geändert wird, darf ein alter Zählerschrank meist bleiben. Kommen eine Wallbox, eine Wärmepumpe oder eine PV-Anlage dazu, verlangen die Anschlussbedingungen des Netzbetreibers oft einen Schrank nach heutigem Stand.",
       },
       {
         frage: "Was kostet ein neuer Zählerschrank?",
@@ -762,14 +776,15 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
   /* ------------------------------------------------------------------ 6 */
   pruefung: {
     name: pruefungName,
+    zu: pruefungZu,
     zeile: "Wiederkehrende Prüfung, Protokoll, Fehlersuche",
     kurztext:
       "Wir prüfen elektrische Anlagen und Geräte und dokumentieren das Ergebnis im Protokoll für Versicherung und Berufsgenossenschaft.",
     zeichen: "messgeraet",
     seo: {
       titel: firma.eCheckBerechtigt
-        ? "E-Check & DGUV V3 Prüfung Germering | Mat"
-        : "Anlagenprüfung & DGUV V3 Germering | Mat",
+        ? "E-Check & DGUV V3 Germering | Mat-Elektrotechnik"
+        : "Anlagenprüfung & DGUV V3 Germering | Mat-Elektrotechnik",
       h1: "Elektroprüfung für Betriebe und Hausverwaltungen",
       beschreibung:
         "Prüfung elektrischer Anlagen und Geräte mit Protokoll für Versicherung und Berufsgenossenschaft. Termine auch außerhalb der Betriebszeit.",
@@ -900,12 +915,13 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
   /* ------------------------------------------------------------------ 7 */
   netzwerktechnik: {
     name: "Netzwerk & IT-Verkabelung",
+    zu: "zur Netzwerk- und IT-Verkabelung",
     zeile: "LAN, Serverschrank, WLAN und Videotechnik",
     kurztext:
       "Strukturierte Verkabelung für Büro, Praxis und Wohnhaus. Gemessen, dokumentiert und mit Reserve für morgen.",
     zeichen: "datendose",
     seo: {
-      titel: "Netzwerkverkabelung Germering | IT-Infrastruktur | Mat",
+      titel: "Netzwerkverkabelung Germering | Mat-Elektrotechnik",
       h1: "Netzwerkverkabelung und IT-Infrastruktur in Germering",
       beschreibung:
         "Strukturierte Verkabelung, Serverschrank, WLAN und Videotechnik für Büro, Praxis und Wohnhaus. Messprotokoll inklusive.",
@@ -1035,6 +1051,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
   /* ------------------------------------------------------------------ 8 */
   blitzschutz: {
     name: "Blitzschutz & Erdung",
+    zu: "zum Blitzschutz und zur Erdung",
     zeile: "Fangeinrichtung, Erdung, Überspannungsschutz",
     kurztext:
       "Äußerer und innerer Blitzschutz, Erdung und Überspannungsschutz. Geplant, gebaut und geprüft.",
@@ -1166,19 +1183,20 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
 
   /* ------------------------------------------------------------------ 9 */
   antennentechnik: {
-    name: "SAT- & Antennentechnik",
+    name: "SAT- und Antennentechnik",
+    zu: "zur SAT- und Antennentechnik",
     zeile: "SAT-Anlagen, Antennen, Verteilung im Haus",
     kurztext:
       "Satellitenanlage, Kabel- und Antennenverteilung für Ein- und Mehrfamilienhäuser. Von der Beratung bis zur Inbetriebnahme.",
     zeichen: "antenne",
     seo: {
-      titel: "SAT-Anlagen & Antennentechnik Germering | Mat",
+      titel: "SAT-Anlagen & Antennentechnik Germering | Mat-Elektrotechnik",
       h1: "SAT-Anlagen und Antennentechnik in Germering",
       beschreibung:
         "Satellitenanlage, Kabel- und Antennenverteilung für Ein- und Mehrfamilienhäuser: Planung, Montage und Störungsbehebung.",
     },
     nutzen:
-      "Wir planen und montieren SAT-Anlagen und Antennentechnik in Germering und im Raum München, für Ein- und Mehrfamilienhäuser. Sie bekommen die komplette Anlage, von der Beratung zum Montageplatz bis zur Inbetriebnahme.",
+      "Wir planen und montieren SAT-Anlagen und Antennentechnik in Germering und im Raum München, für Ein- und Mehrfamilienhäuser. Sie bekommen die komplette Anlage, von der Standortberatung bis zur Inbetriebnahme.",
     ueberblick: [
       "SAT-Anlage planen, liefern und montieren",
       "Verteilung des Signals in alle Räume",
@@ -1250,7 +1268,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
     kosten: {
       titel: "Was eine SAT-Anlage kostet",
       absaetze: [
-        `Die Kosten hängen von der Zahl der Anschlüsse, vom Montageort und davon ab, ob vorhandene Leitungen weiter genutzt werden können. ${offen("Preisrahmen für SAT-Anlagen")}`,
+        `Die Kosten hängen von der Zahl der Anschlüsse, vom Montageort und davon ab, ob vorhandene Leitungen weitergenutzt werden können. ${offen("Preisrahmen für SAT-Anlagen")}`,
       ],
     },
     referenzenTitel: "Empfangsanlagen aus unserer Arbeit",

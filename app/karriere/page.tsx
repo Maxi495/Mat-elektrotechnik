@@ -13,7 +13,7 @@ import { seitenMeta } from "@/lib/seo";
 import arbeitsalltag from "@/bilder/rohbau-leerrohre-decke.webp";
 
 export const metadata: Metadata = seitenMeta({
-  titel: "Karriere | Jobs für Elektriker in Germering | Mat",
+  titel: "Jobs für Elektriker in Germering | Mat-Elektrotechnik",
   beschreibung:
     "Elektroinstallateur, Projektleiter oder Ausbildung zum Elektroniker: offene Stellen bei Mat-Elektrotechnik in Germering. Jetzt in wenigen Minuten bewerben.",
   pfad: "/karriere",
@@ -28,7 +28,12 @@ export default function Karriere() {
       <Seitenkopf
         dunkel
         krumen={[{ name: "Karriere", pfad: "/karriere" }]}
-        titel="Arbeiten bei Mat-Elektrotechnik in Germering"
+        titel={
+          <>
+            {/* Der Firmenname bricht nicht am Bindestrich um. */}
+            Arbeiten bei <span className="ohne-umbruch">Mat-Elektrotechnik</span> in Germering
+          </>
+        }
         vorspann="Gemeinsam sind wir stark! Wir wachsen und suchen Menschen, die Elektrotechnik können und Freude am Kundenkontakt haben."
         bild={arbeitsalltag}
         bildAlt="Monteur von Mat-Elektrotechnik verlegt Leerrohre auf der Bewehrung einer Rohbaudecke"

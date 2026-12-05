@@ -745,7 +745,7 @@ function Formular({
           }
         />
         <span className="fliesstext">
-          Ich bin einverstanden, dass meine Angaben zur Bearbeitung {bewerbung ? "meiner Bewerbung" : "meiner Anfrage"}{" "}
+          Ich bin einverstanden, dass meine Angaben {bewerbung ? "zur Bearbeitung meiner Bewerbung" : "zur Beantwortung meiner Anfrage"}{" "}
           verarbeitet werden. Näheres steht in der <Link href="/datenschutz">Datenschutzerklärung</Link>.
         </span>
       </label>

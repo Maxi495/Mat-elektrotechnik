@@ -28,7 +28,7 @@ export interface Stelle {
 const daten: Record<StelleId, Omit<Stelle, "id" | "slug" | "pfad">> = {
   elektroinstallateur: {
     titel: "Elektroinstallateur (m/w/d)",
-    seoTitel: "Elektroinstallateur (m/w/d) in Germering | Mat",
+    seoTitel: "Elektroinstallateur (m/w/d) Germering | Mat-Elektrotechnik",
     art: "Fachkraft",
     kurz: "Installation, Kundendienst und Beleuchtung bei Privat- und Gewerbekunden.",
     einleitung:
@@ -60,7 +60,7 @@ const daten: Record<StelleId, Omit<Stelle, "id" | "slug" | "pfad">> = {
   },
   projektleiter: {
     titel: "Projektleiter / Elektromeister (m/w/d)",
-    seoTitel: "Projektleiter Elektromeister (m/w/d) Germering | Mat",
+    seoTitel: "Projektleiter Elektromeister (m/w/d) | Mat-Elektrotechnik",
     art: "Meister",
     kurz: "Projekte vom Angebot bis zur Abnahme führen, mit eigenem Team.",
     einleitung:
@@ -68,7 +68,7 @@ const daten: Record<StelleId, Omit<Stelle, "id" | "slug" | "pfad">> = {
     aufgaben: [
       "Projekte planen und steuern, Material einkaufen, Personal einteilen",
       "Schriftverkehr nach VOB, Besprechungen mit Bauherrenvertretern und Gewerken",
-      "Montage-, Werks- und Bestandspläne erstellen",
+      "Montage-, Werk- und Bestandspläne erstellen",
       "Aufmaße prüfen, Abschlags- und Schlussrechnungen vorbereiten",
       "Budget und Qualität überwachen",
       "Mitarbeiter und Subunternehmer koordinieren",
@@ -76,7 +76,7 @@ const daten: Record<StelleId, Omit<Stelle, "id" | "slug" | "pfad">> = {
       "Team führen, Ausbildung unterstützen, Abläufe verbessern",
     ],
     anforderungen: [
-      "Elektrotechnikermeister oder vergleichbare Qualifikation",
+      "Elektromeister oder vergleichbare Qualifikation",
       "Idealerweise Erfahrung als Bau- oder Projektleiter größerer Vorhaben",
       "Mehrjährige Erfahrung als Obermonteur",
       "Kenntnisse in Gebäude- und Energietechnik, Normen und VOB/B",
@@ -95,23 +95,23 @@ const daten: Record<StelleId, Omit<Stelle, "id" | "slug" | "pfad">> = {
   },
   ausbildung: {
     titel: "Ausbildung zum Elektroniker für Energie- und Gebäudetechnik (m/w/d)",
-    seoTitel: "Ausbildung Elektroniker (m/w/d) in Germering | Mat",
+    seoTitel: "Ausbildung Elektroniker (m/w/d) | Mat-Elektrotechnik",
     art: "Ausbildung",
-    kurz: "Handwerk lernen im jungen Team, mit moderner Ausrüstung und Aufstiegschancen.",
+    kurz: "Handwerk lernen im kollegialen Team, mit moderner Ausrüstung und Aufstiegschancen.",
     einleitung:
-      "In der Ausbildung lernen Sie das Handwerk von Grund auf, auf echten Baustellen und an der Seite erfahrener Monteure.",
+      "In der Ausbildung lernen Sie das Handwerk von Grund auf, direkt auf Baustellen und an der Seite erfahrener Monteure.",
     aufgaben: [
-      "Handwerkliche Tätigkeiten nach Ausbildungsordnung und Tarifvertrag",
+      "Handwerkliche Tätigkeiten nach der Ausbildungsordnung",
       "Mitarbeit auf Baustellen und im Kundendienst",
     ],
     anforderungen: [
-      "Qualifizierender Hauptschulabschluss oder höher",
+      "Qualifizierender Mittelschulabschluss oder höher",
       "Interesse am Handwerk",
       "Zuverlässig, teamfähig, belastbar und ehrgeizig",
       "Interesse an Weiterbildung",
     ],
     angebot: [
-      "Tariflohn",
+      "Ausbildungsvergütung nach Tarif",
       "Aufstiegschancen",
       "Moderne Ausrüstung",
       "Schulungsangebot",
@@ -142,11 +142,11 @@ export const vorteile: { titel: string; text: string }[] = [
   },
   {
     titel: "Vergütung über dem Schnitt",
-    text: "Fachkräfte erhalten bei uns eine überdurchschnittliche Vergütung, Auszubildende Tariflohn.",
+    text: "Fachkräfte erhalten bei uns eine überdurchschnittliche Vergütung, Auszubildende eine Ausbildungsvergütung nach Tarif.",
   },
   {
     titel: "Aufstieg im Betrieb",
-    text: "Vom Monteur zum Kundendienst-Obermonteur oder zum Projektleiter: Wir fördern, wer weiterkommen will.",
+    text: "Vom Monteur zum Kundendienst-Obermonteur oder zum Projektleiter: Wer weiterkommen will, den fördern wir.",
   },
   {
     titel: "Laufende Schulung",
@@ -157,8 +157,8 @@ export const vorteile: { titel: string; text: string }[] = [
     text: "Elektroinstallation, Photovoltaik, Smart Home, Blitzschutz, Antennentechnik: Kein Tag gleicht dem anderen.",
   },
   {
-    titel: "Junges Team",
-    text: "Sie arbeiten in einem jungen, motivierten Team mit gutem Betriebsklima.",
+    titel: "Kollegiales Team",
+    text: "Sie arbeiten in einem kollegialen, motivierten Team mit gutem Betriebsklima.",
   },
 ];
 

@@ -181,13 +181,13 @@ export default async function Leistungsseite({ params }: PageProps<"/leistungen/
           <div className="referenzkarte referenzkarte--leer">
             <Zeichen name={l.zeichen} groesse="gross" />
             <p>
-              <Offen>{`Referenzprojekt mit Foto zu ${l.name}`}</Offen>
+              <Offen>{`Referenzprojekt mit Foto ${l.zu}`}</Offen>
             </p>
           </div>
         )}
         <p style={{ marginTop: "var(--a-7)" }}>
           <Link className="textlink" href={`/referenzen?leistung=${l.id}`}>
-            {projekte.length > 0 ? `Alle Referenzen zu ${l.name} ansehen` : "Alle Referenzen ansehen"}
+            {projekte.length > 0 ? `Alle Referenzen ${l.zu} ansehen` : "Alle Referenzen ansehen"}
           </Link>
         </p>
       </Abschnitt>
@@ -197,7 +197,7 @@ export default async function Leistungsseite({ params }: PageProps<"/leistungen/
         <Bewertungsreihe liste={stimmen} laufband={false} />
         {hatBewertungZurLeistung(l.id) ? null : (
           <p className="klein" style={{ marginTop: "var(--a-3)" }}>
-            <Offen>{`Bewertung zu ${l.name}`}</Offen>
+            <Offen>{`Bewertung ${l.zu}`}</Offen>
           </p>
         )}
       </Abschnitt>
@@ -209,7 +209,7 @@ export default async function Leistungsseite({ params }: PageProps<"/leistungen/
       </Abschnitt>
 
       {/* 9. Verwandte Leistungen */}
-      <Abschnitt art="dunkel" titel={`Das passt zu ${l.name}`}>
+      <Abschnitt art="dunkel" titel={`Das passt ${l.zu}`}>
         <div className="kartenraster" data-reihe>
           {l.verwandt.map((id, i) => (
             <Leistungskarte leistung={leistungNachId(id)} key={id} i={i} />
