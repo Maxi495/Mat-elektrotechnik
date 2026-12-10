@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import "@/stil/werte.css";
 import "@/stil/grund.css";
 import "@/stil/bausteine.css";
+import "@/stil/formular.css";
 import "@/stil/seite.css";
 
 import { Fusszeile } from "@/bausteine/Fusszeile";

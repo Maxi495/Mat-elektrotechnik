@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
   },
 
+  experimental: {
+    // Bewerbung mit Lebenslauf (höchstens 3,5 MB): Vercel nimmt höchstens 4,5 MB je Anfrage an.
+    serverActions: { bodySizeLimit: "4mb" },
+  },
+
   async headers() {
     return [
       // Die Filme sind groß. Der Browser darf sie einen Tag behalten, statt bei jedem Besuch neu nachzufragen.

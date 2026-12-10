@@ -17,6 +17,11 @@ const zeichen = {
   pfeil: [L("M4 12h16"), L("M14 6l6 6-6 6")],
   haken: [L("M5 12.5l4.5 4.5L19 7.5")],
   kreuz: [L("M6 6l12 12"), L("M18 6L6 18")],
+  warnung: [
+    <circle key="k" cx="12" cy="12" r="8.5" pathLength={1} />,
+    L("M12 7.5V13"),
+    L("M12 16.3v.2"),
+  ],
   stecker: [L("M9 3v5"), L("M15 3v5"), L("M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0z"), L("M12 17v4")],
   extern: [L("M10 5H5v14h14v-5"), L("M14 5h5v5"), L("M19 5l-8 8")],
   siegel: [

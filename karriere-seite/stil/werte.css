@@ -19,6 +19,8 @@
   --text-dunkel: #EDEEF0;
   --leise-auf-dunkel: #B4BAC2;
   --linie-auf-dunkel: #2E333B;
+  --erfolg: #1E7B4A;
+  --fehler: #A4001F;
 
   /* Schrift */
   --schrift-titel: var(--datei-bricolage), var(--datei-figtree), system-ui, sans-serif;
@@ -63,6 +65,10 @@
   --f-leise: var(--text-leise);
   --f-linie: var(--linie);
   --f-verweis: var(--rot);
+  /* Eingabefelder: weißer Grund, Rand mit mindestens 3:1 zum Grund, damit man das Feld als Feld erkennt. */
+  --f-feld: var(--weiss);
+  --f-feldrand: #8C8C8C;
+  --f-fehlerrand: var(--fehler);
 
   /* Raster: Inhalt beginnt am Handy am Seitenrand, ab Laptop rechts vom Leitungskanal. */
   --kanal-aktiv: 0px;

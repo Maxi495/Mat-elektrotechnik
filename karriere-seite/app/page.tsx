@@ -2,6 +2,7 @@ import Image from "next/image";
 import { preload } from "react-dom";
 
 import { Auftakt } from "@/bausteine/Auftakt";
+import { Bewerbungsformular } from "@/bausteine/Bewerbungsformular";
 import { Film } from "@/bausteine/Film";
 import { Zeichen } from "@/bausteine/Zeichen";
 import { filme, firma } from "@/daten/firma";
@@ -20,7 +21,8 @@ function Offen({ children }: { children: string }) {
 /**
  * Startseite der Karriere-Seite. Grober Aufbau vom 10.12.2026 nach der Vorlage des Auftraggebers:
  * Video oben, Auszeichnungen, Gründe, Stellen, Bewerbung, langer Film ganz unten.
- * Formular, eigene Stellenseiten und Zertifikate folgen. Bis dahin stehen sichtbare Platzhalter.
+ * Das Bewerbungsformular steht seit 10.12.2026 abends. Eigene Stellenseiten und Zertifikate folgen,
+ * bis dahin stehen sichtbare Platzhalter.
  */
 export default function Startseite() {
   // Das Standbild des Auftakts ist das größte Bild im ersten Bildschirm und soll früh laden.
@@ -130,7 +132,7 @@ export default function Startseite() {
           </div>
         </section>
 
-        {/* 4. Offene Stellen. Eigene Stellenseiten folgen, bis dahin führen die Kacheln zur Bewerbung. */}
+        {/* 4. Offene Stellen. Eigene Stellenseiten folgen. Bis dahin führen die Kacheln zum Formular und wählen dort ihre Stelle vor. */}
         <section className="abschnitt" id="stellen" aria-labelledby="stellen-titel">
           <span className="abschnitt__knoten" aria-hidden="true" />
           <div className="rahmen">
@@ -140,7 +142,7 @@ export default function Startseite() {
             <ul className="stellen">
               {offeneStellen.map((s) => (
                 <li key={s.id}>
-                  <a className="stelle" href="#bewerbung">
+                  <a className="stelle" href="#bewerbung" data-stelle={s.id}>
                     <h3 className="stelle__titel">{s.titel}</h3>
                     <p className="stelle__kurz">{s.kurz}</p>
                     <span className="stelle__fuss">
@@ -153,10 +155,10 @@ export default function Startseite() {
                 </li>
               ))}
               <li>
-                <a className="stelle stelle--frei" href="#bewerbung">
+                <a className="stelle stelle--frei" href="#bewerbung" data-stelle="initiativ">
                   <h3 className="stelle__titel">Keine passende Stelle dabei?</h3>
                   <p className="stelle__kurz">
-                    Bewerben Sie sich trotzdem. Name und eine Telefonnummer oder E-Mail-Adresse genügen.
+                    Bewerben Sie sich trotzdem. Name und eine Telefonnummer oder E‑Mail-Adresse genügen.
                   </p>
                   <span className="stelle__fuss">
                     <span className="marke">Initiativbewerbung</span>
@@ -170,7 +172,7 @@ export default function Startseite() {
           </div>
         </section>
 
-        {/* 5. Bewerbung: Ablauf und der Platz für das Formular */}
+        {/* 5. Bewerbung: Ablauf in drei Schritten und das Formular */}
         <section className="abschnitt abschnitt--nebel" id="bewerbung" aria-labelledby="bewerbung-titel">
           <span className="abschnitt__knoten" aria-hidden="true" />
           <div className="rahmen">
@@ -178,38 +180,35 @@ export default function Startseite() {
               <h2 id="bewerbung-titel">In drei Schritten zum neuen Arbeitsplatz</h2>
             </div>
             <div className="bewerbung">
-              <ol className="schritte">
-                {bewerbungsSchritte.map((s, i) => (
-                  <li className="schritt" key={s.titel}>
-                    <span className="schritt__ziffer" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <h3>{s.titel}</h3>
-                    <p>{s.text}</p>
-                  </li>
-                ))}
-              </ol>
-              <div className="karte">
-                <div className="formularplatz">
-                  <Zeichen name="brief" groesse="gross" />
-                  <p>
-                    <Offen>Bewerbungsformular folgt</Offen>
-                  </p>
-                </div>
-                <h3>Direkt Kontakt aufnehmen</h3>
-                <p>
-                  Rufen Sie an oder schreiben Sie uns. Name und eine Telefonnummer oder E-Mail-Adresse
-                  genügen, den Rest klären wir im Gespräch.
+              <div className="bewerbung__ablauf">
+                <ol className="schritte">
+                  {bewerbungsSchritte.map((s, i) => (
+                    <li className="schritt" key={s.titel}>
+                      <span className="schritt__ziffer" aria-hidden="true">
+                        {i + 1}
+                      </span>
+                      <h3>{s.titel}</h3>
+                      <p>{s.text}</p>
+                    </li>
+                  ))}
+                </ol>
+                <p className="telefonzeile">
+                  Fragen vorab?
+                  <a href={firma.telefon.href}>
+                    <Zeichen name="telefon" />
+                    <span className="ziffern">{firma.telefon.anzeige}</span>
+                  </a>
                 </p>
-                <div className="reihe-knoepfe">
-                  <a className="knopf knopf--haupt" href={firma.telefon.href}>
-                    <Zeichen name="stecker" className="knopf__stecker" />
-                    <span className="knopf__text">{firma.telefon.anzeige} anrufen</span>
-                  </a>
-                  <a className="knopf knopf--zweit" href={`mailto:${firma.email}?subject=Bewerbung`}>
-                    <span className="knopf__text">E-Mail schreiben</span>
-                  </a>
-                </div>
+              </div>
+              <div className="karte karte--formular">
+                <h3>Ihre Bewerbung</h3>
+                <p>
+                  Name und eine Telefonnummer oder E‑Mail-Adresse genügen. Den Rest klären wir im Gespräch.
+                </p>
+                <Bewerbungsformular
+                  auswahl={offeneStellen.map((s) => ({ id: s.id, name: s.titel }))}
+                  datenschutz={`${firma.hauptseite}/datenschutz`}
+                />
               </div>
             </div>
           </div>

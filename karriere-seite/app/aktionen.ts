@@ -1,0 +1,245 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import nodemailer from "nodemailer";
+
+import { firma } from "@/daten/firma";
+import { stellen } from "@/daten/stellen";
+
+/**
+ * Versand der Bewerbung. Übernommen aus app/aktionen.ts der Hauptseite (sendeBewerbung), mit denselben
+ * Prüfungen und denselben Umgebungsvariablen, damit beide Vercel-Projekte gleich eingerichtet werden:
+ *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS   Postausgang, über den die Nachricht verschickt wird
+ *   BEWERBUNG_EMPFAENGER                         Empfänger der Bewerbungen (Standard: info@mat-elektrotechnik.de)
+ *   ANFRAGE_ABSENDER                             Absenderadresse (Standard: SMTP_USER)
+ *   ANFRAGE_TESTMODUS=1                          verschickt nichts und schreibt die Nachricht ins Protokoll
+ *
+ * Schutz: ein unsichtbares Feld als Falle für automatische Einsendungen, eine Bremse je Absender
+ * und die Prüfung des Anhangs an seinem Inhalt statt an der Angabe des Browsers.
+ */
+
+export type FormularStand = {
+  status: "bereit" | "fehler" | "gesendet";
+  /** Meldung über dem Knopf, wenn der Versand scheitert. */
+  meldung?: string;
+  /** Fehlermeldung je Feld. */
+  fehler?: Record<string, string>;
+  /** Eingaben, damit nach einem Fehler nichts verloren geht. */
+  werte?: Record<string, string>;
+};
+
+const MAX_DATEI = 3.5 * 1024 * 1024;
+
+const stellenNamen: Record<string, string> = Object.fromEntries(stellen.map((s) => [s.id, s.titel]));
+
+const text = (daten: FormData, feld: string, laenge = 4000): string => {
+  const wert = daten.get(feld);
+  return typeof wert === "string" ? wert.trim().slice(0, laenge) : "";
+};
+
+const einzeilig = (wert: string): string => wert.replace(/[\r\n]+/g, " ").trim();
+
+const istEmail = (wert: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(wert);
+const istTelefon = (wert: string): boolean => wert.replace(/[^\d]/g, "").length >= 6;
+
+type Anhang = { filename: string; content: Buffer; contentType: string };
+type Dateiart = "bild" | "pdf" | "word" | "odt";
+
+/**
+ * Erkennt das Dateiformat an den ersten Bytes. Die Angabe des Browsers und die Endung lassen sich frei wählen,
+ * der Anfang der Datei nicht.
+ */
+function dateiart(b: Buffer): Dateiart | null {
+  if (b.length < 12) return null;
+  const anfang = (...bytes: number[]) => bytes.every((wert, i) => b[i] === wert);
+  const ascii = (von: number, bis: number) => b.subarray(von, bis).toString("latin1");
+  if (anfang(0xff, 0xd8, 0xff)) return "bild"; // JPEG
+  if (anfang(0x89, 0x50, 0x4e, 0x47)) return "bild"; // PNG
+  if (ascii(0, 4) === "GIF8") return "bild";
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "bild";
+  // HEIC vom iPhone und AVIF
+  if (ascii(4, 8) === "ftyp" && /^(heic|heix|hevc|heim|heis|mif1|msf1|avif)/.test(ascii(8, 12))) return "bild";
+  if (ascii(0, 5) === "%PDF-") return "pdf";
+  if (anfang(0xd0, 0xcf, 0x11, 0xe0)) return "word"; // .doc
+  if (anfang(0x50, 0x4b, 0x03, 0x04) && b.length > 30) {
+    // .docx und .odt sind ZIP-Archive. Der Name des ersten Eintrags unterscheidet sie von beliebigen Archiven.
+    const erster = ascii(30, 30 + Math.min(b.readUInt16LE(26), 60));
+    if (erster === "mimetype") return "odt";
+    if (erster === "[Content_Types].xml" || erster.startsWith("_rels/") || erster.startsWith("word/")) return "word";
+  }
+  return null;
+}
+
+async function anhang(
+  daten: FormData,
+  feld: string,
+  erlaubt: Dateiart[],
+): Promise<{ anhang?: Anhang; fehler?: string }> {
+  const datei = daten.get(feld);
+  if (!(datei instanceof File) || datei.size === 0) return {};
+  if (datei.size > MAX_DATEI) {
+    return { fehler: "Die Datei ist größer als 3,5 MB. Bitte wählen Sie eine kleinere Datei." };
+  }
+  const content = Buffer.from(await datei.arrayBuffer());
+  const art = dateiart(content);
+  if (!art || !erlaubt.includes(art)) {
+    return { fehler: "Dieses Dateiformat können wir nicht annehmen. Bitte eine PDF-, Word-Datei oder ein Foto." };
+  }
+  return {
+    anhang: {
+      filename: einzeilig(datei.name).slice(0, 120) || "anhang",
+      content,
+      contentType: datei.type || "application/octet-stream",
+    },
+  };
+}
+
+/**
+ * Bremse gegen Massenversand: höchstens fünf Einsendungen je Absender in zehn Minuten.
+ * Der Zähler liegt im Arbeitsspeicher der laufenden Funktion. Er hält also nicht über alle Instanzen
+ * und Neustarts hinweg, bremst aber ein Skript, das dieselbe Instanz in Schleife anspricht.
+ */
+const FENSTER_MS = 10 * 60 * 1000;
+const HOECHSTENS = 5;
+const einsendungen = new Map<string, number[]>();
+
+async function zuViele(): Promise<boolean> {
+  const kopf = await headers();
+  const absender = kopf.get("x-real-ip") ?? kopf.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unbekannt";
+  const jetzt = Date.now();
+  const bisher = (einsendungen.get(absender) ?? []).filter((zeit) => jetzt - zeit < FENSTER_MS);
+  if (bisher.length >= HOECHSTENS) {
+    einsendungen.set(absender, bisher);
+    return true;
+  }
+  bisher.push(jetzt);
+  einsendungen.set(absender, bisher);
+  if (einsendungen.size > 2000) {
+    for (const [wer, zeiten] of einsendungen) {
+      if (zeiten.every((zeit) => jetzt - zeit >= FENSTER_MS)) einsendungen.delete(wer);
+    }
+  }
+  return false;
+}
+
+async function verschicke({
+  betreff,
+  inhalt,
+  antwortAn,
+  empfaenger,
+  anhaenge,
+}: {
+  betreff: string;
+  inhalt: string;
+  antwortAn?: string;
+  empfaenger: string;
+  anhaenge: Anhang[];
+}): Promise<boolean> {
+  if (process.env.ANFRAGE_TESTMODUS === "1") {
+    console.info(`[Testmodus] ${betreff}\n${inhalt}\nAnhänge: ${anhaenge.length}`);
+    return true;
+  }
+
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
+  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
+    console.error("Formular-Versand ist nicht eingerichtet: SMTP_HOST, SMTP_USER oder SMTP_PASS fehlt.");
+    return false;
+  }
+
+  const port = Number(SMTP_PORT ?? 587);
+  try {
+    const postausgang = nodemailer.createTransport({
+      host: SMTP_HOST,
+      port,
+      secure: port === 465,
+      auth: { user: SMTP_USER, pass: SMTP_PASS },
+    });
+    await postausgang.sendMail({
+      from: `"${firma.kurzname} Karriere" <${process.env.ANFRAGE_ABSENDER ?? SMTP_USER}>`,
+      to: empfaenger,
+      replyTo: antwortAn || undefined,
+      subject: einzeilig(betreff).slice(0, 180),
+      text: inhalt,
+      attachments: anhaenge,
+    });
+    return true;
+  } catch (grund) {
+    console.error("Formular-Versand gescheitert:", grund);
+    return false;
+  }
+}
+
+const versandFehler = `Ihre Bewerbung konnte gerade nicht gesendet werden. Bitte rufen Sie uns an: ${firma.telefon.anzeige}, oder schreiben Sie an ${firma.email}.`;
+const zuVieleFehler = `Sie haben uns gerade mehrere Nachrichten geschickt. Bitte warten Sie einige Minuten oder rufen Sie uns an: ${firma.telefon.anzeige}.`;
+
+/** Kurzes Bewerbungsformular: Name, Telefon oder E-Mail und Einwilligung sind Pflicht, der Rest ist freiwillig. */
+export async function sendeBewerbung(_vorher: FormularStand, daten: FormData): Promise<FormularStand> {
+  const mitSkript = daten.get("mit_skript") === "1";
+  const werte = {
+    stelle: text(daten, "stelle", 60),
+    name: einzeilig(text(daten, "name", 120)),
+    telefon: einzeilig(text(daten, "telefon", 40)),
+    email: einzeilig(text(daten, "email", 160)),
+    nachricht: text(daten, "nachricht"),
+    einwilligung: daten.get("einwilligung") === "ja" ? "ja" : "",
+  };
+
+  // Falle für automatische Einsendungen: Das Feld sieht kein Mensch. Ist es gefüllt, tun wir so, als sei alles gut.
+  if (text(daten, "firma_webseite") !== "") {
+    return mitSkript ? { status: "gesendet" } : redirect("/danke");
+  }
+
+  const fehler: Record<string, string> = {};
+  if (werte.name.length < 2) fehler.name = "Bitte nennen Sie uns Ihren Namen.";
+  if (!werte.telefon && !werte.email) {
+    fehler.kontakt = "Bitte geben Sie eine Telefonnummer oder E‑Mail-Adresse an, damit wir Sie erreichen.";
+  } else {
+    if (werte.telefon && !istTelefon(werte.telefon)) {
+      fehler.telefon = "Bitte prüfen Sie die Telefonnummer.";
+    }
+    if (werte.email && !istEmail(werte.email)) {
+      fehler.email = "Bitte prüfen Sie die E‑Mail-Adresse, zum Beispiel name@beispiel.de.";
+    }
+  }
+  if (werte.einwilligung !== "ja") {
+    fehler.einwilligung = "Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.";
+  }
+
+  const lebenslauf = await anhang(daten, "lebenslauf", ["bild", "pdf", "word", "odt"]);
+  if (lebenslauf.fehler) fehler.lebenslauf = lebenslauf.fehler;
+
+  if (Object.keys(fehler).length > 0) {
+    return { status: "fehler", fehler, werte, meldung: "Bitte prüfen Sie die markierten Angaben." };
+  }
+  if (await zuViele()) return { status: "fehler", werte, meldung: zuVieleFehler };
+
+  const stelle = stellenNamen[werte.stelle] ?? "Initiativbewerbung";
+
+  const inhalt = [
+    `Neue Bewerbung über die Karriere-Seite`,
+    ``,
+    `Stelle: ${einzeilig(stelle)}`,
+    `Name: ${werte.name}`,
+    `Telefon: ${werte.telefon || "nicht angegeben"}`,
+    `E-Mail: ${werte.email || "nicht angegeben"}`,
+    `Lebenslauf: ${lebenslauf.anhang ? "im Anhang" : "keiner"}`,
+    ``,
+    `Nachricht:`,
+    werte.nachricht || "keine",
+    ``,
+    `Die Einwilligung zur Verarbeitung wurde im Formular erteilt.`,
+  ].join("\n");
+
+  const ok = await verschicke({
+    betreff: `Bewerbung über die Karriere-Seite: ${stelle}`,
+    inhalt,
+    antwortAn: werte.email,
+    empfaenger: process.env.BEWERBUNG_EMPFAENGER ?? firma.email,
+    anhaenge: lebenslauf.anhang ? [lebenslauf.anhang] : [],
+  });
+
+  if (!ok) return { status: "fehler", werte, meldung: versandFehler };
+  if (mitSkript) return { status: "gesendet" };
+  redirect("/danke");
+}

@@ -1,0 +1,524 @@
+/* Bewerbungsformular. Nach stil/formular.css der Hauptseite, nur die Teile für die Bewerbung. */
+
+.formular {
+  display: grid;
+  gap: var(--a-5);
+}
+
+.formular__gruppe {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.formular__gruppe legend,
+.formular__beschriftung {
+  display: block;
+  padding: 0;
+  margin-bottom: var(--a-3);
+  color: var(--f-titel);
+  font-weight: 600;
+}
+
+.formular__zeile {
+  display: grid;
+  gap: var(--a-5) var(--spalte);
+}
+
+@media (min-width: 640px) {
+  .formular__zeile {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Stelle wählen: Marken zum Antippen ---------- */
+
+.marken-wahl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--a-3) var(--a-2);
+}
+
+.wahlmarke {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+  align-items: center;
+}
+
+/*
+ * Das unsichtbare Feld ragt oben und unten 6 px über die Marke: 36 px Marke, 48 px Antippfläche.
+ * Ohne eigenes Aussehen des Browsers, denn sonst zählt nur ein Kreis in der Mitte als Antippfläche.
+ */
+.wahlmarke input {
+  position: absolute;
+  inset: -6px 0;
+  width: 100%;
+  height: calc(100% + 12px);
+  margin: 0;
+  opacity: 0;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* Im Formular tragen die Marken den Rand der Eingabefelder, damit man sie als Bedienelement erkennt. */
+.wahlmarke .marke {
+  padding-block: 7px;
+  border-color: var(--f-feldrand);
+  background: var(--f-feld);
+  color: var(--f-titel);
+  transition:
+    background-color var(--d-sofort) linear,
+    border-color var(--d-sofort) linear,
+    color var(--d-sofort) linear,
+    scale var(--d-sofort) var(--k-schalter);
+}
+
+/* Der Haken erscheint über Deckkraft und Größe. Die Breite wechselt ohne Übergang. */
+.wahlmarke .marke .zeichen {
+  width: 0;
+  height: 16px;
+  opacity: 0;
+  scale: 0.4;
+  margin-right: -6px;
+  transition:
+    opacity var(--d-sofort) linear,
+    scale var(--d-schnell) var(--k-schalter);
+}
+
+.wahlmarke input:checked + .marke {
+  background: var(--rot-hell);
+  border-color: var(--rot);
+  color: var(--rot);
+  box-shadow: inset 0 0 0 1px var(--rot);
+}
+
+.wahlmarke input:checked + .marke .zeichen {
+  width: 16px;
+  opacity: 1;
+  scale: 1;
+  margin-right: 0;
+}
+
+@media (hover: hover) {
+  .wahlmarke:hover .marke {
+    border-color: var(--rot);
+  }
+}
+
+.wahlmarke input:focus-visible + .marke {
+  outline: 3px solid var(--f-titel);
+  outline-offset: 3px;
+}
+
+.wahlmarke input:active + .marke {
+  scale: 0.97;
+}
+
+/* ---------- Feld mit Beschriftung, die immer sichtbar bleibt und bei Fokus nach oben rutscht ---------- */
+
+.feld__rahmen {
+  position: relative;
+}
+
+.feld__eingabe {
+  display: block;
+  width: 100%;
+  height: 56px;
+  padding: 22px 44px 6px 16px;
+  border-radius: var(--r-klein);
+  border: 1px solid var(--f-feldrand);
+  background: var(--f-feld);
+  color: var(--f-titel);
+  font: inherit;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  appearance: none;
+  caret-color: var(--rot);
+  transition:
+    border-color var(--d-sofort) linear,
+    background-color var(--d-sofort) linear,
+    box-shadow var(--d-sofort) linear;
+}
+
+textarea.feld__eingabe {
+  height: auto;
+  min-height: 132px;
+  padding-top: 28px;
+  resize: vertical;
+}
+
+.feld__eingabe::placeholder {
+  color: transparent;
+}
+
+.feld__beschriftung {
+  position: absolute;
+  left: 16px;
+  top: 17px;
+  color: var(--f-leise);
+  line-height: 1.3;
+  pointer-events: none;
+  transform-origin: left top;
+  transition:
+    transform var(--d-schnell) var(--k-schalter),
+    color var(--d-sofort) linear;
+}
+
+.feld__eingabe:focus ~ .feld__beschriftung,
+.feld__eingabe:not(:placeholder-shown) ~ .feld__beschriftung {
+  transform: translateY(-11px) scale(0.78);
+}
+
+.feld__eingabe:focus ~ .feld__beschriftung {
+  color: var(--f-titel);
+}
+
+/* Rote Linie, die sich bei Fokus von links nach rechts zeichnet */
+.feld__linie {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 54px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--rot);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--d-schnell) var(--k-strom);
+  pointer-events: none;
+}
+
+.feld--text .feld__linie {
+  top: auto;
+  bottom: 7px;
+}
+
+.feld__eingabe:focus ~ .feld__linie {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .feld__eingabe:hover {
+    border-color: var(--f-titel);
+  }
+}
+
+/*
+ * Fokus in der Schriftfarbe, nicht in Rot: Rot heißt im Formular "hier fehlt etwas".
+ * Das Rot der Marke bleibt in der Linie, die sich unter dem Feld zeichnet.
+ */
+.formular :focus-visible {
+  outline-color: var(--f-titel);
+}
+
+.feld__eingabe:focus-visible {
+  outline: 3px solid var(--f-titel);
+  outline-offset: 3px;
+  border-color: var(--f-titel);
+}
+
+/* Gültige Eingabe: kleiner Haken zeichnet sich */
+.feld__haken {
+  position: absolute;
+  right: 14px;
+  top: 17px;
+  width: 22px;
+  height: 22px;
+  color: var(--erfolg);
+  pointer-events: none;
+}
+
+.feld__haken path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--d-ruhig) var(--k-strom);
+}
+
+.feld[data-gueltig="true"] .feld__haken path {
+  stroke-dashoffset: 0;
+}
+
+/* Fehler: Symbol und Satz direkt unter dem Feld */
+.feld[data-fehler="true"] .feld__eingabe,
+.feld[data-markiert="true"] .feld__eingabe {
+  border-color: var(--f-fehlerrand);
+  /* Zweiter Pixel nach innen: Der Rand wird kräftiger, ohne dass sich etwas verschiebt. */
+  box-shadow: inset 0 0 0 1px var(--f-fehlerrand);
+}
+
+.feld__fehler {
+  display: none;
+  grid-template-columns: auto 1fr;
+  gap: var(--a-2);
+  align-items: start;
+  margin-top: var(--a-2);
+  color: var(--fehler);
+  font-size: var(--gr-klein);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+[data-fehler="true"] > .feld__fehler,
+[data-fehler="true"] .feld__fehler {
+  display: grid;
+}
+
+.feld__fehler .zeichen {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+
+.feld__hinweis {
+  margin-top: var(--a-2);
+  color: var(--f-leise);
+  font-size: var(--gr-klein);
+  line-height: 1.4;
+}
+
+/* Telefon und E-Mail als Gruppe: Meldung oder Hinweis gelten für beide Felder. */
+.formular__kontakt {
+  display: grid;
+  gap: var(--a-2);
+}
+
+.feld__fehler--gruppe {
+  display: grid;
+  margin-top: 0;
+}
+
+.feld__hinweis--gruppe {
+  margin-top: 0;
+}
+
+/* ---------- Lebenslauf hochladen ---------- */
+
+.feld-datei {
+  display: grid;
+  gap: var(--a-2);
+}
+
+.feld-datei .formular__beschriftung {
+  margin-bottom: var(--a-1);
+}
+
+.feld-datei .feld__hinweis,
+.feld-datei .feld__fehler {
+  margin-top: 0;
+}
+
+.feld-datei input[type="file"] {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px;
+  border-radius: var(--r-klein);
+  border: 1px dashed var(--f-feldrand);
+  background: var(--f-feld);
+  color: var(--f-leise);
+  font: inherit;
+  font-size: var(--gr-klein);
+  cursor: pointer;
+  transition: border-color var(--d-sofort) linear;
+}
+
+.feld-datei input[type="file"]::file-selector-button {
+  min-height: 36px;
+  margin-right: var(--a-3);
+  padding: 0 14px;
+  border-radius: var(--r-klein);
+  border: 1px solid var(--f-titel);
+  background: transparent;
+  color: var(--f-titel);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--d-sofort) linear,
+    border-color var(--d-sofort) linear;
+}
+
+@media (hover: hover) {
+  .feld-datei input[type="file"]:hover {
+    border-color: var(--rot);
+  }
+
+  .feld-datei input[type="file"]:hover::file-selector-button {
+    background: var(--rot-hell);
+    border-color: var(--rot);
+  }
+}
+
+.feld-datei input[type="file"]:active::file-selector-button {
+  background: var(--rot-hell);
+}
+
+.feld-datei[data-fehler="true"] input[type="file"] {
+  border-style: solid;
+  border-color: var(--f-fehlerrand);
+  box-shadow: inset 0 0 0 1px var(--f-fehlerrand);
+}
+
+/* Beim Darüberziehen einer Datei färbt sich das Feld rot wie eine gewählte Marke. */
+.feld-datei[data-ziehen="true"] input[type="file"] {
+  border-style: solid;
+  border-color: var(--rot);
+  box-shadow: inset 0 0 0 1px var(--rot);
+  background: var(--rot-hell);
+}
+
+/* ---------- Einwilligung ---------- */
+
+.einwilligung {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--a-3);
+  align-items: start;
+  min-height: var(--antippen);
+  padding-block: 10px;
+  cursor: pointer;
+  font-size: var(--gr-klein);
+  line-height: 1.5;
+}
+
+.einwilligung input {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border-radius: 6px;
+  border: 1.5px solid var(--f-leise);
+  background: var(--f-feld);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition:
+    background-color var(--d-sofort) linear,
+    border-color var(--d-sofort) linear,
+    scale var(--d-sofort) var(--k-schalter);
+}
+
+.einwilligung input::after {
+  content: "";
+  width: 11px;
+  height: 6px;
+  margin-top: -3px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) scale(0);
+  transition: transform var(--d-schnell) var(--k-schalter);
+}
+
+.einwilligung input:checked {
+  background: var(--rot);
+  border-color: var(--rot);
+}
+
+.einwilligung input:checked::after {
+  transform: rotate(-45deg) scale(1);
+}
+
+@media (hover: hover) {
+  .einwilligung:hover input {
+    border-color: var(--rot);
+  }
+}
+
+.einwilligung input:active {
+  scale: 0.92;
+}
+
+.einwilligung[data-fehler="true"] input {
+  border-color: var(--f-fehlerrand);
+  box-shadow: inset 0 0 0 1px var(--f-fehlerrand);
+}
+
+/* Links im Fließtext: immer unterstrichen, weil Farbe allein nicht reicht. */
+.fliesstext a {
+  color: var(--f-verweis);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--rot) 45%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+  transition:
+    text-decoration-color var(--d-sofort) linear,
+    color var(--d-sofort) linear;
+}
+
+@media (hover: hover) {
+  .fliesstext a:hover {
+    text-decoration-color: var(--rot);
+  }
+}
+
+.fliesstext a:active {
+  color: var(--rot-dunkel);
+}
+
+/* ---------- Falle, Meldung, Absenden, Bestätigung ---------- */
+
+/* Falle für automatische Einsendungen: für Menschen unsichtbar */
+.formular__falle {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.formular__fuss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--a-4) var(--a-5);
+}
+
+.formular__status {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--a-3);
+  align-items: start;
+  padding: var(--a-4);
+  border-radius: var(--r-klein);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.formular__status:empty {
+  display: none;
+}
+
+.formular__status[data-art="fehler"] {
+  background: var(--rot-hell);
+  color: var(--fehler);
+}
+
+/* Bestätigung nach dem Absenden, an der Stelle des Formulars */
+.formular__erfolg {
+  display: grid;
+  justify-items: start;
+  gap: var(--a-3);
+  padding: var(--a-5);
+  border-radius: var(--r-klein);
+  background: color-mix(in srgb, var(--erfolg) 12%, transparent);
+  color: var(--f-text);
+}
+
+.formular__erfolg .zeichen {
+  color: var(--erfolg);
+}
+
+.formular__erfolg h3 {
+  font-size: 1.25rem;
+}
+
+.formular__erfolg:focus-visible {
+  outline-color: var(--f-titel);
+}
+
+.formular__erfolg .textlink {
+  min-height: var(--antippen);
+}

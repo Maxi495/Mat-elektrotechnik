@@ -156,6 +156,35 @@
   }
 }
 
+/* Zustand "lädt": Ladekreis im Knopf, der Text bleibt lesbar. */
+.knopf[data-laedt="true"] {
+  pointer-events: none;
+}
+
+.knopf[data-laedt="true"] .knopf__text {
+  transform: translateX(12px);
+}
+
+.knopf[data-laedt="true"]::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: ladekreis 700ms linear infinite;
+}
+
+@keyframes ladekreis {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Rundknopf: Kreis mit Umriss, über Bildern auf dunklem Schleier */
 .rundknopf {
   display: inline-grid;
@@ -272,6 +301,7 @@
 .marke {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 36px;
   padding: 0 var(--a-3);
   border-radius: var(--r-klein);
@@ -279,7 +309,7 @@
   color: var(--f-text);
   font-size: var(--gr-klein);
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.2;
   transition:
     border-color var(--d-sofort) linear,
     color var(--d-sofort) linear;

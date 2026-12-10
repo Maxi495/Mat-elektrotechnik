@@ -667,24 +667,37 @@
   max-width: 46ch;
 }
 
-/* Platz für das Formular: gestrichelt, weil es noch fehlt. */
-.formularplatz {
+.bewerbung__ablauf {
   display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--a-3);
-  min-height: 168px;
-  padding: var(--a-5);
-  border: 1.5px dashed #A8A8A8;
-  border-radius: var(--r-klein);
-  text-align: center;
+  gap: var(--a-5);
+  align-content: start;
+}
+
+/* Am Handy steht das Formular zuerst und ohne Kartenfläche, damit die Felder die volle Breite haben. */
+@media (max-width: 1023px) {
+  .karte--formular {
+    order: -1;
+  }
+}
+
+@media (max-width: 639px) {
+  .karte--formular {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
 }
 
 @media (min-width: 1024px) {
   .bewerbung {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: start;
   }
+}
+
+/* Seite nach dem Absenden ohne Skript */
+.danke .abschnitt__kopf {
+  margin-bottom: var(--a-6);
 }
 
 /* ---------- Der lange Film ---------- */
