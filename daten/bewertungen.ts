@@ -477,11 +477,6 @@ function gemischt(liste: Bewertung[]): Bewertung[] {
 
 export const bewertungenImLaufband: Bewertung[] = gemischt(googleBewertungen);
 
-/** Drei kurze Bewertungen, die im ersten Bildschirm der Startseite ganz lesbar sind. */
-export const startBewertungen: Bewertung[] = ["andreas-p", "markus-schulze", "max-h"].map(
-  (id) => googleBewertungen.find((b) => b.id === id)!,
-);
-
 /**
  * Zwei Bewertungen für eine Leistungsseite: zuerst solche mit Bezug zur Leistung, dann allgemeine.
  * Die allgemeinen wechseln je Leistung, damit nicht überall dieselben stehen.

@@ -7,6 +7,7 @@ import { orte } from "@/daten/orte";
 import kartenStandbild from "@/bilder/karte-einzugsgebiet.webp";
 import type { Bewertung } from "@/daten/bewertungen";
 import { zielgruppen } from "@/daten/zielgruppen";
+import { assistentAktiv } from "@/lib/assistent/schalter";
 import { Fliesstext, Offen, teile } from "./Fliesstext";
 import { Gebietskarte } from "./Gebietskarte";
 import { nr } from "./Geruest";
@@ -299,22 +300,35 @@ export function Ablauf({
 
 /* ------------------------------------------------------------------ Häufige Fragen */
 
-/** Häufige Fragen (Design.md, 9.11): aufklappbare Elemente, ohne Skript lesbar. */
+/**
+ * Häufige Fragen (Design.md, 9.11): aufklappbare Elemente, ohne Skript lesbar. Darunter der Weg zum KI-Assistenten,
+ * wenn es ihn gibt (Wunsch des Auftraggebers vom 10.12.2026).
+ */
 export function Fragen({ fragen }: { fragen: { frage: string; antwort: string }[] }) {
   return (
-    <div className="fragen">
-      {fragen.map((f) => (
-        <details className="frage" key={f.frage}>
-          <summary>
-            <h3 className="frage__titel">{f.frage}</h3>
-            <span className="frage__plus" aria-hidden="true" />
-          </summary>
-          <div className="frage__antwort">
-            <Fliesstext text={f.antwort} />
-          </div>
-        </details>
-      ))}
-    </div>
+    <>
+      <div className="fragen">
+        {fragen.map((f) => (
+          <details className="frage" key={f.frage}>
+            <summary>
+              <h3 className="frage__titel">{f.frage}</h3>
+              <span className="frage__plus" aria-hidden="true" />
+            </summary>
+            <div className="frage__antwort">
+              <Fliesstext text={f.antwort} />
+            </div>
+          </details>
+        ))}
+      </div>
+      {assistentAktiv ? (
+        <div className="fragen__assistent">
+          <p>Ihre Frage ist nicht dabei?</p>
+          <KnopfLink href="/fragen" art="zweit">
+            KI-Assistenten fragen
+          </KnopfLink>
+        </div>
+      ) : null}
+    </>
   );
 }
 

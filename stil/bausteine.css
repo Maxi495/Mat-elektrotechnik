@@ -1023,6 +1023,10 @@ a.marke:active {
   position: relative;
 }
 
+.rahmen:has(> .gesamtnote) + .laufband {
+  margin-top: var(--a-5);
+}
+
 .laufband__bahn {
   display: flex;
   /* Jede Karte wächst für sich, wenn ihre Bewertung aufklappt. */
@@ -1549,6 +1553,19 @@ html:not(.js) .knoten {
 
 .fragen {
   border-top: 1px solid var(--f-linie);
+}
+
+.fragen__assistent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--a-3) var(--a-5);
+  margin-top: var(--a-6);
+}
+
+.fragen__assistent p {
+  color: var(--f-titel);
+  font-weight: 600;
 }
 
 .frage {

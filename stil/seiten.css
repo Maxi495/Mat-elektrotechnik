@@ -1245,22 +1245,68 @@ html:not(.js) .sicherung {
   }
 }
 
-/* ---------- News ---------- */
+/* ---------- News: großes Foto ganz oben, darunter der Text ---------- */
+
+.news-bild {
+  position: relative;
+  /* Über der Leitung, sie beginnt erst unter dem Foto. */
+  z-index: var(--z-inhalt);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--anthrazit-hell);
+}
+
+.news-bild img {
+  object-fit: cover;
+  object-position: 60% 20%;
+}
+
+@media (min-width: 700px) {
+  .news-bild {
+    aspect-ratio: auto;
+    /* Darunter bleibt Platz, damit die Überschrift schon im ersten Bildschirm steht. */
+    height: min(52vw, 100svh - var(--kopf-hoehe) - 180px);
+    min-height: 360px;
+  }
+}
+
+.news-bild + .abschnitt {
+  padding-top: var(--a-7);
+}
 
 .meldung {
   display: grid;
-  gap: var(--a-6) calc(var(--spalte) * 2);
+  gap: var(--a-5) calc(var(--spalte) * 2);
+  margin-top: var(--a-6);
+}
+
+.meldung__kopf,
+.meldung__text {
+  display: grid;
+  align-content: start;
+  gap: var(--a-3);
 }
 
 .meldung__text {
-  display: grid;
-  align-content: center;
   gap: var(--a-4);
+  font-size: var(--gr-vorspann);
+  line-height: 1.6;
+}
+
+.meldung__folgt {
+  margin-top: var(--a-3);
+  color: var(--f-verweis);
+  font-family: var(--schrift-titel);
+  font-size: var(--gr-h3);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
 .meldung__weitere {
   display: grid;
   gap: var(--spalte);
+  margin-top: var(--a-6);
 }
 
 .meldung__weitere .bildrahmen img {
@@ -1278,14 +1324,10 @@ html:not(.js) .sicherung {
 
 @media (min-width: 1024px) {
   .meldung {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
 
   .meldung__weitere {
     grid-column: 1 / -1;
   }
-}
-
-.news-folgt {
-  text-align: center;
 }

@@ -9,6 +9,7 @@ import {
   Ablauf,
   Bewertungsreihe,
   Gebiet,
+  Gesamtnote,
   Sicherungsreihe,
   Vertrauensleiste,
   Zielgruppen,
@@ -17,8 +18,7 @@ import { Abschnitt, Seite } from "@/bausteine/Geruest";
 import { Hintergrundvideo } from "@/bausteine/Hintergrundvideo";
 import { Referenzkarte } from "@/bausteine/Karten";
 import { KnopfLink } from "@/bausteine/Knopf";
-import { Sterne } from "@/bausteine/Zeichen";
-import { bewertungenImLaufband, startBewertungen } from "@/daten/bewertungen";
+import { bewertungenImLaufband } from "@/daten/bewertungen";
 import { firma } from "@/daten/firma";
 import { startReferenzen } from "@/daten/referenzen";
 import { seitenMeta } from "@/lib/seo";
@@ -66,7 +66,7 @@ export default function Startseite() {
 
   return (
     <Seite>
-      {/* 1. Erster Bildschirm: Video wie auf der Bewerbungsseite, darüber Slogan, Anfrage und Stimmen von Kunden. */}
+      {/* 1. Erster Bildschirm: Video wie auf der Bewerbungsseite, darüber Slogan und Anfrage. */}
       <section className="start-kopf dunkel">
         <Hintergrundvideo {...startVideo} />
 
@@ -80,42 +80,16 @@ export default function Startseite() {
           </h1>
           <KnopfLink href="/anfrage">Anfrage stellen</KnopfLink>
         </div>
-
-        <ul className="start-kopf__stimmen" aria-label="Bewertungen bei Google">
-          <li className="glaskarte glaskarte--note">
-            <a href={firma.google.profil} rel="noopener" target="_blank">
-              <span className="glaskarte__note">{firma.google.noteAnzeige}</span>
-              <span>
-                <Sterne wert={firma.google.note} text={`${firma.google.noteAnzeige} von 5 Sternen`} />
-                <span>{firma.google.anzahl} Bewertungen bei Google</span>
-              </span>
-            </a>
-          </li>
-          {startBewertungen.map((b) => (
-            <li className="glaskarte" key={b.id}>
-              <Sterne wert={5} text="5 von 5 Sternen" />
-              <blockquote>
-                <p>{b.text}</p>
-              </blockquote>
-              <p className="glaskarte__name">{b.name}</p>
-            </li>
-          ))}
-        </ul>
       </section>
 
-      {/* 2. Bewertungen, seit 10.12.2026 gleich nach dem ersten Bildschirm (Wunsch des Auftraggebers) */}
-      <Abschnitt titel="Das sagen unsere Kunden" ohneRahmen>
-        <Bewertungsreihe liste={bewertungenImLaufband} />
-      </Abschnitt>
-
-      {/* 3. Vertrauensleiste */}
+      {/* 2. Vertrauensleiste */}
       <section className="abschnitt abschnitt--eng abschnitt--ohne-oben" aria-label="Der Betrieb auf einen Blick">
         <div className="rahmen">
           <Vertrauensleiste />
         </div>
       </section>
 
-      {/* 4. Leistungen: die Sicherungsreihe */}
+      {/* 3. Leistungen: die Sicherungsreihe */}
       <Abschnitt
         id="leistungen"
         className="leistungen-reihe"
@@ -131,6 +105,14 @@ export default function Startseite() {
             Leistungen im 3D-Haus entdecken
           </Link>
         </p>
+      </Abschnitt>
+
+      {/* 4. Bewertungen, gleich unter den Leistungen (Wunsch des Auftraggebers vom 10.12.2026) */}
+      <Abschnitt titel="Das sagen unsere Kunden" ohneRahmen>
+        <div className="rahmen">
+          <Gesamtnote />
+        </div>
+        <Bewertungsreihe liste={bewertungenImLaufband} />
       </Abschnitt>
 
       {/* 5. Für wen wir arbeiten */}

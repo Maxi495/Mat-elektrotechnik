@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 
-import { Seite, Seitenkopf } from "@/bausteine/Geruest";
+import { Seite } from "@/bausteine/Geruest";
 import { meldungen } from "@/daten/news";
 import { seitenMeta } from "@/lib/seo";
 
@@ -12,43 +12,43 @@ export const metadata: Metadata = seitenMeta({
   pfad: "/news",
 });
 
-/** News (Wunsch des Auftraggebers vom 10.12.2026), vorerst mit der einen Meldung der bisherigen Webseite. */
+/**
+ * News (Wunsch des Auftraggebers vom 10.12.2026), vorerst mit der einen Meldung der bisherigen Webseite.
+ * Das Foto der neuesten Meldung steht groß ganz oben, erst darunter folgt der Text. Sobald es eine zweite Meldung
+ * gibt, braucht sie hier ihren eigenen Platz.
+ */
 export default function News() {
+  const [m] = meldungen;
   return (
     <Seite>
-      <Seitenkopf krumen={[{ name: "News", pfad: "/news" }]} titel="News" />
+      <div className="news-bild">
+        <Image src={m.bild.src} alt={m.bild.alt} fill sizes="100vw" loading="eager" fetchPriority="high" />
+      </div>
 
-      {meldungen.map((m) => (
-        <section className="abschnitt abschnitt--ohne-oben" key={m.id} aria-labelledby={m.id}>
-          <div className="rahmen">
-            <article className="meldung">
-              <div className="meldung__bild bildrahmen">
-                <Image src={m.bild.src} alt={m.bild.alt} sizes="(min-width: 1024px) 58vw, 92vw" loading="eager" />
-              </div>
-              <div className="meldung__text">
-                <p className="klein">
-                  <time dateTime={m.datum}>{m.datumText}</time>
-                </p>
-                <h2 id={m.id}>{m.titel}</h2>
-                {m.absaetze.map((a) => (
-                  <p key={a}>{a}</p>
-                ))}
-              </div>
-              <div className="meldung__weitere">
-                {m.weitere.map((b) => (
-                  <div className="bildrahmen" key={b.alt}>
-                    <Image src={b.src} alt={b.alt} sizes="(min-width: 1024px) 40vw, 92vw" />
-                  </div>
-                ))}
-              </div>
-            </article>
-          </div>
-        </section>
-      ))}
-
-      <section className="abschnitt abschnitt--nebel abschnitt--eng news-folgt" aria-label="Ausblick">
+      <section className="abschnitt abschnitt--eng" aria-labelledby={m.id}>
         <div className="rahmen">
-          <p className="titel-2">Weitere News folgen in Kürze</p>
+          <h1>News</h1>
+          <article className="meldung">
+            <div className="meldung__kopf">
+              <p className="klein">
+                <time dateTime={m.datum}>{m.datumText}</time>
+              </p>
+              <h2 id={m.id}>{m.titel}</h2>
+            </div>
+            <div className="meldung__text">
+              {m.absaetze.map((a) => (
+                <p key={a}>{a}</p>
+              ))}
+              <p className="meldung__folgt">Weitere News folgen in Kürze</p>
+            </div>
+            <div className="meldung__weitere">
+              {m.weitere.map((b) => (
+                <div className="bildrahmen" key={b.alt}>
+                  <Image src={b.src} alt={b.alt} sizes="(min-width: 1024px) 40vw, 92vw" />
+                </div>
+              ))}
+            </div>
+          </article>
         </div>
       </section>
     </Seite>
