@@ -92,8 +92,11 @@ export const firma = {
    * und die Seite nennt weder Innung noch E-CHECK.
    */
 
-  /** Firmenvideo der alten Seite. Die Datei liegt bisher nur auf dem alten Server. */
-  video: null as null | { src: string; poster: string },
+  /** Langer Firmenfilm vom YouTube-Kanal des Betriebs, dieselbe Datei wie auf der Bewerbungsseite. */
+  video: { datei: "/videos/firmenfilm-720.mp4", dauer: "6:25" },
+
+  /** Eigene Bewerbungsseite (Ordner karriere-seite/). Sobald sie ihre Domain hat, hier eintragen. */
+  bewerbungsseite: "https://mat-elektrotechnik-karriere.vercel.app",
 
   einzugsgebietZeile:
     "Elektro-Meisterbetrieb in Germering, tätig im Landkreis Fürstenfeldbruck und im Raum München.",

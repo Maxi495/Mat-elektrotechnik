@@ -32,7 +32,8 @@ export type WeiteresZeichen =
   | "lupe"
   | "minus"
   | "sprechblase"
-  | "stopp";
+  | "stopp"
+  | "abspielen";
 
 export type ZeichenArt = ZeichenName | WeiteresZeichen;
 
@@ -141,6 +142,7 @@ const zeichen: Record<ZeichenArt, ReactNode> = {
     <circle key="k" cx="12" cy="13.3" r="3.2" pathLength={1} />,
   ],
   haus: [L("M3.5 11.5L12 4l8.5 7.5"), L("M6 10v9.5h12V10")],
+  abspielen: [L("M8.5 5.5v13l10-6.5z")],
   extern: [L("M10 5H5v14h14v-5"), L("M14 5h5v5"), L("M19 5l-8 8")],
   siegel: [
     <circle key="k" cx="12" cy="9" r="5.5" pathLength={1} />,

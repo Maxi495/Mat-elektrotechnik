@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Gebiet, Vertrauensleiste } from "@/bausteine/Abschnitte";
+import { Film } from "@/bausteine/Film";
 import { Offen } from "@/bausteine/Fliesstext";
 import { Abschlussband, Abschnitt, Hakenliste, Seite, Seitenkopf, nr } from "@/bausteine/Geruest";
 import { Portraet } from "@/bausteine/Karten";
@@ -13,6 +14,7 @@ import { geschichte, werte } from "@/daten/unternehmen";
 import { seitenMeta } from "@/lib/seo";
 
 import teamHof from "@/bilder/team-fahrzeuge-hof.webp";
+import filmBild from "@/bilder/film/besprechung.jpg";
 import elmar from "@/bilder/elmar-2023-preisuebergabe.webp";
 
 export const metadata: Metadata = seitenMeta({
@@ -131,17 +133,12 @@ export default function UeberUns() {
 
       {/* 7. Firmenvideo */}
       <Abschnitt titel="Mat-Elektrotechnik im Film">
-        {firma.video ? (
-          <video className="video" controls preload="none" poster={firma.video.poster}>
-            <source src={firma.video.src} type="video/mp4" />
-          </video>
-        ) : (
-          <div className="videoplatz">
-            <p>
-              <Offen>Firmenvideo als Datei. Es liegt bisher nur auf dem alten Server</Offen>
-            </p>
-          </div>
-        )}
+        <Film
+          datei={firma.video.datei}
+          dauer={firma.video.dauer}
+          bild={filmBild}
+          name={`Firmenfilm über Mat-Elektrotechnik, ${firma.video.dauer} Minuten`}
+        />
       </Abschnitt>
 
       {/* 8. Zwei Wege am Ende */}

@@ -160,7 +160,8 @@ Im Kopf von `/leistungen/smart-home` steht ein gezeichnetes Haus mit drei Schalt
 | Schalter | Wirkung |
 |---|---|
 | `erreichbarkeit.bestaetigt` | `true` zeigt die Uhrzeiten auf der Seite, in der Meta-Beschreibung der Kontaktseite und in den strukturierten Daten |
-| `video` | Pfad zum Firmenvideo. Solange `null`, steht auf "Über uns" ein Platzhalter |
+| `video` | Firmenfilm unten auf "Über uns": Pfad und Dauer. Die Datei `public/videos/firmenfilm-720.mp4` ist dieselbe wie auf der Bewerbungsseite (`karriere-seite/werkzeuge/videos-holen.sh`) |
+| `bewerbungsseite` | Adresse der eigenen Bewerbungsseite, auf die "Karriere" verlinkt. Sobald sie ihre Domain hat, hier ändern |
 
 ## Vorschaubilder
 
@@ -203,6 +204,7 @@ Die Seite `/haus` zeigt alle neun Leistungen an einem Haus in 3D (Informationsar
 
 Eigene Bewerbungsseite mit eigener Domain, als eigene Next.js-App im Ordner `karriere-seite/` (seit 10.12.2026). Sie hat ein eigenes Vercel-Projekt, `mat-elektrotechnik-karriere`. Dort muss das Root Directory `karriere-seite` eingestellt sein. Jeder Push auf `main` baut beide Projekte.
 
+- **Auf der Hauptseite** zeigt `/karriere` seit 10.12.2026 nur noch den Link dorthin. Die drei Stellenseiten `/karriere/...` mit Bewerbungsformular gibt es weiter, sie sind von dort aus aber nicht mehr verlinkt.
 - **Befehle:** im Ordner `karriere-seite`: `npm install`, `npm run dev` (Port 4192), `npm run build`, `npm run start` (Port 4193). Die App ist in `tsconfig.json` und `eslint.config.mjs` der Hauptseite ausgenommen.
 - **Aufbau der Startseite** (Vorlage des Auftraggebers: komm-zu-kuhn.de): Kopfzeile mit Logo links, Auftakt mit Video, Auszeichnungen und Zertifikate, sechs Gründe, offene Stellen als Kacheln, Bewerbung in drei Schritten, der lange Film, rote Fußzeile.
 - **Auftakt:** Oben läuft stumm eine Bildfolge aus beiden Firmenfilmen (23 Sekunden, ohne eingeblendete Namen). Sie startet nur, wenn der Besucher Bewegung zulässt und nicht im Datensparmodus surft, sonst steht das Standbild. "Film ansehen" spielt an derselben Stelle den Kurzfilm mit Ton (`bausteine/Auftakt.tsx`).

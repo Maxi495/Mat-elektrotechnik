@@ -160,7 +160,7 @@ ${fragenZurAnfrage.map((f) => `Frage: ${f.frage}\nAntwort: ${lies(f.antwort)}`).
 /* ---------------------------------------------------------------- Karriere */
 
 const karriere = `## Karriere
-Seite: [Karriere](/karriere). Das Bewerbungsformular steht am Ende der Seite: Name und Telefon oder E-Mail genügen, ein Lebenslauf ist freiwillig. Bewerbungen ohne passende Stelle sind willkommen.
+Seite: [Karriere](/karriere). Sie führt zur eigenen Bewerbungsseite des Betriebs. Ein Lebenslauf ist freiwillig. Bewerbungen ohne passende Stelle sind willkommen.
 
 Offene Stellen:
 ${offeneStellen
