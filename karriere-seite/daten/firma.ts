@@ -6,6 +6,8 @@
 export const firma = {
   name: "Mat-Elektrotechnik GmbH",
   kurzname: "Mat-Elektrotechnik",
+  /** Slogan im Auftakt, zeilenweise. Vom Auftraggeber am 10.12.2026 diktiert, Wortlaut noch bestätigen lassen. */
+  slogan: ["Deine Zukunft", "beginnt durch MAT"],
 
   /**
    * Adresse der Hauptseite. Solange die Domain mat-elektrotechnik.de noch auf den alten Server zeigt,
@@ -33,19 +35,15 @@ export const firma = {
   mitarbeiter: 16,
   lehrlinge: 4,
 
-  auszeichnung: {
-    name: "Markenpreis ELMAR 2023",
-    text: "Ausgezeichnet in Kategorie 1 beim Markenforum der Elektrobranche am 7. Dezember 2023.",
-  },
+  auszeichnung: "Markenpreis ELMAR 2023",
 } as const;
 
-/** Die beiden Filme vom YouTube-Kanal des Betriebs. Dateien: werkzeuge/videos-holen.sh */
+/**
+ * Der Firmenfilm vom YouTube-Kanal des Betriebs und die stumme Bildfolge für den Auftakt.
+ * Dateien: werkzeuge/videos-holen.sh. Der Kurzfilm (kurzfilm-*.mp4) liegt noch im Ordner, ist seit 10.12.2026
+ * aber nicht mehr eingebaut.
+ */
 export const filme = {
-  kurz: {
-    dauer: "2:06",
-    gross: "/videos/kurzfilm-1080.mp4",
-    klein: "/videos/kurzfilm-720.mp4",
-  },
   lang: {
     dauer: "6:25",
     datei: "/videos/firmenfilm-720.mp4",

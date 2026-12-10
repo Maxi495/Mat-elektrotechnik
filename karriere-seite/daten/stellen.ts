@@ -1,12 +1,12 @@
 /**
- * Offene Stellen, Vorteile und Ablauf der Bewerbung.
+ * Offene Stellen.
  * Übernommen aus daten/stellen.ts der Hauptseite (Stand 10.12.2026). Die Inhalte stammen aus den
  * Stellenanzeigen der bisherigen Webseite. Gehalt, Arbeitszeit und Ansprechperson nennt sie nicht.
  */
 export interface Stelle {
   id: string;
   titel: string;
-  art: "Fachkraft" | "Meister" | "Ausbildung";
+  art: "Fachkraft" | "Meister" | "Ausbildung" | "Büro";
   kurz: string;
   einleitung: string;
   aufgaben: string[];
@@ -107,53 +107,21 @@ export const stellen: Stelle[] = [
     ],
     offen: true,
   },
+  {
+    // Vierte Stelle, Wunsch des Auftraggebers vom 10.12.2026. [OFFEN: Aufgaben, Anforderungen und Angebot vom Betrieb]
+    id: "buero",
+    titel: "Sachbearbeiter, Buchhalter oder Backoffice (m/w/d)",
+    art: "Büro",
+    kurz: "Verstärkung für unser Büro in Germering.",
+    einleitung: "",
+    aufgaben: [],
+    anforderungen: [],
+    angebot: [],
+    offen: true,
+  },
 ];
 
 export const offeneStellen = stellen.filter((s) => s.offen);
-
-/** Warum hier arbeiten: Vorteile aus den Stellenanzeigen der bisherigen Seite. */
-export const vorteile: { titel: string; text: string }[] = [
-  {
-    titel: "Alles wird gestellt",
-    text: "Arbeitskleidung, Werkzeug, Maschinen und Fahrzeug bekommen Sie von uns.",
-  },
-  {
-    titel: "Vergütung über dem Schnitt",
-    text: "Fachkräfte erhalten bei uns eine überdurchschnittliche Vergütung, Auszubildende eine Ausbildungsvergütung nach Tarif.",
-  },
-  {
-    titel: "Aufstieg im Betrieb",
-    text: "Vom Monteur zum Kundendienst-Obermonteur oder zum Projektleiter: Wer weiterkommen will, den fördern wir.",
-  },
-  {
-    titel: "Laufende Schulung",
-    text: "Unser Team arbeitet mit aktuellen Produkten und wird dafür laufend geschult.",
-  },
-  {
-    titel: "Projekte mit Abwechslung",
-    text: "Elektroinstallation, Photovoltaik, Smart Home, Blitzschutz, Antennentechnik: Kein Tag gleicht dem anderen.",
-  },
-  {
-    titel: "Kollegiales Team",
-    text: "Sie arbeiten in einem kollegialen, motivierten Team mit gutem Betriebsklima.",
-  },
-];
-
-/** Ablauf der Bewerbung in drei Schritten. */
-export const bewerbungsSchritte: { titel: string; text: string }[] = [
-  {
-    titel: "Bewerbung senden",
-    text: "Füllen Sie das kurze Formular aus. Ein Lebenslauf ist freiwillig.",
-  },
-  {
-    titel: "Kennenlernen",
-    text: "Wir melden uns bei Ihnen und vereinbaren ein Vorstellungsgespräch.",
-  },
-  {
-    titel: "Loslegen",
-    text: "Passt es für beide Seiten, klären wir den Einstieg.",
-  },
-];
 
 /** Zahl als Wort für Überschriften, wie auf der Hauptseite ("Drei offene Stellen"). */
 export function zahlwort(n: number): string {

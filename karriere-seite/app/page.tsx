@@ -6,23 +6,17 @@ import { Bewerbungsformular } from "@/bausteine/Bewerbungsformular";
 import { Film } from "@/bausteine/Film";
 import { Zeichen } from "@/bausteine/Zeichen";
 import { filme, firma } from "@/daten/firma";
-import { bewerbungsSchritte, offeneStellen, vorteile, zahlwort } from "@/daten/stellen";
+import { offeneStellen, zahlwort } from "@/daten/stellen";
 
 import besprechung from "@/bilder/film/besprechung.jpg";
 import elmar from "@/bilder/film/elmar-preis.jpg";
 import handgriff from "@/bilder/film/handgriff.jpg";
 import werkstatt from "@/bilder/film/werkstatt-nah.jpg";
 
-/** Sichtbarer Platzhalter für fehlende Inhalte, wie auf der Hauptseite. Suche im Code nach "Offen". */
-function Offen({ children }: { children: string }) {
-  return <mark className="offen">[OFFEN: {children}]</mark>;
-}
-
 /**
- * Startseite der Karriere-Seite. Grober Aufbau vom 10.12.2026 nach der Vorlage des Auftraggebers:
- * Video oben, Auszeichnungen, Gründe, Stellen, Bewerbung, langer Film ganz unten.
- * Das Bewerbungsformular steht seit 10.12.2026 abends. Eigene Stellenseiten und Zertifikate folgen,
- * bis dahin stehen sichtbare Platzhalter.
+ * Startseite der Karriere-Seite, schlichte Fassung nach den Wünschen des Auftraggebers vom 10.12.2026:
+ * Slogan über dem Film, Zertifikate, ein kurzer Text, zwei Bilder, vier Stellen, Bewerbung, langer Film.
+ * Der Grund ist überall dasselbe helle Grau. Angesprochen wird mit "du", passend zum Slogan.
  */
 export default function Startseite() {
   // Das Standbild des Auftakts ist das größte Bild im ersten Bildschirm und soll früh laden.
@@ -30,18 +24,8 @@ export default function Startseite() {
 
   return (
     <>
-      {/* 1. Auftakt: Bildfolge aus den Filmen, per Klick der Kurzfilm mit Ton */}
-      <Auftakt
-        zeilen={["Wir suchen", "Verstärkung"]}
-        vorspann="Elektroinstallateure, Projektleiter und Auszubildende: Kommen Sie in unser Team in Germering."
-        fakten={[
-          `Elektro-Meisterbetrieb seit ${firma.gegruendet}`,
-          `${firma.mitarbeiter} Mitarbeiter und ${firma.lehrlinge} Lehrlinge`,
-          `${firma.adresse.strasse}, ${firma.adresse.ort}`,
-        ]}
-        vorschau={filme.vorschau}
-        film={filme.kurz}
-      />
+      {/* 1. Slogan, dahinter die Bildfolge aus den Filmen */}
+      <Auftakt zeilen={firma.slogan} vorschau={filme.vorschau} />
 
       <div className="strecke">
         <div className="leitung" aria-hidden="true">
@@ -49,95 +33,94 @@ export default function Startseite() {
           <span className="leitung__strom" />
         </div>
 
-        {/* 2. Auszeichnungen und Zertifikate. Die Zertifikate liefert der Betrieb nach. */}
-        <section
-          className="abschnitt abschnitt--eng abschnitt--siegel"
-          id="auszeichnungen"
-          aria-labelledby="auszeichnungen-titel"
-        >
+        {/* 2. Auszeichnungen. [OFFEN: Zertifikate vom Betrieb, drei Plätze sind vorgesehen] */}
+        <section className="abschnitt abschnitt--siegel" id="auszeichnungen" aria-labelledby="auszeichnungen-titel">
           <span className="abschnitt__knoten" aria-hidden="true" />
-          <div className="rahmen">
-            <div className="abschnitt__kopf">
-              <h2 className="titel-3" id="auszeichnungen-titel">
-                Auszeichnungen und Zertifikate
-              </h2>
-            </div>
+          <div className="rahmen zweispalter">
+            <h2 className="titel-3" id="auszeichnungen-titel">
+              Auszeichnungen und Zertifikate
+            </h2>
             <ul className="siegelreihe">
-              <li className="siegel siegel--echt">
-                <div className="siegel__bild">
+              <li className="siegel">
+                <div className="siegel__feld">
                   <Image
                     src={elmar}
                     alt="Preis ELMAR 2023: Kupferwürfel auf einem Sockel aus Beton"
                     fill
-                    sizes="88px"
+                    sizes="(min-width: 900px) 170px, 44vw"
                   />
                 </div>
-                <div>
-                  <p className="siegel__name">{firma.auszeichnung.name}</p>
-                  <p className="klein">{firma.auszeichnung.text}</p>
-                </div>
+                <p>{firma.auszeichnung}</p>
               </li>
               {[1, 2, 3].map((n) => (
                 <li className="siegel siegel--offen" key={n}>
-                  <Zeichen name="siegel" />
-                  <span>Zertifikat</span>
+                  <div className="siegel__feld">
+                    <Zeichen name="siegel" groesse="gross" />
+                  </div>
+                  <p>Zertifikat folgt</p>
                 </li>
               ))}
             </ul>
-            <p className="klein">
-              <Offen>Zertifikate vom Betrieb, drei Plätze sind vorgesehen</Offen>
-            </p>
           </div>
         </section>
 
-        {/* 3. Warum hier arbeiten */}
-        <section className="abschnitt abschnitt--nebel" id="gruende" aria-labelledby="gruende-titel">
+        {/* 3. Wer wir sind, in einem kurzen Text. Der Inhalt sind die Vorteile aus den Stellenanzeigen. */}
+        <section className="abschnitt abschnitt--ohne-oben abschnitt--ueber" aria-labelledby="ueber-titel">
           <span className="abschnitt__knoten" aria-hidden="true" />
-          <div className="rahmen">
-            <div className="gruende">
-              <div className="abschnitt__kopf">
-                <h2 id="gruende-titel">{zahlwort(vorteile.length)} Gründe, bei uns zu arbeiten</h2>
-                <p className="vorspann">
-                  Wir wachsen und suchen Menschen, die Elektrotechnik können und Freude am Kundenkontakt
-                  haben.
-                </p>
-              </div>
-              <ul className="aussagen">
-                {vorteile.map((v) => (
-                  <li key={v.titel}>
-                    <h3>{v.titel}</h3>
-                    <p>{v.text}</p>
-                  </li>
-                ))}
-              </ul>
+          <div className="rahmen zweispalter">
+            <h2 className="ueber__name" id="ueber-titel" aria-label={firma.kurzname}>
+              <span>MAT</span>
+              <span>Elektro-</span>
+              <span>technik</span>
+            </h2>
+            <div className="ueber__text">
+              <p>
+                Wir sind ein Elektro-Meisterbetrieb in {firma.adresse.ort}, gegründet {firma.gegruendet}, heute mit{" "}
+                {firma.mitarbeiter} Mitarbeitern und {firma.lehrlinge} Lehrlingen. Von der Elektroinstallation über
+                Photovoltaik bis Smart Home: Kein Tag gleicht dem anderen.
+              </p>
+              <p>
+                Kleidung, Werkzeug, Maschinen und Fahrzeug stellen wir. Fachkräfte verdienen überdurchschnittlich,
+                Auszubildende nach Tarif. Wir schulen dich laufend und fördern dich, bis zum Obermonteur oder
+                Projektleiter. Dazu kommt ein kollegiales Team mit gutem Betriebsklima.
+              </p>
             </div>
+          </div>
+        </section>
+
+        {/* 4. Zwei Bilder aus der Werkstatt */}
+        <section className="abschnitt abschnitt--ohne-oben" aria-label="Einblick in unsere Werkstatt">
+          <div className="rahmen">
             <div className="bildpaar">
-              <div className="bildrahmen">
+              <div className="bildrahmen bildpaar__gross">
                 <Image
                   src={werkstatt}
                   alt="Drei Kollegen von Mat-Elektrotechnik arbeiten in der Werkstatt an einer Übungswand mit Sicherungen"
                   fill
-                  sizes="(min-width: 768px) 55vw, 92vw"
+                  sizes="(min-width: 768px) 70vw, 92vw"
                 />
               </div>
-              <div className="bildrahmen">
+              <div className="bildrahmen bildpaar__klein">
                 <Image
                   src={handgriff}
                   alt="Hände schließen eine Leitung an einer Dose auf der Übungswand an"
                   fill
-                  sizes="(min-width: 768px) 38vw, 92vw"
+                  sizes="(min-width: 768px) 38vw, 60vw"
                 />
               </div>
             </div>
           </div>
         </section>
 
-        {/* 4. Offene Stellen. Eigene Stellenseiten folgen. Bis dahin führen die Kacheln zum Formular und wählen dort ihre Stelle vor. */}
-        <section className="abschnitt" id="stellen" aria-labelledby="stellen-titel">
+        {/* 5. Offene Stellen. Die Kacheln führen zum Formular und wählen dort ihre Stelle vor. */}
+        <section className="abschnitt abschnitt--ohne-oben" id="stellen" aria-labelledby="stellen-titel">
           <span className="abschnitt__knoten" aria-hidden="true" />
           <div className="rahmen">
             <div className="abschnitt__kopf">
-              <h2 id="stellen-titel">{zahlwort(offeneStellen.length)} offene Stellen in Germering</h2>
+              <h2 id="stellen-titel">Komm zu MAT als</h2>
+              <p className="vorspann">
+                {zahlwort(offeneStellen.length)} offene Stellen in {firma.adresse.ort}
+              </p>
             </div>
             <ul className="stellen">
               {offeneStellen.map((s) => (
@@ -145,108 +128,46 @@ export default function Startseite() {
                   <a className="stelle" href="#bewerbung" data-stelle={s.id}>
                     <h3 className="stelle__titel">{s.titel}</h3>
                     <p className="stelle__kurz">{s.kurz}</p>
-                    <span className="stelle__fuss">
-                      <span className="marke">{s.art}</span>
-                      <span className="stelle__pfeil">
-                        <Zeichen name="pfeil" />
-                      </span>
+                    <span className="stelle__pfeil">
+                      <Zeichen name="pfeil" />
                     </span>
                   </a>
                 </li>
               ))}
-              <li>
-                <a className="stelle stelle--frei" href="#bewerbung" data-stelle="initiativ">
-                  <h3 className="stelle__titel">Keine passende Stelle dabei?</h3>
-                  <p className="stelle__kurz">
-                    Bewerben Sie sich trotzdem. Name und eine Telefonnummer oder E‑Mail-Adresse genügen.
-                  </p>
-                  <span className="stelle__fuss">
-                    <span className="marke">Initiativbewerbung</span>
-                    <span className="stelle__pfeil">
-                      <Zeichen name="pfeil" />
-                    </span>
-                  </span>
-                </a>
-              </li>
             </ul>
           </div>
         </section>
 
-        {/* 5. Bewerbung: Ablauf in drei Schritten und das Formular */}
-        <section className="abschnitt abschnitt--nebel" id="bewerbung" aria-labelledby="bewerbung-titel">
+        {/* 6. Bewerbung */}
+        <section className="abschnitt abschnitt--ohne-oben" id="bewerbung" aria-labelledby="bewerbung-titel">
           <span className="abschnitt__knoten" aria-hidden="true" />
           <div className="rahmen">
-            <div className="abschnitt__kopf">
-              <h2 id="bewerbung-titel">In drei Schritten zum neuen Arbeitsplatz</h2>
-            </div>
             <div className="bewerbung">
-              <div className="bewerbung__ablauf">
-                <ol className="schritte">
-                  {bewerbungsSchritte.map((s, i) => (
-                    <li className="schritt" key={s.titel}>
-                      <span className="schritt__ziffer" aria-hidden="true">
-                        {i + 1}
-                      </span>
-                      <h3>{s.titel}</h3>
-                      <p>{s.text}</p>
-                    </li>
-                  ))}
-                </ol>
-                <p className="telefonzeile">
-                  Fragen vorab?
-                  <a href={firma.telefon.href}>
-                    <Zeichen name="telefon" />
-                    <span className="ziffern">{firma.telefon.anzeige}</span>
-                  </a>
-                </p>
-              </div>
-              <div className="karte karte--formular">
-                <h3>Ihre Bewerbung</h3>
-                <p>
-                  Name und eine Telefonnummer oder E‑Mail-Adresse genügen. Den Rest klären wir im Gespräch.
-                </p>
-                <Bewerbungsformular
-                  auswahl={offeneStellen.map((s) => ({ id: s.id, name: s.titel }))}
-                  datenschutz={`${firma.hauptseite}/datenschutz`}
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 6. Der lange Film, ganz unten */}
-        <section className="abschnitt abschnitt--ende" id="film" aria-labelledby="film-titel">
-          <span className="abschnitt__knoten" aria-hidden="true" />
-          <div className="rahmen">
-            <div className="abschnitt__kopf">
-              <h2 id="film-titel">Mat-Elektrotechnik im Film</h2>
-              <p className="vorspann">
-                In gut sechs Minuten erzählen Geschäftsführer, Kollegen und ein Auszubildender, wie bei uns
-                gearbeitet wird.
-              </p>
-            </div>
-            <Film
-              datei={filme.lang.datei}
-              dauer={filme.lang.dauer}
-              bild={besprechung}
-              name={`Firmenfilm über Mat-Elektrotechnik, ${filme.lang.dauer} Minuten`}
-            />
-            <div className="schluss">
+              <h2 id="bewerbung-titel">Jetzt bewerben</h2>
+              <Bewerbungsformular
+                auswahl={offeneStellen.map((s) => ({ id: s.id, name: s.titel }))}
+                datenschutz={`${firma.hauptseite}/datenschutz`}
+              />
               <p className="telefonzeile">
-                Lieber gleich sprechen?
+                Fragen vorab?
                 <a href={firma.telefon.href}>
                   <Zeichen name="telefon" />
                   <span className="ziffern">{firma.telefon.anzeige}</span>
                 </a>
               </p>
-              <a className="knopf knopf--haupt" href="#bewerbung">
-                <Zeichen name="stecker" className="knopf__stecker" />
-                <span className="knopf__text">Jetzt bewerben</span>
-              </a>
             </div>
           </div>
         </section>
       </div>
+
+      {/* 7. Der lange Film, über die ganze Breite */}
+      <Film
+        datei={filme.lang.datei}
+        dauer={filme.lang.dauer}
+        bild={besprechung}
+        titel="Wir stellen uns vor"
+        name={`Firmenfilm über Mat-Elektrotechnik, ${filme.lang.dauer} Minuten`}
+      />
     </>
   );
 }

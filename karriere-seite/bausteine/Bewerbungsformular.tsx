@@ -8,30 +8,43 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type DragEvent,
+  useTransition,
   type FormEvent,
   type ReactNode,
 } from "react";
 
 import { sendeBewerbung, type FormularStand } from "@/app/aktionen";
+import {
+  erfahrungen,
+  istEmail,
+  istTelefon,
+  MAX_DATEIEN,
+  MAX_GESAMT,
+  MAX_GESAMT_TEXT,
+  unterlagen,
+  type UnterlageId,
+} from "@/daten/bewerbung";
+import { firma } from "@/daten/firma";
 
 import { Zeichen } from "./Zeichen";
 
 /**
- * Kurzes Bewerbungsformular, nach dem Bewerbungsformular der Hauptseite (bausteine/Anfrageformular.tsx dort):
- * Stelle wählen, Name, Telefon oder E-Mail. Nachricht und Lebenslauf sind freiwillig.
+ * Bewerbungsformular: Stelle wählen, Angaben zur Person, Berufserfahrung, Unterlagen hochladen.
+ * Pflicht sind Stelle, Name, Telefon oder E-Mail und die Einwilligung.
  *
  * Ohne Skript schickt der Browser das Formular ab, die Server-Funktion prüft und leitet zur Seite /danke.
- * Mit Skript prüfen wir schon vor dem Absenden, der Knopf zeigt einen Ladekreis, die Bestätigung erscheint
- * an Ort und Stelle. Eine Stellen-Kachel der Seite (Link mit data-stelle) wählt ihre Stelle hier vor.
+ * Mit Skript prüfen wir schon vor dem Absenden, gewählte Dateien stehen mit Namen da und lassen sich wieder
+ * entfernen, und die Bestätigung erscheint an Ort und Stelle. Eine Stellen-Kachel der Seite (Link mit data-stelle)
+ * wählt ihre Stelle hier vor.
  */
 
 type Auswahl = { id: string; name: string };
+type Dateien = Record<UnterlageId, File[]>;
 
 const anfang: FormularStand = { status: "bereit" };
-
-const istEmail = (wert: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(wert);
-const istTelefon = (wert: string) => wert.replace(/[^\d]/g, "").length >= 6;
+const keineDateien: Dateien = { lebenslauf: [], anschreiben: [], zeugnisse: [] };
+const ERLAUBT = ".pdf,.doc,.docx,.odt,image/*";
+const erlaubt = (datei: File) => datei.type.startsWith("image/") || /\.(pdf|docx?|odt|heic|heif)$/i.test(datei.name);
 
 /** Fokus auf das erste markierte Feld. */
 function fokusAufFehler(form: HTMLFormElement | null) {
@@ -40,17 +53,17 @@ function fokusAufFehler(form: HTMLFormElement | null) {
     ?.focus();
 }
 
-/** Große Handyfotos (zum Beispiel ein abfotografierter Lebenslauf) vor dem Hochladen verkleinern. */
+/** Große Handyfotos (zum Beispiel ein abfotografiertes Zeugnis) vor dem Hochladen verkleinern. */
 async function verkleinere(datei: File): Promise<File> {
-  if (!datei.type.startsWith("image/") || datei.size < 1.2 * 1024 * 1024) return datei;
+  if (!datei.type.startsWith("image/") || datei.size < 700 * 1024) return datei;
   try {
     const bild = await createImageBitmap(datei);
-    const faktor = Math.min(1, 2000 / Math.max(bild.width, bild.height));
+    const faktor = Math.min(1, 1800 / Math.max(bild.width, bild.height));
     const flaeche = document.createElement("canvas");
     flaeche.width = Math.round(bild.width * faktor);
     flaeche.height = Math.round(bild.height * faktor);
     flaeche.getContext("2d")?.drawImage(bild, 0, 0, flaeche.width, flaeche.height);
-    const blob = await new Promise<Blob | null>((fertig) => flaeche.toBlob(fertig, "image/jpeg", 0.82));
+    const blob = await new Promise<Blob | null>((fertig) => flaeche.toBlob(fertig, "image/jpeg", 0.8));
     if (!blob || blob.size >= datei.size) return datei;
     return new File([blob], datei.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
   } catch {
@@ -59,16 +72,12 @@ async function verkleinere(datei: File): Promise<File> {
 }
 
 function Meldung({ id, text }: { id: string; text?: string }) {
-  return (
+  return text ? (
     <p className="feld__fehler" id={id}>
-      {text ? (
-        <>
-          <Zeichen name="warnung" />
-          <span>{text}</span>
-        </>
-      ) : null}
+      <Zeichen name="warnung" />
+      <span>{text}</span>
     </p>
-  );
+  ) : null;
 }
 
 function Feld({
@@ -78,11 +87,9 @@ function Feld({
   art = "text",
   mehrzeilig,
   pflicht,
-  zusatz,
   markiert,
   vorgabe,
   fehler,
-  gueltig,
   autoComplete,
   beschriebenVon,
   onEingabe,
@@ -93,17 +100,14 @@ function Feld({
   art?: "text" | "tel" | "email";
   mehrzeilig?: boolean;
   pflicht?: boolean;
-  /** Zusatz hinter der Beschriftung. Standard bei freiwilligen Feldern: "(freiwillig)". */
-  zusatz?: string;
   /** Rot umrandet, ohne eigene Meldung: Die Meldung steht dann unter der Feldgruppe. */
   markiert?: boolean;
   vorgabe?: string;
   fehler?: string;
-  gueltig?: boolean;
   autoComplete?: string;
   /** id einer Meldung außerhalb des Felds, die für dieses Feld mitgilt. */
   beschriebenVon?: string;
-  onEingabe: (name: string, wert: string) => void;
+  onEingabe: (name: string) => void;
 }) {
   const gemeinsam = {
     id,
@@ -116,36 +120,93 @@ function Feld({
     "aria-describedby":
       [fehler ? `${id}-fehler` : "", beschriebenVon ?? ""].filter(Boolean).join(" ") || undefined,
     autoComplete,
+    onChange: () => onEingabe(name),
   };
   return (
     <div
       className={`feld${mehrzeilig ? " feld--text" : ""}`}
       data-fehler={fehler ? "true" : undefined}
       data-markiert={markiert ? "true" : undefined}
-      data-gueltig={gueltig && !fehler && !markiert ? "true" : undefined}
     >
-      {/* Eigener Rahmen für Eingabe, Beschriftung, Linie und Haken: Meldungen darunter verschieben nichts davon. */}
       <div className="feld__rahmen">
         {mehrzeilig ? (
-          <textarea {...gemeinsam} rows={4} onChange={(e) => onEingabe(name, e.target.value)} />
+          <textarea {...gemeinsam} rows={4} />
         ) : (
-          <input
-            {...gemeinsam}
-            type={art}
-            inputMode={art === "text" ? undefined : art}
-            onChange={(e) => onEingabe(name, e.target.value)}
-          />
+          <input {...gemeinsam} type={art} inputMode={art === "text" ? undefined : art} />
         )}
         <label className="feld__beschriftung" htmlFor={id}>
           {beschriftung}
-          {zusatz ?? (pflicht ? "" : " (freiwillig)")}
+          {pflicht ? <span aria-hidden="true"> *</span> : null}
         </label>
         <span className="feld__linie" aria-hidden="true" />
-        <svg className="feld__haken zeichen" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} />
-        </svg>
       </div>
       <Meldung id={`${id}-fehler`} text={fehler} />
+    </div>
+  );
+}
+
+/** Ein Feld zum Hochladen: antippen oder Dateien daraufziehen. Das Dateifeld des Browsers liegt unsichtbar darüber. */
+function Unterlage({
+  id,
+  feld,
+  name,
+  mehrere,
+  dateien,
+  fehlerId,
+  onWahl,
+  onWeg,
+}: {
+  id: string;
+  feld: UnterlageId;
+  name: string;
+  mehrere: boolean;
+  dateien: File[];
+  fehlerId?: string;
+  onWahl: (feld: UnterlageId, neu: File[]) => void;
+  onWeg: (feld: UnterlageId, datei: File) => void;
+}) {
+  const [ziehen, setZiehen] = useState(false);
+  const voll = dateien.length > 0;
+  return (
+    <div className="unterlage" data-voll={voll ? "true" : undefined} data-ziehen={ziehen ? "true" : undefined}>
+      <label className="unterlage__wahl">
+        <input
+          id={id}
+          type="file"
+          name={feld}
+          accept={ERLAUBT}
+          multiple={mehrere}
+          aria-invalid={fehlerId ? true : undefined}
+          aria-describedby={fehlerId}
+          onDragEnter={() => setZiehen(true)}
+          onDragLeave={() => setZiehen(false)}
+          onDrop={() => setZiehen(false)}
+          onChange={(e) => {
+            const gewaehlt = Array.from(e.currentTarget.files ?? []);
+            // Leeren, damit sich dieselbe Datei nach dem Entfernen noch einmal wählen lässt.
+            e.currentTarget.value = "";
+            if (gewaehlt.length > 0) onWahl(feld, gewaehlt);
+          }}
+        />
+        <Zeichen name={voll ? "haken" : "hochladen"} />
+        <span className="unterlage__name">{name}</span>
+        <span className="unterlage__hinweis">
+          {!voll ? "Hochladen" : mehrere ? "Weitere hochladen" : "Andere Datei wählen"}
+        </span>
+      </label>
+      {voll ? (
+        <ul className="unterlage__liste">
+          {dateien.map((d) => (
+            <li key={`${d.name}-${d.size}-${d.lastModified}`}>
+              <span>{d.name}</span>
+              <button type="button" onClick={() => onWeg(feld, d)}>
+                <span className="nur-vorlesen">{d.name} entfernen</span>
+                <Zeichen name="kreuz" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }
@@ -165,28 +226,31 @@ export function Bewerbungsformular(eigenschaften: Eigenschaften) {
 }
 
 function Formular({ auswahl, datenschutz, neuBeginnen }: Eigenschaften & { neuBeginnen: () => void }) {
-  const [stand, aktion, laeuft] = useActionState(sendeBewerbung, anfang);
+  // Ohne Skript schickt der Browser das Formular über diese Aktion ab.
+  const [ohneSkript, aktion] = useActionState(sendeBewerbung, anfang);
+  // Mit Skript senden wir selbst: Dann bleiben Eingaben und Dateien nach einer Fehlermeldung stehen.
+  const [antwort, setAntwort] = useState<FormularStand | null>(null);
+  const [laeuft, starte] = useTransition();
   const [eigeneFehler, setEigeneFehler] = useState<Record<string, string>>({});
-  const [gueltig, setGueltig] = useState<Record<string, boolean>>({});
-  const [ziehen, setZiehen] = useState(false);
+  const [dateien, setDateien] = useState<Dateien>(keineDateien);
   // Im Browser true, beim Vorab-Rendern false: So bleibt die Prüfung des Browsers ohne Skript erhalten.
   const mitSkript = useSyncExternalStore(
     () => () => {},
     () => true,
     () => false,
   );
-  const fertig = stand.status === "gesendet";
   const formular = useRef<HTMLFormElement>(null);
   const bestaetigung = useRef<HTMLDivElement>(null);
   const id = useId();
 
+  const stand = antwort ?? ohneSkript;
+  const fertig = stand.status === "gesendet";
   const fehler: Record<string, string> = {
     ...(stand.status === "fehler" ? stand.fehler : {}),
     ...eigeneFehler,
   };
   const werte = stand.werte ?? {};
-  // Wie viele Angaben nach der Prüfung im Browser noch fehlen. Die Zahl sinkt, während man sie nachträgt.
-  const fehlt = Object.keys(eigeneFehler).length;
+  const anzahlFehler = Object.keys(fehler).length;
 
   // Nach einem Fehler vom Server zum ersten markierten Feld springen, nach dem Versand zur Bestätigung.
   useEffect(() => {
@@ -195,9 +259,17 @@ function Formular({ auswahl, datenschutz, neuBeginnen }: Eigenschaften & { neuBe
       const feld = bestaetigung.current;
       feld?.focus({ preventScroll: true });
       // Die Bestätigung ist viel niedriger als das Formular. Ohne diesen Schritt stünde danach der nächste Abschnitt im Bild.
-      feld?.scrollIntoView({ block: "center" });
+      feld?.scrollIntoView({ block: "center", behavior: "instant" });
     }
   }, [stand]);
+
+  /** Eine Angabe hat sich geändert: Ihre Meldung verschwindet. */
+  const erledigt = useCallback((...namen: string[]) => {
+    const ohne = (f: Record<string, string> | undefined) =>
+      f && namen.some((n) => n in f) ? Object.fromEntries(Object.entries(f).filter(([n]) => !namen.includes(n))) : f;
+    setEigeneFehler((f) => ohne(f) ?? f);
+    setAntwort((a) => (a?.fehler && ohne(a.fehler) !== a.fehler ? { status: "bereit" } : a));
+  }, []);
 
   // Eine Stellen-Kachel der Seite wählt ihre Stelle im Formular vor.
   useEffect(() => {
@@ -208,124 +280,103 @@ function Formular({ auswahl, datenschutz, neuBeginnen }: Eigenschaften & { neuBe
       for (const feld of formular.current?.querySelectorAll<HTMLInputElement>('input[name="stelle"]') ?? []) {
         feld.checked = feld.value === wahl;
       }
+      erledigt("stelle");
     };
     document.addEventListener("click", klick);
     return () => document.removeEventListener("click", klick);
-  }, []);
+  }, [erledigt]);
 
-  function eingabe(name: string, wert: string) {
-    const w = wert.trim();
-    const ok =
-      name === "email" ? istEmail(w) : name === "telefon" ? istTelefon(w) : name === "nachricht" ? w.length > 0 : w.length >= 2;
-    setGueltig((g) => (g[name] === ok ? g : { ...g, [name]: ok }));
-    if (eigeneFehler[name] || eigeneFehler.kontakt) {
-      setEigeneFehler((f) => {
-        const neu = { ...f };
-        delete neu[name];
-        if (name === "telefon" || name === "email") delete neu.kontakt;
-        return neu;
+  const eingabe = useCallback(
+    (name: string) => (name === "telefon" || name === "email" ? erledigt("telefon", "email", "kontakt") : erledigt(name)),
+    [erledigt],
+  );
+
+  async function dateiWahl(feld: UnterlageId, gewaehlt: File[]) {
+    const passend = gewaehlt.filter(erlaubt);
+    const mehrere = unterlagen.find((u) => u.id === feld)?.mehrere ?? false;
+    const neu = await Promise.all((mehrere ? passend : passend.slice(0, 1)).map(verkleinere));
+    if (neu.length > 0) {
+      setDateien((d) => {
+        const bisher = mehrere ? d[feld].filter((a) => !neu.some((n) => n.name === a.name)) : [];
+        return { ...d, [feld]: [...bisher, ...neu] };
       });
     }
+    if (passend.length < gewaehlt.length) {
+      setEigeneFehler((f) => ({ ...f, unterlagen: "Dieses Dateiformat können wir nicht annehmen. Bitte nimm PDF, Word oder ein Foto." }));
+    } else {
+      erledigt("unterlagen");
+    }
   }
+
+  function dateiWeg(feld: UnterlageId, datei: File) {
+    setDateien((d) => ({ ...d, [feld]: d[feld].filter((a) => a !== datei) }));
+    erledigt("unterlagen");
+  }
+
+  const alleDateien = Object.values(dateien).flat();
+  const zuViel =
+    alleDateien.length > MAX_DATEIEN
+      ? `Bitte wähle höchstens ${MAX_DATEIEN} Dateien aus.`
+      : alleDateien.reduce((summe, d) => summe + d.size, 0) > MAX_GESAMT
+        ? `Deine Dateien sind zusammen größer als ${MAX_GESAMT_TEXT}. Bitte verkleinere sie oder schick sie an ${firma.email}.`
+        : undefined;
+  const dateiFehler = zuViel ?? fehler.unterlagen;
 
   /** Alle Angaben prüfen. Gibt die Meldungen je Feld zurück, leer heißt: alles in Ordnung. */
   function findeFehler(daten: FormData) {
     const wert = (feld: string) => String(daten.get(feld) ?? "").trim();
     const neu: Record<string, string> = {};
-    if (wert("name").length < 2) neu.name = "Bitte nennen Sie uns Ihren Namen.";
+    if (!wert("stelle")) neu.stelle = "Bitte wähle eine Stelle aus.";
+    if (wert("vorname").length < 2) neu.vorname = "Bitte gib deinen Vornamen an.";
+    if (wert("nachname").length < 2) neu.nachname = "Bitte gib deinen Nachnamen an.";
     if (!wert("telefon") && !wert("email")) {
-      neu.kontakt = "Bitte geben Sie eine Telefonnummer oder E‑Mail-Adresse an, damit wir Sie erreichen.";
+      neu.kontakt = "Bitte gib eine Telefonnummer oder E‑Mail-Adresse an, damit wir dich erreichen.";
     } else {
-      if (wert("telefon") && !istTelefon(wert("telefon"))) neu.telefon = "Bitte prüfen Sie die Telefonnummer.";
+      if (wert("telefon") && !istTelefon(wert("telefon"))) neu.telefon = "Bitte prüfe die Telefonnummer.";
       if (wert("email") && !istEmail(wert("email"))) {
-        neu.email = "Bitte prüfen Sie die E‑Mail-Adresse, zum Beispiel name@beispiel.de.";
+        neu.email = "Bitte prüfe die E‑Mail-Adresse, zum Beispiel name@beispiel.de.";
       }
     }
-    if (daten.get("einwilligung") !== "ja") {
-      neu.einwilligung = "Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.";
-    }
-    // Eine zu große Datei bleibt als Fehler stehen, bis eine andere gewählt ist.
-    if (eigeneFehler.lebenslauf) neu.lebenslauf = eigeneFehler.lebenslauf;
+    if (zuViel) neu.unterlagen = zuViel;
+    if (daten.get("einwilligung") !== "ja") neu.einwilligung = "Bitte stimme der Verarbeitung deiner Angaben zu.";
     return neu;
   }
 
-  function pruefe(e: FormEvent<HTMLFormElement>) {
-    const neu = findeFehler(new FormData(e.currentTarget));
+  function absenden(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (laeuft) return;
+    const daten = new FormData(e.currentTarget);
+    for (const { id: feld } of unterlagen) {
+      daten.delete(feld);
+      for (const datei of dateien[feld]) daten.append(feld, datei);
+    }
+    const neu = findeFehler(daten);
     setEigeneFehler(neu);
+    setAntwort(null);
     if (Object.keys(neu).length > 0) {
-      e.preventDefault();
       requestAnimationFrame(() => fokusAufFehler(formular.current));
-    }
-  }
-
-  async function dateiGewaehlt(feld: HTMLInputElement) {
-    const datei = feld.files?.[0];
-    if (!datei) {
-      setEigeneFehler((f) => {
-        if (!f.lebenslauf) return f;
-        const neu = { ...f };
-        delete neu.lebenslauf;
-        return neu;
-      });
       return;
     }
-    const klein = await verkleinere(datei);
-    if (klein !== datei) {
-      const ablage = new DataTransfer();
-      ablage.items.add(klein);
-      feld.files = ablage.files;
-    }
-    setEigeneFehler((f) => {
-      const neu = { ...f };
-      delete neu.lebenslauf;
-      if (klein.size > 3.5 * 1024 * 1024) {
-        neu.lebenslauf = "Die Datei ist größer als 3,5 MB. Bitte wählen Sie eine kleinere Datei.";
+    starte(async () => {
+      let ergebnis: FormularStand;
+      try {
+        ergebnis = await sendeBewerbung(anfang, daten);
+      } catch {
+        ergebnis = {
+          status: "fehler",
+          meldung: `Das hat nicht geklappt. Bitte prüfe deine Verbindung und versuch es noch einmal, oder ruf uns an: ${firma.telefon.anzeige}.`,
+        };
       }
-      return neu;
+      starte(() => setAntwort(ergebnis));
     });
-  }
-
-  // Datei hineinziehen: Das ganze Dateifeld nimmt eine Datei an, die man mit der Maus darauf ablegt.
-  const ziehtDatei = (e: DragEvent<HTMLDivElement>) => Array.from(e.dataTransfer.types).includes("Files");
-  const passendeDatei = (datei: File) => datei.type.startsWith("image/") || /\.(pdf|docx?|odt)$/i.test(datei.name);
-
-  function ueberDateifeld(e: DragEvent<HTMLDivElement>) {
-    if (!ziehtDatei(e)) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "copy";
-    if (!ziehen) setZiehen(true);
-  }
-
-  function vomDateifeldWeg(e: DragEvent<HTMLDivElement>) {
-    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setZiehen(false);
-  }
-
-  function aufDateifeldAbgelegt(e: DragEvent<HTMLDivElement>) {
-    if (!ziehtDatei(e)) return;
-    e.preventDefault();
-    setZiehen(false);
-    const datei = e.dataTransfer.files[0];
-    const feld = e.currentTarget.querySelector<HTMLInputElement>('input[type="file"]');
-    if (!datei || !feld) return;
-    if (!passendeDatei(datei)) {
-      setEigeneFehler((f) => ({
-        ...f,
-        lebenslauf: "Dieses Dateiformat können wir nicht annehmen. Bitte eine PDF-, Word-Datei oder ein Foto.",
-      }));
-      return;
-    }
-    const ablage = new DataTransfer();
-    ablage.items.add(datei);
-    feld.files = ablage.files;
-    void dateiGewaehlt(feld);
   }
 
   if (fertig) {
     return (
       <div className="formular__erfolg" ref={bestaetigung} role="status" tabIndex={-1}>
         <Zeichen name="haken" groesse="gross" />
-        <h3>Ihre Bewerbung ist angekommen</h3>
-        <p>Wir melden uns bei Ihnen.</p>
+        <h3>Deine Bewerbung ist angekommen</h3>
+        <p>Wir melden uns bei dir.</p>
         <p>
           <button type="button" className="textlink" onClick={neuBeginnen}>
             Weitere Bewerbung senden
@@ -335,24 +386,19 @@ function Formular({ auswahl, datenschutz, neuBeginnen }: Eigenschaften & { neuBe
     );
   }
 
-  const gewaehlt = werte.stelle ?? "";
   const kontaktBezug = fehler.kontakt ? `${id}-kontakt-fehler` : `${id}-kontakt-hinweis`;
   let status: ReactNode = null;
-  if (fehlt > 0) {
+  if (anzahlFehler > 0 || (stand.status === "fehler" && stand.meldung)) {
     status = (
       <>
         <Zeichen name="warnung" />
         <span>
-          {fehlt === 1 ? "Es fehlt noch eine Angabe." : `Es fehlen noch ${fehlt} Angaben.`} Die Stellen sind
-          markiert.
+          {anzahlFehler === 0
+            ? stand.meldung
+            : anzahlFehler === 1
+              ? "Eine Angabe fehlt noch oder stimmt nicht. Sie ist markiert."
+              : `${anzahlFehler} Angaben fehlen noch oder stimmen nicht. Sie sind markiert.`}
         </span>
-      </>
-    );
-  } else if (stand.status === "fehler" && stand.meldung) {
-    status = (
-      <>
-        <Zeichen name="warnung" />
-        <span>{stand.meldung}</span>
       </>
     );
   }
@@ -362,58 +408,69 @@ function Formular({ auswahl, datenschutz, neuBeginnen }: Eigenschaften & { neuBe
       className="formular"
       ref={formular}
       action={aktion}
-      onSubmit={pruefe}
+      onSubmit={absenden}
       noValidate={mitSkript}
-      aria-label="Bewerbung"
+      data-skript={mitSkript ? "ja" : "nein"}
+      aria-labelledby="bewerbung-titel"
     >
       <input type="hidden" name="mit_skript" value={mitSkript ? "1" : "0"} />
 
-      <fieldset className="formular__gruppe">
-        <legend>Für welche Stelle?</legend>
-        <div className="marken-wahl">
-          {[...auswahl, { id: "initiativ", name: "Keine bestimmte" }].map((a) => (
-            <label className="wahlmarke" key={a.id}>
+      <fieldset
+        className="formular__gruppe"
+        data-fehler={fehler.stelle ? "true" : undefined}
+        aria-describedby={fehler.stelle ? `${id}-stelle-fehler` : undefined}
+      >
+        <legend>Als was möchtest du dich bewerben?</legend>
+        <div className="stellenwahl">
+          {auswahl.map((a) => (
+            <label className="wahlkachel" key={a.id}>
               <input
                 type="radio"
                 name="stelle"
                 value={a.id}
-                defaultChecked={gewaehlt ? gewaehlt === a.id : a.id === "initiativ"}
+                required
+                defaultChecked={werte.stelle === a.id}
+                onChange={() => erledigt("stelle")}
               />
-              <span className="marke">
-                <Zeichen name="haken" />
-                {a.name}
-              </span>
+              <span className="wahlkachel__punkt" aria-hidden="true" />
+              <span>{a.name}</span>
             </label>
           ))}
         </div>
+        <Meldung id={`${id}-stelle-fehler`} text={fehler.stelle} />
       </fieldset>
 
-      <Feld
-        id={`${id}-name`}
-        name="name"
-        beschriftung="Name"
-        pflicht
-        vorgabe={werte.name}
-        fehler={fehler.name}
-        gueltig={gueltig.name}
-        autoComplete="name"
-        onEingabe={eingabe}
-      />
-
-      {/* Telefon und E-Mail als Gruppe: Eines von beiden genügt. */}
-      <fieldset className="formular__gruppe formular__kontakt">
-        <legend className="nur-vorlesen">Telefon oder E-Mail</legend>
-        <div className="formular__zeile">
+      <fieldset className="formular__gruppe">
+        <legend>Über dich</legend>
+        <div className="formular__felder">
+          <Feld
+            id={`${id}-vorname`}
+            name="vorname"
+            beschriftung="Vorname"
+            pflicht
+            vorgabe={werte.vorname}
+            fehler={fehler.vorname}
+            autoComplete="given-name"
+            onEingabe={eingabe}
+          />
+          <Feld
+            id={`${id}-nachname`}
+            name="nachname"
+            beschriftung="Nachname"
+            pflicht
+            vorgabe={werte.nachname}
+            fehler={fehler.nachname}
+            autoComplete="family-name"
+            onEingabe={eingabe}
+          />
           <Feld
             id={`${id}-telefon`}
             name="telefon"
             beschriftung="Telefon"
             art="tel"
-            zusatz=""
             markiert={Boolean(fehler.kontakt)}
             vorgabe={werte.telefon}
             fehler={fehler.telefon}
-            gueltig={gueltig.telefon}
             autoComplete="tel"
             beschriebenVon={kontaktBezug}
             onEingabe={eingabe}
@@ -421,69 +478,87 @@ function Formular({ auswahl, datenschutz, neuBeginnen }: Eigenschaften & { neuBe
           <Feld
             id={`${id}-email`}
             name="email"
-            beschriftung="E-Mail"
+            beschriftung="E‑Mail"
             art="email"
-            zusatz=""
             markiert={Boolean(fehler.kontakt)}
             vorgabe={werte.email}
             fehler={fehler.email}
-            gueltig={gueltig.email}
             autoComplete="email"
             beschriebenVon={kontaktBezug}
             onEingabe={eingabe}
           />
+          {fehler.kontakt ? (
+            <p className="feld__fehler formular__ganz" id={`${id}-kontakt-fehler`}>
+              <Zeichen name="warnung" />
+              <span>{fehler.kontakt}</span>
+            </p>
+          ) : (
+            <p className="feld__hinweis formular__ganz" id={`${id}-kontakt-hinweis`}>
+              Telefon oder E‑Mail, eines von beiden genügt.
+            </p>
+          )}
+          <Feld
+            id={`${id}-wohnort`}
+            name="wohnort"
+            beschriftung="Wohnort"
+            vorgabe={werte.wohnort}
+            autoComplete="address-level2"
+            onEingabe={eingabe}
+          />
+          <Feld
+            id={`${id}-ausbildung`}
+            name="ausbildung"
+            beschriftung="Ausbildung oder Beruf"
+            vorgabe={werte.ausbildung}
+            autoComplete="organization-title"
+            onEingabe={eingabe}
+          />
         </div>
-        {fehler.kontakt ? (
-          <p className="feld__fehler feld__fehler--gruppe" id={`${id}-kontakt-fehler`}>
-            <Zeichen name="warnung" />
-            <span>{fehler.kontakt}</span>
-          </p>
-        ) : (
-          <p className="feld__hinweis feld__hinweis--gruppe" id={`${id}-kontakt-hinweis`}>
-            Eines von beiden genügt: Telefon oder E‑Mail.
-          </p>
-        )}
+      </fieldset>
+
+      <fieldset className="formular__gruppe">
+        <legend>Berufserfahrung</legend>
+        <div className="marken-wahl">
+          {erfahrungen.map((e) => (
+            <label className="wahlmarke" key={e.id}>
+              <input type="radio" name="erfahrung" value={e.id} defaultChecked={werte.erfahrung === e.id} />
+              <span className="marke">{e.name}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="formular__gruppe" data-fehler={dateiFehler ? "true" : undefined}>
+        <legend>Unterlagen</legend>
+        <div className="unterlagen">
+          {unterlagen.map((u) => (
+            <Unterlage
+              key={u.id}
+              id={`${id}-${u.id}`}
+              feld={u.id}
+              name={u.name}
+              mehrere={u.mehrere}
+              dateien={dateien[u.id]}
+              fehlerId={dateiFehler ? `${id}-unterlagen-fehler` : undefined}
+              onWahl={dateiWahl}
+              onWeg={dateiWeg}
+            />
+          ))}
+        </div>
+        <p className="feld__hinweis">PDF, Word oder Foto, zusammen höchstens {MAX_GESAMT_TEXT}.</p>
+        <div role="status">
+          <Meldung id={`${id}-unterlagen-fehler`} text={dateiFehler} />
+        </div>
       </fieldset>
 
       <Feld
         id={`${id}-nachricht`}
         name="nachricht"
-        beschriftung="Ihre Nachricht"
+        beschriftung="Möchtest du uns noch etwas sagen?"
         mehrzeilig
         vorgabe={werte.nachricht}
-        fehler={fehler.nachricht}
-        gueltig={gueltig.nachricht}
         onEingabe={eingabe}
       />
-
-      <div
-        className="feld-datei"
-        data-fehler={fehler.lebenslauf ? "true" : undefined}
-        data-ziehen={ziehen ? "true" : undefined}
-        onDragEnter={ueberDateifeld}
-        onDragOver={ueberDateifeld}
-        onDragLeave={vomDateifeldWeg}
-        onDrop={aufDateifeldAbgelegt}
-      >
-        <label className="formular__beschriftung" htmlFor={`${id}-datei`}>
-          Lebenslauf hochladen (freiwillig)
-        </label>
-        <input
-          id={`${id}-datei`}
-          type="file"
-          name="lebenslauf"
-          accept=".pdf,.doc,.docx,.odt,image/*"
-          aria-invalid={fehler.lebenslauf ? true : undefined}
-          aria-describedby={
-            [fehler.lebenslauf ? `${id}-datei-fehler` : "", `${id}-datei-hinweis`].filter(Boolean).join(" ")
-          }
-          onChange={(e) => dateiGewaehlt(e.currentTarget)}
-        />
-        <p className="feld__hinweis" id={`${id}-datei-hinweis`}>
-          PDF, Word oder Foto, höchstens 3,5 MB.
-        </p>
-        <Meldung id={`${id}-datei-fehler`} text={fehler.lebenslauf} />
-      </div>
 
       <div data-fehler={fehler.einwilligung ? "true" : undefined}>
         <label className="einwilligung" data-fehler={fehler.einwilligung ? "true" : undefined}>
@@ -495,18 +570,10 @@ function Formular({ auswahl, datenschutz, neuBeginnen }: Eigenschaften & { neuBe
             required
             aria-invalid={fehler.einwilligung ? true : undefined}
             aria-describedby={fehler.einwilligung ? `${id}-einwilligung-fehler` : undefined}
-            onChange={() =>
-              setEigeneFehler((f) => {
-                if (!f.einwilligung) return f;
-                const neu = { ...f };
-                delete neu.einwilligung;
-                return neu;
-              })
-            }
+            onChange={() => erledigt("einwilligung")}
           />
           <span className="fliesstext">
-            Ich bin einverstanden, dass meine Angaben zur Bearbeitung meiner Bewerbung verarbeitet werden.
-            Näheres steht in der{" "}
+            Ich bin einverstanden, dass meine Angaben für meine Bewerbung verarbeitet werden. Mehr dazu in der{" "}
             <a href={datenschutz} target="_blank" rel="noopener">
               Datenschutzerklärung
             </a>
@@ -536,6 +603,7 @@ function Formular({ auswahl, datenschutz, neuBeginnen }: Eigenschaften & { neuBe
           <Zeichen name="stecker" className="knopf__stecker" />
           <span className="knopf__text">Bewerbung senden</span>
         </button>
+        <p className="feld__hinweis">* Pflichtfeld</p>
       </div>
     </form>
   );

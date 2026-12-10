@@ -1,6 +1,6 @@
-/* Abschnitte der Karriere-Seite: Kopfzeile, Auftakt mit Video, Auszeichnungen, Gründe, Stellen, Bewerbung, Film, Fußzeile. */
+/* Abschnitte der Karriere-Seite: Kopfzeile, Auftakt, Auszeichnungen, Text, Bilder, Stellen, Bewerbung, Film, Seitenende. */
 
-/* ---------- Kopfzeile: weiß, Logo links ---------- */
+/* ---------- Kopfzeile: über dem Film durchsichtig, beim Rollen weiß ---------- */
 
 .kopf {
   position: sticky;
@@ -10,232 +10,141 @@
   background: #fff;
   color: var(--text);
   box-shadow: var(--schatten-oben);
+  transition:
+    background-color var(--d-schnell) linear,
+    box-shadow var(--d-schnell) linear;
 }
 
 .kopf__innen {
   display: flex;
   align-items: center;
-  gap: var(--a-5);
+  justify-content: space-between;
+  gap: var(--a-4);
   height: 100%;
   padding-inline: calc(var(--aussen) + var(--rand));
 }
 
 .kopf__logo {
+  position: relative;
   display: block;
   flex: none;
-  margin-right: auto;
   border-radius: var(--r-klein);
 }
 
 .kopf__logo img {
   width: 115px;
   height: 60px;
+  transition: opacity var(--d-schnell) linear;
+}
+
+.kopf__logo-hell {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
 }
 
 .kopf__logo:active {
   opacity: 0.8;
 }
 
-.kopf__nav {
-  display: none;
+/* Über dem Film: kein Grund, helles Logo, Knopf nur als Umriss. Ohne Skript bleibt die Kopfzeile so stehen. */
+body:has(.auftakt) .kopf:not([data-gerollt]) {
+  background: transparent;
+  box-shadow: none;
 }
 
-.kopf__nav ul {
-  display: flex;
-  align-items: center;
-  gap: var(--a-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+body:has(.auftakt) .kopf:not([data-gerollt]) .kopf__logo-dunkel {
+  opacity: 0;
 }
 
-/* Menüpunkt: Bei Maus darüber erscheint links ein roter Punkt, der Text rückt 6 px. */
-.kopf__link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--antippen);
-  padding: 0 var(--a-4);
-  border-radius: var(--r-rund);
-  color: var(--schwarz);
-  font-weight: 600;
-  line-height: 1;
+body:has(.auftakt) .kopf:not([data-gerollt]) .kopf__logo-hell {
+  opacity: 1;
 }
 
-.kopf__link::before {
-  content: "";
-  position: absolute;
-  left: var(--a-2);
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  border-radius: 50%;
-  background: var(--rot);
-  scale: 0;
-  transition: scale var(--d-schnell) var(--k-feder);
+body:has(.auftakt) .kopf:not([data-gerollt]) .knopf {
+  --knopf-grund: transparent;
+  --knopf-fuellung: var(--rot);
+  box-shadow: inset 0 0 0 1.5px #fff;
 }
 
-.kopf__link > span {
-  display: inline-block;
-  transition: transform var(--d-schnell) var(--k-schalter);
-}
-
-@media (hover: hover) {
-  .kopf__link:hover::before {
-    scale: 1;
-  }
-
-  .kopf__link:hover > span {
-    transform: translateX(6px);
-  }
-}
-
-.kopf__link:focus-visible {
-  border-radius: var(--r-rund);
-}
-
-.kopf__link:active {
-  color: var(--rot-dunkel);
+body:has(.auftakt) .kopf:not([data-gerollt]) :focus-visible {
+  outline-color: #fff;
 }
 
 @media (max-width: 767px) {
-  .kopf__innen {
-    gap: var(--a-3);
-  }
-
   .kopf__logo img {
     width: 92px;
     height: 48px;
   }
 }
 
-@media (min-width: 900px) {
-  .kopf__nav {
-    display: block;
-  }
-}
+/* ---------- Auftakt: Slogan in der Mitte, dahinter bildschirmfüllend die Bildfolge ---------- */
 
-/* ---------- Auftakt: Bildfolge aus den Filmen, darüber Überschrift und Knöpfe ---------- */
-
-/*
- * Am Handy steht das Video oben und der Text darunter auf Anthrazit, damit vom Bild nichts abgeschnitten wird.
- * Ab 900 px füllt das Video den ersten Bildschirm wie die Slideshow der Hauptseite, der Text steht hell darüber.
- * "Film ansehen" nimmt Text und Abdunklung weg und spielt an derselben Stelle den Kurzfilm mit Ton.
- */
 .auftakt {
   position: relative;
   isolation: isolate;
-  background: var(--anthrazit);
-  color: var(--text-dunkel);
-}
-
-.auftakt__buehne {
-  position: relative;
-  aspect-ratio: 3 / 2;
+  display: grid;
+  place-items: center;
+  min-height: max(540px, 100svh);
+  /* Das Video beginnt ganz oben, die Kopfzeile liegt darüber. */
+  margin-top: calc(var(--kopf-hoehe) * -1);
+  padding: calc(var(--kopf-hoehe) + var(--a-5)) var(--rand) var(--a-8);
   overflow: hidden;
-  background: var(--anthrazit-hell);
+  background: var(--anthrazit);
+  color: #fff;
+  text-align: center;
 }
 
-.auftakt__buehne video {
+.auftakt__video {
   position: absolute;
   inset: 0;
+  z-index: -2;
   width: 100%;
   height: 100%;
-}
-
-.auftakt__vorschau {
   object-fit: cover;
 }
 
-.auftakt__film {
-  object-fit: contain;
-  background: var(--anthrazit);
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity var(--d-ruhig) linear,
-    visibility 0s linear var(--d-ruhig);
-}
-
-.auftakt[data-zustand="film"] .auftakt__film {
-  opacity: 1;
-  visibility: visible;
-  transition-delay: 0s;
+/* Abdunklung: oben für die Kopfzeile, in der Mitte für den Slogan. */
+.auftakt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(12, 14, 18, 0.5) 0%, rgba(12, 14, 18, 0) 30%),
+    rgba(12, 14, 18, 0.5);
 }
 
 .auftakt__text {
   display: grid;
-  gap: var(--a-5);
-  padding: var(--a-6) var(--rand) var(--a-7);
+  justify-items: center;
+  gap: var(--a-6);
 }
 
 .auftakt__titel {
   color: #fff;
-  font-size: min(var(--gr-schau), 13.5vw);
-  margin-bottom: var(--a-1);
+  font-size: clamp(2.25rem, 9.2vw, 7rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-shadow: 0 2px 28px rgba(0, 0, 0, 0.4);
 }
 
 .zeile {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.1em;
-  margin-bottom: -0.1em;
+  padding: 0.04em 0.06em 0.12em;
+  margin-bottom: -0.16em;
 }
 
 .zeile > span {
   display: block;
 }
 
-.auftakt .vorspann {
-  max-width: 34ch;
-  color: #fff;
-}
-
-.auftakt__fakten {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--a-1) var(--a-5);
-  margin-top: var(--a-2);
-  color: var(--text-dunkel);
-  font-size: var(--gr-klein);
-  font-weight: 500;
-  line-height: 1.5;
-}
-
-.auftakt__fakten li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--a-2);
-}
-
-.auftakt__fakten li::before {
-  content: "";
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--rot);
-}
-
-.filmknopf .zeichen {
-  width: 20px;
-  height: 20px;
-}
-
-.filmknopf__dauer {
-  margin-left: var(--a-1);
-  padding-left: var(--a-3);
-  border-left: 1.5px solid color-mix(in srgb, currentColor 55%, transparent);
-  font-weight: 500;
-}
-
-.auftakt__halt,
-.auftakt__zu {
+.auftakt__halt {
   position: absolute;
-  z-index: 3;
-  top: var(--a-4);
-  right: var(--rand);
+  right: calc(var(--aussen) + var(--rand));
+  bottom: var(--a-5);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -254,221 +163,165 @@
   }
 }
 
+/* ---------- Zweispalter: links der Titel, rechts der Inhalt ---------- */
+
+.zweispalter {
+  display: grid;
+  gap: var(--a-6) calc(var(--spalte) * 2);
+}
+
 @media (min-width: 900px) {
-  .auftakt {
-    display: grid;
-    align-content: end;
-    min-height: clamp(560px, calc(100svh - var(--kopf-hoehe)), 900px);
-    padding: var(--a-9) calc(var(--aussen) + var(--rand)) var(--a-8) var(--inhalt-links);
-    overflow: hidden;
-  }
-
-  .auftakt__buehne {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    aspect-ratio: auto;
-  }
-
-  /* Abdunklung von unten und von links hält den Text lesbar. Beim Film geht das Licht an. */
-  .auftakt__buehne::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      linear-gradient(to top, rgba(12, 14, 18, 0.86) 0%, rgba(12, 14, 18, 0.38) 48%, rgba(12, 14, 18, 0.12) 100%),
-      linear-gradient(to right, rgba(12, 14, 18, 0.6) 0%, rgba(12, 14, 18, 0) 68%);
-    transition: opacity var(--d-gross) var(--k-schalter);
-  }
-
-  .auftakt[data-zustand="film"] .auftakt__buehne {
-    z-index: 1;
-  }
-
-  .auftakt[data-zustand="film"] .auftakt__buehne::after {
-    opacity: 0;
-  }
-
-  .auftakt__text {
-    max-width: 760px;
-    padding: 0;
-    transition:
-      opacity var(--d-ruhig) linear,
-      translate var(--d-ruhig) var(--k-schalter),
-      visibility 0s linear 0s;
-  }
-
-  .auftakt[data-zustand="film"] .auftakt__text {
-    opacity: 0;
-    translate: 0 16px;
-    visibility: hidden;
-    transition-delay: 0s, 0s, var(--d-ruhig);
-  }
-
-  .auftakt__titel {
-    font-size: min(var(--gr-schau), 12.5vh);
-    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
-  }
-
-  .auftakt__halt {
-    top: auto;
-    right: calc(var(--aussen) + var(--rand));
-    bottom: var(--a-6);
-  }
-
-  .auftakt__zu {
-    top: var(--a-5);
-    right: calc(var(--aussen) + var(--rand));
+  .zweispalter {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
   }
 }
 
 /* ---------- Auszeichnungen und Zertifikate ---------- */
 
 .abschnitt--siegel {
+  --knoten-oben: calc(var(--abschnitt) * 0.7);
   --knoten-titel: var(--gr-h3);
-}
-
-.abschnitt--siegel .abschnitt__kopf {
-  margin-bottom: var(--a-6);
+  padding-block: calc(var(--abschnitt) * 0.7);
 }
 
 .siegelreihe {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--a-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--a-5) var(--spalte);
 }
 
 .siegel {
-  min-height: 128px;
+  display: grid;
+  gap: var(--a-2);
+  align-content: start;
+  color: var(--f-titel);
+  font-size: var(--gr-klein);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.siegel__feld {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
   border-radius: var(--r-mittel);
 }
 
-.siegel--echt {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
-  align-items: center;
-  gap: var(--a-5);
-  padding: var(--a-3) var(--a-5) var(--a-3) var(--a-3);
-  background: var(--f-karte);
-}
-
-.siegel__bild {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: var(--r-klein);
-  background: var(--nebel);
-}
-
-.siegel__bild img {
+.siegel__feld img {
   object-fit: cover;
-}
-
-.siegel__name {
-  font-family: var(--schrift-titel);
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  color: var(--f-titel);
-}
-
-.siegel__name + .klein {
-  margin-top: var(--a-1);
-  max-width: 40ch;
 }
 
 /* Gestrichelter Rand steht nur für Fehlendes: Hier kommen die Zertifikate hin, sobald der Betrieb sie liefert. */
 .siegel--offen {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--a-2);
-  padding: var(--a-4) var(--a-2);
-  border: 1.5px dashed #A8A8A8;
   color: var(--f-leise);
-  font-size: var(--gr-klein);
-  font-weight: 500;
-  line-height: 1.3;
-  text-align: center;
 }
 
-.siegelreihe + .klein {
-  margin-top: var(--a-4);
-}
-
-@media (min-width: 900px) {
-  .siegelreihe {
-    grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
-    gap: var(--spalte);
-  }
-
-  .siegel--echt {
-    grid-column: auto;
-  }
-}
-
-/* ---------- Sechs Gründe ---------- */
-
-.gruende {
-  display: grid;
-  gap: var(--a-7) calc(var(--spalte) * 2);
-}
-
-.gruende .abschnitt__kopf {
-  margin-bottom: 0;
-}
-
-/* Aussagen in zwei Spalten ohne Kartenrahmen, wie auf der Hauptseite */
-.aussagen {
-  display: grid;
-  gap: var(--a-6) calc(var(--spalte) * 2);
-}
-
-.aussagen li {
-  display: grid;
-  gap: var(--a-2);
-  align-content: start;
-  padding-top: var(--a-4);
-  border-top: 1px solid var(--f-linie);
-}
-
-.aussagen h3 {
-  font-size: 1.25rem;
-}
-
-.bildpaar {
-  display: grid;
-  gap: var(--spalte);
-  margin-top: var(--a-8);
-}
-
-.bildpaar .bildrahmen {
-  aspect-ratio: 3 / 2;
+.siegel--offen .siegel__feld {
+  border: 1.5px dashed #A8A8A8;
 }
 
 @media (min-width: 640px) {
-  .aussagen {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .siegelreihe {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+/* ---------- Wer wir sind ---------- */
+
+.abschnitt--ueber {
+  --knoten-titel: var(--gr-name);
+  --gr-name: clamp(3rem, 6.4vw, 6.25rem);
+}
+
+.ueber__name {
+  font-size: var(--gr-name);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+}
+
+.ueber__name > span {
+  display: block;
+}
+
+.ueber__name > span:first-child {
+  color: var(--rot);
+}
+
+.ueber__text {
+  display: grid;
+  gap: var(--a-5);
+  max-width: 58ch;
+  font-size: var(--gr-vorspann);
+  line-height: 1.6;
+}
+
+@media (min-width: 900px) {
+  /* Die erste Textzeile beginnt auf Höhe der Großbuchstaben daneben. */
+  .ueber__text {
+    padding-top: calc(var(--gr-name) * 0.06);
+  }
+}
+
+/* ---------- Zwei Bilder: das große in der Breite, das kleine liegt unten rechts darüber ---------- */
+
+.bildpaar {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.bildpaar__gross {
+  grid-column: 1 / -1;
+  aspect-ratio: 3 / 2;
+}
+
+.bildpaar__klein {
+  grid-column: 5 / -1;
+  aspect-ratio: 4 / 3;
+  margin-top: -14%;
+  /* Der Rand in der Farbe des Grunds trennt die Bilder. */
+  box-shadow: 0 0 0 8px var(--f-grund);
 }
 
 @media (min-width: 768px) {
-  .bildpaar {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  .bildpaar__gross {
+    grid-column: 1 / span 9;
+    grid-row: 1;
+    aspect-ratio: 16 / 10;
   }
 
-  .bildpaar .bildrahmen:last-child {
-    aspect-ratio: auto;
+  .bildpaar__klein {
+    grid-column: 8 / -1;
+    grid-row: 1;
+    align-self: end;
+    margin-top: 0;
+    margin-bottom: calc(var(--abschnitt) * -0.35);
+    box-shadow: 0 0 0 12px var(--f-grund);
+  }
+
+  .abschnitt:has(.bildpaar) {
+    padding-bottom: calc(var(--abschnitt) * 1.35);
   }
 }
 
-@media (min-width: 1024px) {
-  .gruende {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: start;
+/* Beim Rollen gleitet das kleine Bild etwas langsamer mit. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .bildpaar__klein {
+      animation: bild-gleiten linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes bild-gleiten {
+  from {
+    translate: 0 48px;
+  }
+  to {
+    translate: 0 -48px;
   }
 }
 
@@ -489,7 +342,7 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: var(--a-3);
-  min-height: clamp(232px, 22vw, 296px);
+  min-height: clamp(200px, 17vw, 240px);
   padding: var(--a-6);
   border-radius: var(--r-mittel);
   background: var(--f-karte);
@@ -522,14 +375,6 @@
   transition: color var(--d-sofort) linear;
 }
 
-.stelle__fuss {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--a-4);
-  margin-top: var(--a-4);
-}
-
 .stelle__pfeil {
   display: grid;
   place-items: center;
@@ -545,13 +390,8 @@
     transform var(--d-schnell) var(--k-schalter);
 }
 
-/* Kachel ohne feste Stelle: Umriss statt Fläche */
-.stelle--frei {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--f-titel);
-  transition:
-    color var(--d-sofort) linear,
-    box-shadow var(--d-sofort) linear;
+.stelle .stelle__pfeil {
+  justify-self: end;
 }
 
 @media (hover: hover) {
@@ -567,19 +407,10 @@
     color: #fff;
   }
 
-  .stelle:hover .marke {
-    border-color: rgba(255, 255, 255, 0.6);
-    color: #fff;
-  }
-
   .stelle:hover .stelle__pfeil {
     background: #fff;
     color: var(--rot);
     transform: translateX(4px);
-  }
-
-  .stelle--frei:hover {
-    box-shadow: inset 0 0 0 1.5px var(--rot);
   }
 }
 
@@ -596,8 +427,7 @@
   background: var(--rot-dunkel);
 }
 
-.stelle:active .stelle__kurz,
-.stelle:active .marke {
+.stelle:active .stelle__kurz {
   color: #fff;
 }
 
@@ -607,92 +437,18 @@
   }
 }
 
-/* ---------- Bewerbung: drei Schritte und der Platz für das Formular ---------- */
+/* ---------- Bewerbung: schmal und mittig ---------- */
 
 .bewerbung {
   display: grid;
-  gap: var(--a-7) calc(var(--spalte) * 2);
+  gap: var(--a-7);
+  max-width: 760px;
+  margin-inline: auto;
 }
 
-.schritte {
-  display: grid;
-  gap: var(--a-5);
-}
-
-.schritt {
-  display: grid;
-  grid-template-columns: 3.25rem minmax(0, 1fr);
-  column-gap: var(--a-4);
-  row-gap: var(--a-1);
-  align-items: start;
-  padding-top: var(--a-5);
-  border-top: 1px solid var(--f-linie);
-}
-
-.schritt__ziffer {
-  grid-row: 1 / span 2;
-  color: var(--rot);
-  font-family: var(--schrift-titel);
-  font-size: clamp(2.75rem, 3vw + 1.5rem, 3.75rem);
-  font-weight: 600;
-  line-height: 0.86;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-}
-
-.schritt h3 {
-  font-size: 1.25rem;
-}
-
-.schritt p {
-  grid-column: 2;
-  max-width: 44ch;
-}
-
-.karte {
-  display: grid;
-  gap: var(--a-5);
-  align-content: start;
-  padding: var(--a-6);
-  border-radius: var(--r-mittel);
-  background: var(--f-karte);
-}
-
-.karte h3 {
-  font-size: 1.25rem;
-}
-
-.karte h3 + p {
-  margin-top: calc(var(--a-3) * -1);
-  max-width: 46ch;
-}
-
-.bewerbung__ablauf {
-  display: grid;
-  gap: var(--a-5);
-  align-content: start;
-}
-
-/* Am Handy steht das Formular zuerst und ohne Kartenfläche, damit die Felder die volle Breite haben. */
-@media (max-width: 1023px) {
-  .karte--formular {
-    order: -1;
-  }
-}
-
-@media (max-width: 639px) {
-  .karte--formular {
-    padding: 0;
-    border-radius: 0;
-    background: none;
-  }
-}
-
-@media (min-width: 1024px) {
-  .bewerbung {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: start;
-  }
+.bewerbung .telefonzeile {
+  justify-self: start;
+  margin-top: calc(var(--a-4) * -1);
 }
 
 /* Seite nach dem Absenden ohne Skript */
@@ -700,15 +456,20 @@
   margin-bottom: var(--a-6);
 }
 
-/* ---------- Der lange Film ---------- */
+/* ---------- Der lange Film: über die ganze Breite, das Standbild füllt die Fläche ---------- */
 
 .film {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 16 / 9;
+  z-index: var(--z-inhalt);
+  height: clamp(440px, 56.25vw, 100svh);
   overflow: hidden;
-  border-radius: var(--r-gross);
   background: var(--anthrazit);
+}
+
+/* Läuft der Film, richtet sich die Höhe nach seinem Format. */
+.film[data-gestartet] {
+  height: min(56.25vw, 100svh);
 }
 
 .film video {
@@ -725,9 +486,13 @@
   z-index: 1;
   isolation: isolate;
   display: grid;
-  place-items: center;
+  /* Unten, damit die Gesichter frei bleiben. */
+  align-content: end;
+  justify-items: center;
+  gap: var(--a-4);
+  padding: var(--a-6) var(--rand) clamp(40px, 5vw, 88px);
   color: #fff;
-  border-radius: var(--r-gross);
+  text-align: center;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -737,23 +502,21 @@
   transition: scale var(--d-gross) var(--k-schalter);
 }
 
-/* Schleier nur unten, damit die Zeile mit der Dauer lesbar bleibt. Das Bild bleibt in voller Farbe. */
 .film__start::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(to top, rgba(12, 14, 18, 0.72) 0%, rgba(12, 14, 18, 0) 42%);
+  background: linear-gradient(to top, rgba(12, 14, 18, 0.86) 0%, rgba(12, 14, 18, 0.5) 45%, rgba(12, 14, 18, 0.1) 100%);
 }
 
 .film__knopf {
   display: grid;
   place-items: center;
-  width: clamp(72px, 9vw, 112px);
-  height: clamp(72px, 9vw, 112px);
+  width: clamp(72px, 7vw, 104px);
+  height: clamp(72px, 7vw, 104px);
   border-radius: 50%;
   background: var(--rot);
-  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55);
   transition:
     scale var(--d-schnell) var(--k-feder),
     background-color var(--d-sofort) linear;
@@ -766,28 +529,21 @@
   translate: 6% 0;
 }
 
-.film__zeile {
-  position: absolute;
-  left: clamp(16px, 3vw, 32px);
-  right: clamp(16px, 3vw, 32px);
-  bottom: clamp(14px, 2.4vw, 28px);
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--a-4);
-  font-weight: 600;
+.film__titel {
+  margin-top: var(--a-3);
+  color: #fff;
+  font-size: var(--gr-h1);
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
-.film__wort {
-  font-family: var(--schrift-titel);
-  font-size: var(--gr-h3);
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+.film__dauer {
+  font-weight: 500;
 }
 
 @media (hover: hover) {
   .film__start:hover img {
-    scale: 1.03;
+    scale: 1.02;
   }
 
   .film__start:hover .film__knopf {
@@ -798,7 +554,7 @@
 
 .film__start:focus-visible {
   outline-offset: -6px;
-  outline-color: #fff;
+  border-radius: 0;
 }
 
 .film__start:active .film__knopf {
@@ -806,130 +562,50 @@
   background: var(--rot-dunkel);
 }
 
-.schluss {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--a-4) var(--a-6);
-  margin-top: var(--a-6);
-}
+/* ---------- Seitenende: Weg zur Hauptseite, darunter klein die Rechtstexte ---------- */
 
-/* ---------- Fußzeile: rot wie auf der Hauptseite ---------- */
-
-.fuss {
-  --f-grund: var(--rot);
-  position: relative;
-  z-index: var(--z-inhalt);
-  padding-block: clamp(48px, 6vw, 80px) var(--a-4);
-  background: var(--rot);
-  color: #fff;
-  font-size: var(--gr-klein);
-  line-height: 1.6;
-}
-
-.fuss__spalten {
+.ende {
   display: grid;
-  gap: var(--a-6) var(--a-8);
+  justify-items: center;
+  gap: var(--a-7);
+  padding: var(--a-8) var(--rand) var(--a-3);
+  text-align: center;
 }
 
-.fuss__marke {
-  display: grid;
-  align-content: start;
-  gap: var(--a-3);
-}
-
-.fuss__firma {
-  font-family: var(--schrift-titel);
-  font-size: 1.375rem;
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-}
-
-.fuss__liste {
-  display: grid;
-  gap: 2px;
-}
-
-.fuss__liste > li > a {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: var(--a-2);
-  min-height: var(--antippen);
-  padding-block: 13px;
+.ende__mehr {
+  font-size: var(--gr-vorspann);
   line-height: 1.4;
 }
 
-.fuss__liste .zeichen {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
-}
-
-.fuss__adresse a {
+.ende__mehr a {
   display: inline-block;
-  padding-block: var(--a-1);
-  border-radius: var(--r-klein);
+  white-space: nowrap;
+  color: var(--f-titel);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--rot);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
 }
 
-.fuss__liste a,
-.fuss__adresse a,
-.fuss__recht a {
-  color: #fff;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.25em;
-  transition: text-decoration-color var(--d-sofort) linear;
+.ende__recht {
+  display: flex;
+  gap: var(--a-4);
+  color: var(--f-leise);
+  font-size: 0.75rem;
+}
+
+.ende__recht a {
+  padding-block: var(--a-2);
 }
 
 @media (hover: hover) {
-  .fuss__liste a:hover,
-  .fuss__adresse a:hover,
-  .fuss__recht a:hover {
-    text-decoration-color: #fff;
+  .ende__mehr a:hover {
+    color: var(--rot);
   }
-}
 
-.fuss__liste a:active,
-.fuss__adresse a:active,
-.fuss__recht a:active {
-  text-decoration-color: #fff;
-}
-
-/* Leiste unter den Spalten: Links in Versalien wie auf der Hauptseite */
-.fuss__leiste {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--a-2) var(--a-6);
-  margin-top: var(--a-7);
-  padding-top: var(--a-3);
-  border-top: 1px solid rgba(255, 255, 255, 0.35);
-}
-
-.fuss__recht {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--a-5);
-}
-
-.fuss__recht a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--antippen);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-@media (min-width: 768px) {
-  .fuss__spalten {
-    grid-template-columns: repeat(2, minmax(0, max-content));
+  .ende__recht a:hover {
+    text-decoration: underline;
   }
 }
 

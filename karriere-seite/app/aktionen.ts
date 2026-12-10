@@ -4,6 +4,15 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import nodemailer from "nodemailer";
 
+import {
+  erfahrungen,
+  istEmail,
+  istTelefon,
+  MAX_DATEIEN,
+  MAX_GESAMT,
+  MAX_GESAMT_TEXT,
+  unterlagen,
+} from "@/daten/bewerbung";
 import { firma } from "@/daten/firma";
 import { stellen } from "@/daten/stellen";
 
@@ -29,9 +38,10 @@ export type FormularStand = {
   werte?: Record<string, string>;
 };
 
-const MAX_DATEI = 3.5 * 1024 * 1024;
-
-const stellenNamen: Record<string, string> = Object.fromEntries(stellen.map((s) => [s.id, s.titel]));
+const stellenNamen: Record<string, string> = Object.fromEntries(
+  stellen.filter((s) => s.offen).map((s) => [s.id, s.titel]),
+);
+const erfahrungsNamen: Record<string, string> = Object.fromEntries(erfahrungen.map((e) => [e.id, e.name]));
 
 const text = (daten: FormData, feld: string, laenge = 4000): string => {
   const wert = daten.get(feld);
@@ -39,9 +49,6 @@ const text = (daten: FormData, feld: string, laenge = 4000): string => {
 };
 
 const einzeilig = (wert: string): string => wert.replace(/[\r\n]+/g, " ").trim();
-
-const istEmail = (wert: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(wert);
-const istTelefon = (wert: string): boolean => wert.replace(/[^\d]/g, "").length >= 6;
 
 type Anhang = { filename: string; content: Buffer; contentType: string };
 type Dateiart = "bild" | "pdf" | "word" | "odt";
@@ -71,28 +78,36 @@ function dateiart(b: Buffer): Dateiart | null {
   return null;
 }
 
-async function anhang(
-  daten: FormData,
-  feld: string,
-  erlaubt: Dateiart[],
-): Promise<{ anhang?: Anhang; fehler?: string }> {
-  const datei = daten.get(feld);
-  if (!(datei instanceof File) || datei.size === 0) return {};
-  if (datei.size > MAX_DATEI) {
-    return { fehler: "Die Datei ist größer als 3,5 MB. Bitte wählen Sie eine kleinere Datei." };
+/** Alle hochgeladenen Unterlagen prüfen und als Anhänge vorbereiten. Der Dateiname im Anhang beginnt mit der Art. */
+async function leseUnterlagen(daten: FormData): Promise<{ anhaenge: Anhang[]; liste: string[]; fehler?: string }> {
+  const anhaenge: Anhang[] = [];
+  const liste: string[] = [];
+  const alle = unterlagen.flatMap((u) =>
+    daten
+      .getAll(u.id)
+      .filter((d): d is File => d instanceof File && d.size > 0)
+      .map((datei) => ({ art: u.name, datei })),
+  );
+  if (alle.length > MAX_DATEIEN) {
+    return { anhaenge, liste, fehler: `Bitte wähle höchstens ${MAX_DATEIEN} Dateien aus.` };
   }
-  const content = Buffer.from(await datei.arrayBuffer());
-  const art = dateiart(content);
-  if (!art || !erlaubt.includes(art)) {
-    return { fehler: "Dieses Dateiformat können wir nicht annehmen. Bitte eine PDF-, Word-Datei oder ein Foto." };
+  if (alle.reduce((summe, { datei }) => summe + datei.size, 0) > MAX_GESAMT) {
+    return { anhaenge, liste, fehler: zuGross };
   }
-  return {
-    anhang: {
-      filename: einzeilig(datei.name).slice(0, 120) || "anhang",
+  for (const { art, datei } of alle) {
+    const content = Buffer.from(await datei.arrayBuffer());
+    const name = einzeilig(datei.name).slice(0, 120) || "anhang";
+    if (!dateiart(content)) {
+      return { anhaenge, liste, fehler: `„${name}“ können wir nicht öffnen. Bitte nimm PDF, Word oder ein Foto.` };
+    }
+    anhaenge.push({
+      filename: `${art} - ${name}`,
       content,
       contentType: datei.type || "application/octet-stream",
-    },
-  };
+    });
+    liste.push(`${art}: ${name}`);
+  }
+  return { anhaenge, liste };
 }
 
 /**
@@ -137,7 +152,7 @@ async function verschicke({
   anhaenge: Anhang[];
 }): Promise<boolean> {
   if (process.env.ANFRAGE_TESTMODUS === "1") {
-    console.info(`[Testmodus] ${betreff}\n${inhalt}\nAnhänge: ${anhaenge.length}`);
+    console.info(`[Testmodus] ${betreff}\n${inhalt}\nAnhänge: ${anhaenge.map((a) => a.filename).join(" | ") || "keine"}`);
     return true;
   }
 
@@ -170,17 +185,22 @@ async function verschicke({
   }
 }
 
-const versandFehler = `Ihre Bewerbung konnte gerade nicht gesendet werden. Bitte rufen Sie uns an: ${firma.telefon.anzeige}, oder schreiben Sie an ${firma.email}.`;
-const zuVieleFehler = `Sie haben uns gerade mehrere Nachrichten geschickt. Bitte warten Sie einige Minuten oder rufen Sie uns an: ${firma.telefon.anzeige}.`;
+const zuGross = `Deine Dateien sind zusammen größer als ${MAX_GESAMT_TEXT}. Bitte verkleinere sie oder schick sie an ${firma.email}.`;
+const versandFehler = `Deine Bewerbung konnte gerade nicht gesendet werden. Bitte ruf uns an: ${firma.telefon.anzeige}, oder schreib an ${firma.email}.`;
+const zuVieleFehler = `Du hast uns gerade mehrere Nachrichten geschickt. Bitte warte einige Minuten oder ruf uns an: ${firma.telefon.anzeige}.`;
 
-/** Kurzes Bewerbungsformular: Name, Telefon oder E-Mail und Einwilligung sind Pflicht, der Rest ist freiwillig. */
+/** Bewerbung prüfen und verschicken. Pflicht: Stelle, Name, Telefon oder E-Mail, Einwilligung. Der Rest ist freiwillig. */
 export async function sendeBewerbung(_vorher: FormularStand, daten: FormData): Promise<FormularStand> {
   const mitSkript = daten.get("mit_skript") === "1";
   const werte = {
     stelle: text(daten, "stelle", 60),
-    name: einzeilig(text(daten, "name", 120)),
+    vorname: einzeilig(text(daten, "vorname", 80)),
+    nachname: einzeilig(text(daten, "nachname", 80)),
     telefon: einzeilig(text(daten, "telefon", 40)),
     email: einzeilig(text(daten, "email", 160)),
+    wohnort: einzeilig(text(daten, "wohnort", 120)),
+    ausbildung: einzeilig(text(daten, "ausbildung", 160)),
+    erfahrung: text(daten, "erfahrung", 20),
     nachricht: text(daten, "nachricht"),
     einwilligung: daten.get("einwilligung") === "ja" ? "ja" : "",
   };
@@ -190,40 +210,46 @@ export async function sendeBewerbung(_vorher: FormularStand, daten: FormData): P
     return mitSkript ? { status: "gesendet" } : redirect("/danke");
   }
 
+  const stelle = stellenNamen[werte.stelle];
   const fehler: Record<string, string> = {};
-  if (werte.name.length < 2) fehler.name = "Bitte nennen Sie uns Ihren Namen.";
+  if (!stelle) fehler.stelle = "Bitte wähle eine Stelle aus.";
+  if (werte.vorname.length < 2) fehler.vorname = "Bitte gib deinen Vornamen an.";
+  if (werte.nachname.length < 2) fehler.nachname = "Bitte gib deinen Nachnamen an.";
   if (!werte.telefon && !werte.email) {
-    fehler.kontakt = "Bitte geben Sie eine Telefonnummer oder E‑Mail-Adresse an, damit wir Sie erreichen.";
+    fehler.kontakt = "Bitte gib eine Telefonnummer oder E‑Mail-Adresse an, damit wir dich erreichen.";
   } else {
-    if (werte.telefon && !istTelefon(werte.telefon)) {
-      fehler.telefon = "Bitte prüfen Sie die Telefonnummer.";
-    }
+    if (werte.telefon && !istTelefon(werte.telefon)) fehler.telefon = "Bitte prüfe die Telefonnummer.";
     if (werte.email && !istEmail(werte.email)) {
-      fehler.email = "Bitte prüfen Sie die E‑Mail-Adresse, zum Beispiel name@beispiel.de.";
+      fehler.email = "Bitte prüfe die E‑Mail-Adresse, zum Beispiel name@beispiel.de.";
     }
   }
-  if (werte.einwilligung !== "ja") {
-    fehler.einwilligung = "Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.";
-  }
+  if (werte.einwilligung !== "ja") fehler.einwilligung = "Bitte stimme der Verarbeitung deiner Angaben zu.";
 
-  const lebenslauf = await anhang(daten, "lebenslauf", ["bild", "pdf", "word", "odt"]);
-  if (lebenslauf.fehler) fehler.lebenslauf = lebenslauf.fehler;
+  const dateien = await leseUnterlagen(daten);
+  if (dateien.fehler) fehler.unterlagen = dateien.fehler;
 
   if (Object.keys(fehler).length > 0) {
-    return { status: "fehler", fehler, werte, meldung: "Bitte prüfen Sie die markierten Angaben." };
+    return { status: "fehler", fehler, werte, meldung: "Bitte prüfe die markierten Angaben." };
   }
   if (await zuViele()) return { status: "fehler", werte, meldung: zuVieleFehler };
 
-  const stelle = stellenNamen[werte.stelle] ?? "Initiativbewerbung";
-
+  const name = `${werte.vorname} ${werte.nachname}`;
+  const ohne = "nicht angegeben";
   const inhalt = [
     `Neue Bewerbung über die Karriere-Seite`,
     ``,
-    `Stelle: ${einzeilig(stelle)}`,
-    `Name: ${werte.name}`,
-    `Telefon: ${werte.telefon || "nicht angegeben"}`,
-    `E-Mail: ${werte.email || "nicht angegeben"}`,
-    `Lebenslauf: ${lebenslauf.anhang ? "im Anhang" : "keiner"}`,
+    `Stelle: ${stelle}`,
+    ``,
+    `Name: ${name}`,
+    `Telefon: ${werte.telefon || ohne}`,
+    `E-Mail: ${werte.email || ohne}`,
+    `Wohnort: ${werte.wohnort || ohne}`,
+    ``,
+    `Ausbildung oder Beruf: ${werte.ausbildung || ohne}`,
+    `Berufserfahrung: ${erfahrungsNamen[werte.erfahrung] ?? ohne}`,
+    ``,
+    `Unterlagen im Anhang:`,
+    ...(dateien.liste.length > 0 ? dateien.liste.map((z) => `- ${z}`) : ["keine"]),
     ``,
     `Nachricht:`,
     werte.nachricht || "keine",
@@ -232,11 +258,11 @@ export async function sendeBewerbung(_vorher: FormularStand, daten: FormData): P
   ].join("\n");
 
   const ok = await verschicke({
-    betreff: `Bewerbung über die Karriere-Seite: ${stelle}`,
+    betreff: `Bewerbung: ${stelle}, ${name}`,
     inhalt,
     antwortAn: werte.email,
     empfaenger: process.env.BEWERBUNG_EMPFAENGER ?? firma.email,
-    anhaenge: lebenslauf.anhang ? [lebenslauf.anhang] : [],
+    anhaenge: dateien.anhaenge,
   });
 
   if (!ok) return { status: "fehler", werte, meldung: versandFehler };

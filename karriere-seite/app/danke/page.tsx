@@ -8,8 +8,8 @@ export default function Danke() {
     <section className="abschnitt danke" aria-labelledby="danke-titel">
       <div className="rahmen">
         <div className="abschnitt__kopf">
-          <h1 id="danke-titel">Ihre Bewerbung ist angekommen</h1>
-          <p className="vorspann">Wir melden uns bei Ihnen.</p>
+          <h1 id="danke-titel">Deine Bewerbung ist angekommen</h1>
+          <p className="vorspann">Wir melden uns bei dir.</p>
         </div>
         <a className="knopf knopf--zweit" href="/">
           <span className="knopf__text">Zurück zur Startseite</span>

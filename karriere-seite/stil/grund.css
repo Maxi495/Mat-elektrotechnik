@@ -228,12 +228,6 @@ p {
   color: var(--f-text);
 }
 
-/* Abgesetzter Abschnitt: weiß auf dem grauen Grund. Der Name kommt von der Hauptseite. */
-.abschnitt--nebel {
-  --f-grund: var(--weiss);
-  --f-karte: var(--nebel);
-}
-
 .dunkel {
   --f-grund: var(--anthrazit);
   --f-karte: var(--anthrazit-hell);
@@ -242,11 +236,6 @@ p {
   --f-leise: var(--leise-auf-dunkel);
   --f-linie: var(--linie-auf-dunkel);
   --f-verweis: var(--text-dunkel);
-}
-
-.abschnitt--eng {
-  --knoten-oben: calc(var(--abschnitt) * 0.6);
-  padding-block: calc(var(--abschnitt) * 0.6);
 }
 
 .abschnitt--ohne-oben {
@@ -354,19 +343,6 @@ p {
 @media (min-width: 1024px) {
   .abschnitt__knoten {
     display: block;
-  }
-
-  /* Im letzten Abschnitt endet die Leitung im Knoten: Der Abschnitt deckt den Kanal darunter zu. */
-  .abschnitt--ende::after {
-    content: "";
-    position: absolute;
-    left: calc(var(--leitung-x) - 6px);
-    top: calc(var(--knoten-oben, var(--abschnitt)) + var(--knoten-titel, var(--gr-h2)) * 0.54 + 5px);
-    bottom: 0;
-    width: 14px;
-    background: var(--f-grund);
-    z-index: 2;
-    pointer-events: none;
   }
 }
 

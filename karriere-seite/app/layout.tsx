@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     template: "%s | Mat-Elektrotechnik Karriere",
   },
   description:
-    "Elektroinstallateur, Projektleiter oder Ausbildung zum Elektroniker: offene Stellen bei Mat-Elektrotechnik in Germering.",
+    "Elektroinstallateur, Projektleiter, Ausbildung oder Büro: offene Stellen bei Mat-Elektrotechnik in Germering.",
   // Für Suchmaschinen gesperrt, bis die Seite fertig ist und auf der eigenen Domain läuft.
   robots: { index: false, follow: true },
   formatDetection: { telephone: false, address: false, email: false },

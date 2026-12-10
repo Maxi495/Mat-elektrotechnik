@@ -10,8 +10,8 @@ const nextConfig: NextConfig = {
   },
 
   experimental: {
-    // Bewerbung mit Lebenslauf (höchstens 3,5 MB): Vercel nimmt höchstens 4,5 MB je Anfrage an.
-    serverActions: { bodySizeLimit: "4mb" },
+    // Bewerbung mit Unterlagen (zusammen höchstens 4 MB, daten/bewerbung.ts): Vercel nimmt höchstens 4,5 MB je Anfrage an.
+    serverActions: { bodySizeLimit: "4.4mb" },
   },
 
   async headers() {

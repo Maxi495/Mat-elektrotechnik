@@ -6,18 +6,20 @@ import { useRef, useState, type MouseEvent } from "react";
 import { Zeichen } from "./Zeichen";
 
 /**
- * Der lange Firmenfilm. Bis zum Start steht ein Standbild mit großem Abspielknopf, die Videodatei
- * lädt erst beim Klick. Ohne Skript öffnet der Knopf die Filmdatei.
+ * Der lange Firmenfilm, über die ganze Breite. Bis zum Start füllt ein Standbild die Fläche, die Videodatei lädt
+ * erst beim Klick. Ohne Skript öffnet der Link die Filmdatei.
  */
 export function Film({
   datei,
   dauer,
   bild,
+  titel,
   name,
 }: {
   datei: string;
   dauer: string;
   bild: StaticImageData;
+  titel: string;
   /** Wie der Film für Vorleseprogramme heißt */
   name: string;
 }) {
@@ -34,7 +36,7 @@ export function Film({
   }
 
   return (
-    <div className="film dunkel">
+    <section className="film dunkel" id="film" aria-label={titel} data-gestartet={gestartet ? "" : undefined}>
       <video
         ref={video}
         controls={gestartet}
@@ -47,19 +49,16 @@ export function Film({
       </video>
       {gestartet ? null : (
         <a className="film__start" href={datei} onClick={starten}>
-          <Image src={bild} alt="" fill sizes="(min-width: 1560px) 1320px, 92vw" />
+          <Image src={bild} alt="" fill sizes="100vw" />
           <span className="film__knopf">
             <Zeichen name="abspielen" />
           </span>
-          <span className="film__zeile">
-            <span className="film__wort">Film abspielen</span>
-            <span className="ziffern">
-              {dauer}
-              <span className="nur-vorlesen"> Minuten</span>
-            </span>
+          <h2 className="film__titel">{titel}</h2>
+          <span className="film__dauer">
+            Film abspielen, <span className="ziffern">{dauer}</span> Minuten
           </span>
         </a>
       )}
-    </div>
+    </section>
   );
 }
