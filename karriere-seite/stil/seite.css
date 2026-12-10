@@ -123,8 +123,13 @@ body:has(.auftakt) .kopf:not([data-gerollt]) :focus-visible {
 }
 
 .auftakt__titel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.1em;
   color: #fff;
-  font-size: clamp(2.25rem, 9.2vw, 7rem);
+  /* So groß, dass der Slogan auf jedem Fenster in eine Zeile passt. */
+  font-size: min(9.1vw, 7.5rem);
   line-height: 0.98;
   letter-spacing: -0.035em;
   text-shadow: 0 2px 28px rgba(0, 0, 0, 0.4);

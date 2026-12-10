@@ -6,8 +6,8 @@
 export const firma = {
   name: "Mat-Elektrotechnik GmbH",
   kurzname: "Mat-Elektrotechnik",
-  /** Slogan im Auftakt, zeilenweise. Vom Auftraggeber am 10.12.2026 diktiert, Wortlaut noch bestätigen lassen. */
-  slogan: ["Deine Zukunft", "beginnt durch MAT"],
+  /** Slogan im Auftakt, vom Auftraggeber am 10.12.2026. Passt er nicht in eine Zeile, bricht er zwischen den Teilen um. */
+  slogan: ["Deine Zukunft –", "MAT"],
 
   /**
    * Adresse der Hauptseite. Solange die Domain mat-elektrotechnik.de noch auf den alten Server zeigt,
