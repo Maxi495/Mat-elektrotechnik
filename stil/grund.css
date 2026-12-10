@@ -10,7 +10,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--kopf-hoehe) + var(--a-5));
-  background: var(--weiss);
+  background: var(--nebel);
   color-scheme: light;
   scrollbar-color: var(--rot) var(--nebel);
 }
@@ -28,7 +28,7 @@ html[data-licht="aus"] {
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--weiss);
+  background: var(--nebel);
   color: var(--text);
   font-family: var(--schrift-text);
   font-size: var(--gr-text);
@@ -305,9 +305,10 @@ p {
   color: var(--f-text);
 }
 
+/* Abgesetzter Abschnitt: Seit der Grund grau ist (10.12.2026), ist er weiß. Der Name bleibt. */
 .abschnitt--nebel {
-  --f-grund: var(--nebel);
-  --f-karte: var(--weiss);
+  --f-grund: var(--weiss);
+  --f-karte: var(--nebel);
 }
 
 .abschnitt--dunkel,
@@ -319,6 +320,7 @@ p {
   --f-leise: var(--leise-auf-dunkel);
   --f-linie: var(--linie-auf-dunkel);
   --f-verweis: var(--text-dunkel);
+  --f-feld: var(--anthrazit);
 }
 
 .abschnitt--eng {

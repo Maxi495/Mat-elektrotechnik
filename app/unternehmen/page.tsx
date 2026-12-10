@@ -88,7 +88,7 @@ export default function UeberUns() {
       >
         <div className="teamraster" data-reihe>
           {team.map((m, i) => (
-            <Portraet mitglied={m} key={m.name} i={i} />
+            <Portraet mitglied={m} key={i} i={i} />
           ))}
         </div>
         <p style={{ marginTop: "var(--a-7)" }}>
@@ -107,7 +107,7 @@ export default function UeberUns() {
               punkte={[`Meisterbetrieb, geführt von Elektromeister ${firma.geschaeftsfuehrer}`]}
             />
             <p className="klein">
-              <Offen>Innung, Partner und weitere Nachweise</Offen>
+              <Offen>ISO-Zertifikat als Scan und weitere Nachweise</Offen>
             </p>
           </div>
           <div className="bildrahmen bildrahmen--16-10 licht" data-licht>

@@ -6,13 +6,18 @@ import type { Bewertung } from "@/daten/bewertungen";
 import type { Teammitglied } from "@/daten/team";
 import { offen } from "@/daten/firma";
 import { nr } from "./Geruest";
+import { PvLogo } from "./PvLogo";
 import { Zeichen } from "./Zeichen";
 
 /** Leistungskarte (Design.md, 9.6): Schaltzeichen, Name, zwei Zeilen Text, Link. */
 export function Leistungskarte({ leistung, i = 0 }: { leistung: Leistung; i?: number }) {
   return (
     <article className="karte karte--hebt karte--umlauf leistungskarte" style={nr(i)}>
-      <Zeichen name={leistung.zeichen} groesse="gross" zeichnet />
+      {leistung.marke === "pv-systems" ? (
+        <PvLogo className="leistungskarte__marke" />
+      ) : (
+        <Zeichen name={leistung.zeichen} groesse="gross" zeichnet />
+      )}
       <h3>{leistung.name}</h3>
       <p>{leistung.kurztext}</p>
       <p>
@@ -149,20 +154,26 @@ export function Bewertungskarte({ bewertung: b }: { bewertung: Bewertung }) {
   );
 }
 
-/** Team-Porträt in Farbe, Name und Funktion. */
+/** Team-Porträt in Farbe mit Funktion. Einen Namen trägt nur der Geschäftsführer (daten/team.ts). */
 export function Portraet({ mitglied: m, i = 0 }: { mitglied: Teammitglied; i?: number }) {
   return (
     <figure className="portraet" style={nr(i)}>
       <div className="bildrahmen bildrahmen--1-1">
         <Image
           src={m.bild}
-          alt={`${m.name}, ${m.funktion} bei Mat-Elektrotechnik`}
+          alt={m.name ? `${m.name}, ${m.funktion} bei Mat-Elektrotechnik` : `${m.funktion} bei Mat-Elektrotechnik`}
           sizes="(min-width: 1280px) 240px, (min-width: 640px) 30vw, 46vw"
         />
       </div>
       <figcaption className="portraet__text">
-        <span className="portraet__name">{m.name}</span>
-        <span className="klein">{m.funktion}</span>
+        {m.name ? (
+          <>
+            <span className="portraet__name">{m.name}</span>
+            <span className="klein">{m.funktion}</span>
+          </>
+        ) : (
+          <span className="portraet__name">{m.funktion}</span>
+        )}
       </figcaption>
     </figure>
   );

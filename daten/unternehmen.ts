@@ -23,7 +23,7 @@ export const geschichte = [
   {
     jahr: "Heute",
     titel: "Ein Team für alles rund um Strom",
-    text: "Bei uns arbeiten Elektromeister, ausgebildete Elektroinstallateure, Elektrohelfer und Auszubildende, dazu Kolleginnen und Kollegen für Rechnungswesen und Buchhaltung.",
+    text: `Wir sind ${firma.mitarbeiter} Mitarbeiter und ${firma.lehrlinge} Auszubildende: Elektromeister, ausgebildete Elektroinstallateure und Elektrohelfer, dazu Kolleginnen und Kollegen für Rechnungswesen und Buchhaltung.`,
   },
 ];
 

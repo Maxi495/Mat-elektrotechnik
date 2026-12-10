@@ -41,6 +41,13 @@ export const firma = {
   /** Laut Auftrag und Kontext.md: Geschäftsführer ist Elektromeister. */
   meisterbetrieb: true,
 
+  /**
+   * Teamgröße laut Kundengespräch vom 06.12.2026: 16 Mitarbeiter und 4 Lehrlinge.
+   * Bewusst zwei Zahlen ohne Summe, so wie Mat sie genannt hat.
+   */
+  mitarbeiter: 16,
+  lehrlinge: 4,
+
   erreichbarkeit: {
     tage: "Montag bis Freitag",
     /**
@@ -79,12 +86,11 @@ export const firma = {
     },
   ],
 
-  /**
-   * "E-CHECK" ist eine geschützte Marke der Elektro-Innungen (SEO-Optimierung.md, 6.3).
-   * Nur auf true setzen, wenn Mat Innungsbetrieb mit E-CHECK-Berechtigung ist.
-   * Solange false: Die Leistung heißt "Anlagenprüfung & DGUV V3".
+  /*
+   * Mat ist kein Innungsbetrieb (Kundengespräch vom 06.12.2026). "E-CHECK" ist eine geschützte Marke der
+   * Elektro-Innungen (SEO-Optimierung.md, 6.3). Die Prüfleistung heißt deshalb "Anlagenprüfung & DGUV V3",
+   * und die Seite nennt weder Innung noch E-CHECK.
    */
-  eCheckBerechtigt: false,
 
   /** Firmenvideo der alten Seite. Die Datei liegt bisher nur auf dem alten Server. */
   video: null as null | { src: string; poster: string },

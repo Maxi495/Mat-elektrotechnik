@@ -110,24 +110,93 @@
 
 /* ---------- Auftakt der Startseite (Design.md, 8.2) ---------- */
 
+/*
+ * Seit 10.12.2026 wie auf der alten Seite: Die Bilder füllen den ersten Bildschirm als Slideshow, der Text steht
+ * hell darüber (Verbesserungsliste vom 07.12.2026). Ein Verlauf von links und von unten hält den Text lesbar.
+ */
 .start-kopf {
   position: relative;
+  isolation: isolate;
   display: grid;
-  gap: var(--a-6);
-  padding: var(--a-6) var(--rand) var(--a-8);
-  background: var(--weiss);
+  align-content: end;
+  /* Am Handy liegt unten die feste Leiste mit Anruf und Anfrage (64 px), der Auftakt endet darüber. */
+  min-height: clamp(560px, calc(100svh - var(--kopf-hoehe) - 64px), 900px);
+  padding: var(--a-9) var(--rand) var(--a-7);
+  overflow: hidden;
+  background: var(--anthrazit);
+}
+
+.start-kopf__schau,
+.start-kopf__dia {
+  position: absolute;
+  inset: 0;
+}
+
+.start-kopf__schau {
+  z-index: -1;
+}
+
+.start-kopf__dia img {
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+.start-kopf__schau::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(12, 14, 18, 0.82) 0%, rgba(12, 14, 18, 0.35) 45%, rgba(12, 14, 18, 0.15) 100%),
+    linear-gradient(to right, rgba(12, 14, 18, 0.55) 0%, rgba(12, 14, 18, 0) 70%);
+}
+
+/* Überblendung: Jedes Bild steht 6 Sekunden und blendet in 1,2 Sekunden über. Ohne Bewegung bleibt das erste. */
+.start-kopf__dia:not(:first-child) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .start-kopf__dia {
+    opacity: 0;
+    animation: dia-wechsel 18s linear infinite both;
+    animation-delay: calc(var(--i, 0) * 6s - 1.2s);
+  }
+
+  .start-kopf:has(.start-kopf__halt input:checked) .start-kopf__dia {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes dia-wechsel {
+  0% {
+    opacity: 0;
+  }
+  6.67% {
+    opacity: 1;
+  }
+  33.33% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 .start-kopf__text {
   container-type: inline-size;
   display: grid;
   gap: var(--a-5);
-  align-content: center;
+  align-content: end;
+  max-width: 760px;
 }
 
 .start-kopf__titel {
-  font-size: min(var(--gr-schau), 12cqi, 12vh);
+  font-size: min(var(--gr-schau), 12cqi, 11vh);
   margin-bottom: var(--a-1);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
 }
 
 .zeile {
@@ -143,6 +212,7 @@
 
 .start-kopf .vorspann {
   max-width: 34ch;
+  color: #fff;
 }
 
 .start-kopf__google {
@@ -152,14 +222,14 @@
   gap: var(--a-2) var(--a-3);
   min-height: var(--antippen);
   width: fit-content;
-  color: var(--f-titel);
+  color: #fff;
   font-weight: 600;
   line-height: 1.3;
   border-radius: var(--r-klein);
 }
 
 .start-kopf__google span:last-child {
-  color: var(--f-leise);
+  color: var(--text-dunkel);
   font-weight: 500;
 }
 
@@ -172,90 +242,54 @@
 }
 
 .start-kopf__google:active {
-  color: var(--rot-dunkel);
+  color: var(--text-dunkel);
 }
 
-.start-kopf__bild {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  max-height: 62vh;
-  width: 100%;
-}
-
-.start-kopf__bild img {
-  object-position: 50% 42%;
-}
-
-/* Glühlicht über dem Bild, sobald das Licht an ist */
-.start-kopf__bild::after {
-  content: "";
+/* Knopf zum Anhalten: am Handy oben rechts, ab Laptop unten rechts. Ohne Bewegung gibt es nichts anzuhalten. */
+.start-kopf__halt {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 38% 44%, color-mix(in srgb, var(--gluehlicht) 26%, transparent), transparent 55%);
-  mix-blend-mode: soft-light;
-  pointer-events: none;
+  right: var(--rand);
+  top: var(--a-5);
+  z-index: 1;
+  cursor: pointer;
+  background: rgba(12, 14, 18, 0.35);
 }
 
-.start-kopf__leitung {
+.start-kopf__halt .zeichen {
+  width: 20px;
+  height: 20px;
+}
+
+.start-kopf__halt input:checked ~ .zeichen:nth-of-type(1),
+.start-kopf__halt input:not(:checked) ~ .zeichen:nth-of-type(2) {
   display: none;
+}
+
+.start-kopf__halt:has(input:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-kopf__halt {
+    display: none;
+  }
 }
 
 @media (min-width: 1024px) {
   .start-kopf {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    column-gap: var(--a-7);
-    align-items: center;
-    min-height: min(820px, calc(100dvh - var(--kopf-hoehe)));
-    padding: var(--a-7) 0 var(--a-9) var(--inhalt-links);
+    align-content: center;
+    padding: var(--a-9) var(--rand) var(--a-9) var(--inhalt-links);
   }
 
-  .start-kopf__bild {
-    aspect-ratio: auto;
-    /* Steht unten in der Zeile: So trifft die Leitung immer die Unterkante des Bildes. */
-    align-self: end;
-    height: min(680px, calc(100dvh - var(--kopf-hoehe) - 152px));
-    max-height: none;
-    min-height: 420px;
-    border-radius: var(--r-gross) 0 0 var(--r-gross);
+  .start-kopf {
+    min-height: clamp(560px, calc(100svh - var(--kopf-hoehe)), 900px);
   }
 
-  /* Die Leitung läuft vom Knoten im Kanal nach rechts unter dem Text entlang zum Bild. */
-  .start-kopf__leitung {
-    display: block;
-    position: absolute;
-    left: var(--leitung-x);
-    bottom: var(--a-8);
-    width: calc((100% - var(--inhalt-links) - var(--a-7)) * 7 / 12 + var(--inhalt-links) - var(--leitung-x) + var(--a-7));
-    height: 2px;
-    z-index: 3;
-    pointer-events: none;
-  }
-
-  .start-kopf__leitung .knoten {
-    position: absolute;
-    left: -4px;
-    top: -4px;
-    background: var(--rot);
-  }
-
-  .start-kopf__strom {
-    position: absolute;
-    inset: 0;
-    background: var(--rot);
-    transform-origin: left center;
-  }
-
-  /* Am Ende läuft die Leitung unter das Bild und biegt nach oben in seine Unterkante (Design.md, 9.3). */
-  .start-kopf__leitung::after {
-    content: "";
-    position: absolute;
-    left: 100%;
-    bottom: 0;
-    width: var(--a-7);
-    height: calc(var(--a-9) - var(--a-8));
-    border: solid var(--rot);
-    border-width: 0 2px 2px 0;
-    border-bottom-right-radius: var(--r-mittel);
+  .start-kopf__halt {
+    top: auto;
+    right: calc(var(--aussen) + var(--rand));
+    bottom: var(--a-6);
   }
 }
 
@@ -266,22 +300,6 @@
     animation-delay: calc(var(--i, 0) * 70ms);
   }
 
-  [data-auftakt="1"] .start-kopf__strom {
-    animation: strom-quer var(--d-gross) var(--k-strom) 300ms both;
-  }
-
-  [data-auftakt="1"] .start-kopf__leitung::after {
-    animation: ecke-ein 180ms var(--k-strom) 1040ms both;
-  }
-
-  [data-auftakt="1"] .start-kopf__bild img {
-    animation: licht-an 500ms var(--k-schalter) 900ms both;
-  }
-
-  [data-auftakt="1"] .start-kopf__bild::after {
-    animation: schein-an 500ms var(--k-schalter) 900ms both;
-  }
-
   [data-auftakt="1"] .leitung__strom {
     animation: leitung-start 700ms var(--k-strom) 1100ms both;
   }
@@ -290,33 +308,6 @@
 @keyframes zeile-hoch {
   from {
     transform: translateY(104%);
-  }
-}
-
-@keyframes strom-quer {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes ecke-ein {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes licht-an {
-  from {
-    filter: brightness(0.72);
-  }
-}
-
-@keyframes schein-an {
-  from {
-    opacity: 0;
   }
 }
 

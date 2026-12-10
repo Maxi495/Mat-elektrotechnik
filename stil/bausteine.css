@@ -1869,3 +1869,29 @@ html:not(.js) .knoten {
 .telefon-gross .zeichen {
   color: var(--rot);
 }
+
+/* ---------- Logo der Photovoltaik-Abteilung "mat PV-Systems" (bausteine/PvLogo.tsx) ---------- */
+
+.pv-logo {
+  display: block;
+  height: auto;
+  color: var(--f-titel);
+  overflow: visible;
+}
+
+.pv-logo__zeile {
+  font-family: var(--schrift-text);
+  font-size: 150px;
+  font-weight: 400;
+  letter-spacing: 4px;
+  fill: var(--pv-gruen);
+}
+
+.leistungskarte__marke {
+  width: 112px;
+}
+
+.seitenkopf__marke {
+  width: clamp(130px, 14vw, 170px);
+  margin-bottom: var(--a-2);
+}

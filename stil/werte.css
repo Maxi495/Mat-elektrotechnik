@@ -18,6 +18,8 @@
   --text-dunkel: #EDEEF0;
   --gluehlicht: #FFD27A;
   --erfolg: #1E7B4A;
+  /* Grün der Photovoltaik-Abteilung "mat PV-Systems", nach dem Bauschild im Foto. Vorläufig, bis die Vorlage aus Salzburg da ist. */
+  --pv-gruen: #7AB33B;
   --fehler: #A4001F;
 
   /* Schrift */
@@ -82,9 +84,12 @@
   --leise-auf-dunkel: #B4BAC2;
   --linie-auf-dunkel: #2E333B;
 
-  /* Flächen und Schrift eines Abschnitts. Dunkle Abschnitte stellen diese Werte um. */
-  --f-grund: var(--weiss);
-  --f-karte: var(--nebel);
+  /* Flächen und Schrift eines Abschnitts. Dunkle Abschnitte stellen diese Werte um.
+     Seit 10.12.2026 ist der Grund leicht grau wie auf der alten Seite (Verbesserungsliste), Karten sind weiß. */
+  --f-grund: var(--nebel);
+  --f-karte: var(--weiss);
+  /* Grund von Eingabefeldern und Auswahlknöpfen: weiß auf hellem Grund, dunkel in dunklen Abschnitten. */
+  --f-feld: var(--weiss);
   --f-titel: var(--schwarz);
   --f-text: var(--text);
   --f-leise: var(--text-leise);

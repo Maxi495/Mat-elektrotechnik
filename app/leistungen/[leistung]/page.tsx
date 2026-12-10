@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 
 import { Ablauf, Anfrage, Bewertungsreihe, Fragen } from "@/bausteine/Abschnitte";
+import { PvLogo } from "@/bausteine/PvLogo";
 import { Schauhaus } from "@/bausteine/Schauhaus";
 import { Fliesstext, Offen } from "@/bausteine/Fliesstext";
 import { Abschnitt, Brotkrumen, Hakenliste, JsonLd, Seite, Seitenkopf } from "@/bausteine/Geruest";
@@ -100,6 +101,7 @@ export default async function Leistungsseite({ params }: PageProps<"/leistungen/
       ) : (
         <Seitenkopf
           krumen={krumen}
+          marke={l.marke === "pv-systems" ? <PvLogo className="seitenkopf__marke" /> : undefined}
           titel={l.seo.h1}
           vorspann={l.nutzen}
           bild={l.bild}

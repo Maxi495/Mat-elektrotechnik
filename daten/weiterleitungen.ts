@@ -1,4 +1,4 @@
-import { leistungsPfad, stellenPfad } from "./adressen";
+import { leistungsAdressen, leistungsPfad, stellenPfad } from "./adressen";
 
 /**
  * Dauerhafte Weiterleitungen (301) von den Adressen der alten TYPO3-Seite.
@@ -39,6 +39,7 @@ const alt: Array<[von: string, nach: string]> = [
   ["/de/photovoltaik", leistungsPfad("photovoltaik")],
   ["/de/referenzen", "/referenzen"],
   // Es gibt keinen Ratgeber (Informationsarchitektur.md, Annahme A3). Der ELMAR-Beitrag steht unter "Über uns".
+  // Sobald es den Bereich News gibt (Verbesserungsliste vom 07.12.2026), hierhin umleiten.
   ["/de/news", "/unternehmen"],
   ["/de/service", "/kontakt"],
   ["/de/service/anfahrt", "/kontakt"],
@@ -57,6 +58,9 @@ const abweichend: Array<[von: string, nach: string]> = [
   ["/ueber-uns", "/unternehmen"],
   ["/leistungen/verteilerbau", leistungsPfad("verteilerbau")],
   ["/leistungen/e-check", leistungsPfad("pruefung")],
+  // Bis 10.12.2026 hieß die Prüfseite so. Mat ist kein Innungsbetrieb, "E-Check" steht deshalb nicht mehr in der Adresse.
+  ["/leistungen/e-check-pruefung", leistungsPfad("pruefung")],
+  ["/anfrage/e-check-pruefung", `/anfrage/${leistungsAdressen.pruefung}`],
   ["/leistungen/antennentechnik", leistungsPfad("antennentechnik")],
 ];
 

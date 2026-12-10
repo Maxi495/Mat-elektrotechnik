@@ -62,6 +62,9 @@ Zugangsdaten stehen nie im Code.
 
 - **Neue Leistung, neues Projekt, neue Stelle:** Eintrag in der passenden Datei unter `daten/`. Menü, Kacheln, Formular, Sitemap und Seiten übernehmen ihn.
 - **Fehlende Inhalte:** stehen auf der Seite sichtbar als `[OFFEN: ...]`. Suche im Code nach `OFFEN` oder `offen(`.
+- **Slideshow im ersten Bildschirm:** Die Bilder stehen in `app/page.tsx` in der Liste `dias`, Reihenfolge = Reihenfolge der Überblendung (je 6 Sekunden). Seit 10.12.2026 vorläufig drei Projektfotos, bis die Auswahl vom Instagram-Auftritt von Mat da ist. Querformat mit mindestens 1920 px Breite nehmen.
+- **Team:** Seit 10.12.2026 ohne Namen (Wunsch von Mat wegen Headhuntern). Nur der Geschäftsführer hat in `daten/team.ts` einen Namen. Neue Fotos nach der Funktion benennen, nie nach der Person. Die Teamgröße steht in `daten/firma.ts` (`mitarbeiter`, `lehrlinge`).
+- **Logo „mat PV-Systems“:** `bausteine/PvLogo.tsx`, Grün in `stil/werte.css` (`--pv-gruen`). Vorläufig nach dem Bauschild im Photovoltaik-Foto, bis die Vorlage aus Salzburg da ist.
 - **Google-Bewertungen:** stehen in `daten/bewertungen.ts` in der Liste `googleBewertungen`, im Wortlaut aus dem Google-Profil (Stand in `daten/firma.ts`, `google.stand`). Die Seite holt nichts von Google nach. Eine neue Bewertung kommt von Hand dazu: Name und Text unverändert übernehmen, Leistung zuordnen, das Profilbild als WebP mit 96 × 96 px nach `bilder/bewertungen/` legen. Ohne eigenes Bild `bild: null` und bei `farbe` den Farbton des Buchstaben-Bilds eintragen. Danach `google.anzahl`, `google.note` und `google.stand` anpassen.
 
 ## Anfrage
@@ -156,7 +159,6 @@ Im Kopf von `/leistungen/smart-home` steht ein gezeichnetes Haus mit drei Schalt
 | Schalter | Wirkung |
 |---|---|
 | `erreichbarkeit.bestaetigt` | `true` zeigt die Uhrzeiten auf der Seite, in der Meta-Beschreibung der Kontaktseite und in den strukturierten Daten |
-| `eCheckBerechtigt` | `true` benennt die Prüfleistung "E-Check & Anlagenprüfung". Nur setzen, wenn Mat Innungsbetrieb mit E-CHECK-Berechtigung ist |
 | `video` | Pfad zum Firmenvideo. Solange `null`, steht auf "Über uns" ein Platzhalter |
 
 ## Vorschaubilder

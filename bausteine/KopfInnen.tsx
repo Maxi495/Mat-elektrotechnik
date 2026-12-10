@@ -117,7 +117,7 @@ export function KopfInnen({
             <Link className="kopf__logo" href="/" aria-label={`${firmenname}: zur Startseite`}>
               {/* Original-Logo als unveränderte Datei, mit festen Maßen. Bewusst kein Bildbaustein, der es umrechnet. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-mat.svg" width={96} height={50} alt={`Logo ${firmenname}`} />
+              <img src="/logo-mat.svg" width={115} height={60} alt={`Logo ${firmenname}`} />
             </Link>
 
             <nav className="kopf__nav" aria-label="Hauptmenü">

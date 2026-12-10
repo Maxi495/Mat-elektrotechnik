@@ -120,6 +120,7 @@ export function Abschnitt({
  */
 export function Seitenkopf({
   krumen,
+  marke,
   titel,
   vorspann,
   bild,
@@ -129,6 +130,8 @@ export function Seitenkopf({
   children,
 }: {
   krumen: Krume[];
+  /** Logo über der Überschrift, etwa "mat PV-Systems" auf der Photovoltaik-Seite. */
+  marke?: ReactNode;
   titel: ReactNode;
   vorspann?: ReactNode;
   bild?: StaticImageData;
@@ -150,6 +153,7 @@ export function Seitenkopf({
         <Brotkrumen krumen={krumen} />
         <div className="seitenkopf__raster">
           <div className="seitenkopf__text">
+            {marke}
             <h1>{titel}</h1>
             {vorspann ? <p className="vorspann">{vorspann}</p> : null}
             {children}

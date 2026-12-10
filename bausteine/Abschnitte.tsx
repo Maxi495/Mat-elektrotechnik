@@ -6,7 +6,6 @@ import { ablaufDauerHinweis, leistungen, leistungNachId, type Leistung } from "@
 import { orte } from "@/daten/orte";
 import kartenStandbild from "@/bilder/karte-einzugsgebiet.webp";
 import type { Bewertung } from "@/daten/bewertungen";
-import { teamgroesse } from "@/daten/team";
 import { zielgruppen } from "@/daten/zielgruppen";
 import { Fliesstext, Offen, teile } from "./Fliesstext";
 import { Gebietskarte } from "./Gebietskarte";
@@ -47,10 +46,10 @@ export function Vertrauensleiste() {
       zeichen: "team",
       wert: (
         <>
-          <span data-zaehler={teamgroesse}>{teamgroesse}</span> im Team
+          <span data-zaehler={firma.mitarbeiter}>{firma.mitarbeiter}</span> Mitarbeiter
         </>
       ),
-      text: "Meister, Monteure und Auszubildende",
+      text: `dazu ${firma.lehrlinge} Auszubildende`,
     },
   ];
   return (

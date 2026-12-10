@@ -1,5 +1,5 @@
 import type { StaticImageData } from "next/image";
-import { firma, offen } from "./firma";
+import { offen } from "./firma";
 import {
   leistungsAdressen,
   leistungsPfad,
@@ -64,6 +64,11 @@ export interface Leistung {
    * In Sätzen steht "und" statt "&".
    */
   zu: string;
+  /**
+   * Eigenes Logo einer Abteilung. "pv-systems": Photovoltaik bleibt eine Leistung wie die anderen, trägt aber das
+   * grüne Logo "mat PV-Systems" (bausteine/PvLogo.tsx, Verbesserungsliste vom 07.12.2026).
+   */
+  marke?: "pv-systems";
   /** Eine Zeile für das Aufklappmenü. */
   zeile: string;
   /** Zwei Zeilen für Sicherungsreihe, Karten und Haus. */
@@ -98,13 +103,9 @@ export interface Leistung {
   anfrageHinweis?: string;
 }
 
-const pruefungName = firma.eCheckBerechtigt
-  ? "E-Check & Anlagenprüfung"
-  : "Anlagenprüfung & DGUV V3";
-
-const pruefungZu = firma.eCheckBerechtigt
-  ? "zum E-Check und zur Anlagenprüfung"
-  : "zur Anlagenprüfung nach DGUV V3";
+/* Kein "E-Check": Mat ist kein Innungsbetrieb (siehe daten/firma.ts). */
+const pruefungName = "Anlagenprüfung & DGUV V3";
+const pruefungZu = "zur Anlagenprüfung nach DGUV V3";
 
 const ablaufDauer = offen("ungefähre Dauer je Schritt");
 
@@ -376,6 +377,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
   photovoltaik: {
     name: "Photovoltaik",
     zu: "zur Photovoltaik",
+    marke: "pv-systems",
     zeile: "PV-Anlagen und Speicher für Haus und Gewerbe",
     kurztext:
       "Beratung, Planung und Montage Ihrer PV-Anlage, mit oder ohne Speicher. Alles aus einer Hand.",
@@ -782,9 +784,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
       "Wir prüfen elektrische Anlagen und Geräte und dokumentieren das Ergebnis im Protokoll für Versicherung und Berufsgenossenschaft.",
     zeichen: "messgeraet",
     seo: {
-      titel: firma.eCheckBerechtigt
-        ? "E-Check & DGUV V3 Germering | Mat-Elektrotechnik"
-        : "Anlagenprüfung & DGUV V3 Germering | Mat-Elektrotechnik",
+      titel: "Anlagenprüfung & DGUV V3 Germering | Mat-Elektrotechnik",
       h1: "Elektroprüfung für Betriebe und Hausverwaltungen",
       beschreibung:
         "Prüfung elektrischer Anlagen und Geräte mit Protokoll für Versicherung und Berufsgenossenschaft. Termine auch außerhalb der Betriebszeit.",

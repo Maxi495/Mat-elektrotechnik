@@ -11,7 +11,7 @@ export const leistungsAdressen = {
   photovoltaik: "photovoltaik",
   "smart-home": "smart-home",
   verteilerbau: "zaehlerschrank-verteilerbau",
-  pruefung: "e-check-pruefung",
+  pruefung: "anlagenpruefung",
   netzwerktechnik: "netzwerktechnik",
   blitzschutz: "blitzschutz",
   antennentechnik: "sat-antennentechnik",

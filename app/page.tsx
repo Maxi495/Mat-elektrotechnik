@@ -16,14 +16,16 @@ import {
 import { Abschnitt, Seite } from "@/bausteine/Geruest";
 import { Referenzkarte } from "@/bausteine/Karten";
 import { KnopfLink } from "@/bausteine/Knopf";
-import { Sterne } from "@/bausteine/Zeichen";
+import { Sterne, Zeichen } from "@/bausteine/Zeichen";
 import { bewertungenImLaufband } from "@/daten/bewertungen";
 import { firma } from "@/daten/firma";
 import { startReferenzen } from "@/daten/referenzen";
 import { seitenMeta } from "@/lib/seo";
 
-import startbild from "@/bilder/wandleuchten-lichtkegel.webp";
 import teambild from "@/bilder/team-studio.webp";
+import diaKueche from "@/bilder/kueche-led-beleuchtung.webp";
+import diaWohnraum from "@/bilder/wohnraum-ringleuchten.webp";
+import diaSteinwand from "@/bilder/steinwand-einbaustrahler.webp";
 
 /* Titel, Hauptüberschrift und Meta-Beschreibung: SEO-Optimierung.md, Kapitel 8. */
 export const metadata: Metadata = seitenMeta({
@@ -34,6 +36,12 @@ export const metadata: Metadata = seitenMeta({
 });
 
 const zeilen = ["Ihr Elektriker", "in Germering", "und im Münchner", "Westen"];
+
+/**
+ * Bilder der Slideshow im ersten Bildschirm (Verbesserungsliste vom 07.12.2026). Vorläufig Fotos aus Projekten,
+ * bis die Auswahl vom Instagram-Auftritt von Mat da ist. Die Reihenfolge ist die Reihenfolge der Überblendung.
+ */
+const dias = [diaKueche, diaWohnraum, diaSteinwand];
 
 const schritte = [
   { titel: "Anfrage", text: "Sie schreiben uns oder rufen an und schildern Ihr Vorhaben." },
@@ -55,8 +63,23 @@ const schritte = [
 export default function Startseite() {
   return (
     <Seite>
-      {/* 1. Erster Bildschirm: was, wo, wie anfragen */}
-      <section className="start-kopf">
+      {/* 1. Erster Bildschirm: was, wo, wie anfragen. Seit 10.12.2026 über einer Slideshow wie auf der alten Seite. */}
+      <section className="start-kopf dunkel">
+        <div className="start-kopf__schau" aria-hidden="true">
+          {dias.map((d, i) => (
+            <div className="start-kopf__dia" key={i} style={{ "--i": i } as CSSProperties}>
+              <Image
+                src={d}
+                alt=""
+                fill
+                sizes="100vw"
+                loading={i === 0 ? "eager" : "lazy"}
+                fetchPriority={i === 0 ? "high" : "auto"}
+              />
+            </div>
+          ))}
+        </div>
+
         <div className="start-kopf__text">
           <h1 className="titel-schau start-kopf__titel">
             {zeilen.map((z, i) => (
@@ -85,20 +108,13 @@ export default function Startseite() {
           </a>
         </div>
 
-        <div className="start-kopf__bild bildrahmen">
-          <Image
-            src={startbild}
-            alt="Zwei Wandleuchten werfen warme Lichtkegel auf eine graue Wand, installiert von Mat-Elektrotechnik"
-            sizes="(min-width: 1024px) 42vw, 100vw"
-            loading="eager"
-            fetchPriority="high"
-          />
-        </div>
-
-        <div className="start-kopf__leitung" aria-hidden="true">
-          <span className="start-kopf__strom" />
-          <span className="knoten" />
-        </div>
+        {/* Anhalten ohne Skript: ein Kontrollkästchen, das wie ein runder Knopf aussieht. */}
+        <label className="start-kopf__halt rundknopf">
+          <input type="checkbox" className="nur-vorlesen" />
+          <span className="nur-vorlesen">Bilder anhalten</span>
+          <Zeichen name="pause" />
+          <Zeichen name="weiter" />
+        </label>
       </section>
 
       {/* 2. Vertrauensleiste */}

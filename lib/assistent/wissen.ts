@@ -72,8 +72,8 @@ ${punkte([
   `Telefonisch erreichbar: ${erreichbar}`,
   `Google-Bewertungen: ${firma.google.noteAnzeige} von 5 Sternen aus ${firma.google.anzahl} Bewertungen, Stand ${datum(firma.google.stand)}. Kundenstimmen im Wortlaut stehen auf [Referenzen](/referenzen).`,
   ...firma.auszeichnungen.map((a) => `Auszeichnung: ${a.name}, ${a.detail}. ${a.text}`),
-  `Team laut Seite „Über uns“: ${team.length} Personen (${[...funktionen].map(([f, n]) => (n > 1 ? `${n} × ${f}` : f)).join("; ")}). Namen und Fotos stehen auf [Über uns](/unternehmen).`,
-  "Keine Angabe: Notdienst oder Erreichbarkeit außerhalb der Zeiten, Anfahrtskosten, Stundensätze, Parkmöglichkeiten, Mitgliedschaft in Innung oder Verbänden, Partner, Hersteller und Marken, weitere Zertifikate, Garantien.",
+  `Team: ${firma.mitarbeiter} Mitarbeiter und ${firma.lehrlinge} Auszubildende. Auf [Über uns](/unternehmen) stehen Fotos mit Funktion (${[...funktionen].map(([f, n]) => (n > 1 ? `${n} × ${f}` : f)).join("; ")}). Mit Namen nennt die Seite nur den Geschäftsführer ${firma.geschaeftsfuehrer}. Nenne keine Namen von Mitarbeitern.`,
+  "Keine Angabe: Notdienst oder Erreichbarkeit außerhalb der Zeiten, Anfahrtskosten, Stundensätze, Parkmöglichkeiten, Mitgliedschaft in Verbänden, Partner, Hersteller und Marken, weitere Zertifikate, Garantien.",
 ])}
 
 ### Geschichte
@@ -124,9 +124,9 @@ function leistungText(l: Leistung): string {
     l.anfrageHinweis ? `Hilfreich in der Anfrage: ${lies(l.anfrageHinweis)}` : "",
     `Verwandte Leistungen: ${l.verwandt.map((id) => `[${leistungNachId(id).name}](${leistungsPfad(id)})`).join(", ")}`,
   ];
-  if (l.id === "pruefung" && !firma.eCheckBerechtigt) {
+  if (l.id === "pruefung") {
     teile.push(
-      "Hinweis: „E-CHECK“ ist eine geschützte Bezeichnung der Elektro-Innungen. Ob der Betrieb sie führen darf, ist nicht bestätigt. Sprich deshalb von Anlagenprüfung und Prüfung nach DGUV Vorschrift 3, nicht von einem E-CHECK des Betriebs.",
+      "Hinweis: „E-CHECK“ ist eine geschützte Bezeichnung der Elektro-Innungen, und der Betrieb ist kein Innungsbetrieb. Sprich deshalb von Anlagenprüfung und Prüfung nach DGUV Vorschrift 3, nie von einem E-CHECK des Betriebs.",
     );
   }
   return teile.filter(Boolean).join("\n\n");
