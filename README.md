@@ -53,6 +53,7 @@ Zugangsdaten stehen nie im Code.
 | `bausteine/` | Bausteine nach `Design.md`, Abschnitt 9 |
 | `stil/` | Gestaltung. `werte.css` enthält die zentralen Variablen aus `Design.md`, Abschnitt 12 |
 | `lib/` | Bewegung, Bedienung, SEO, Umgebung, Karte. `lib/assistent/`: Auftrag, Wissen und Schutz des KI-Assistenten |
+| `karriere-seite/` | Eigene Next.js-App für die Karriere-Seite mit eigener Domain. Eigenes Vercel-Projekt, dort Root Directory auf `karriere-seite` stellen. Seit 10.12.2026, vorerst Platzhalter und für Suchmaschinen gesperrt |
 | `werkzeuge/` | Skripte, die Daten für die Seite bauen (Karte) |
 | `public/karte/` | Kartendaten, gebaut aus OpenStreetMap |
 | `bilder/` | Fotos von der bisherigen Webseite. `bilder/bewertungen/`: Profilbilder zu den Google-Bewertungen |
