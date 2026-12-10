@@ -127,7 +127,6 @@ export default function Startseite() {
       {/* 3. Leistungen: die Sicherungsreihe */}
       <Abschnitt
         id="leistungen"
-        art="dunkel"
         className="leistungen-reihe"
         titel="Alles rund um Strom, aus einer Hand in Germering"
         vorspann="Neun Leistungen, ein Ansprechpartner. Legen Sie einen Schalter um und sehen Sie, was wir für Sie tun."

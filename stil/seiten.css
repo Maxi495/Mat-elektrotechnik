@@ -81,9 +81,18 @@
   column-gap: var(--a-4);
   padding: 0 var(--a-3) 0 var(--a-4);
   border-radius: var(--r-mittel);
-  background: var(--anthrazit-hell);
-  color: #fff;
-  transition: grid-template-rows var(--d-ruhig) var(--k-schalter);
+  /*
+   * Seit 10.12.2026 steht die Reihe auf hellem Grund (Wunsch von Aleksandar): Geschlossene Kacheln sind weiß mit
+   * dunkler Schrift und feinem Rand, die offene Kachel ist dunkel mit Foto und heller Schrift.
+   * --offen ist 0 oder 1, darüber wechseln Fläche und Schrift.
+   */
+  --s-schrift: color-mix(in srgb, #fff calc(var(--offen) * 100%), var(--schwarz));
+  background: color-mix(in srgb, var(--anthrazit-hell) calc(var(--offen) * 100%), var(--weiss));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, transparent calc(var(--offen) * 100%), var(--linie));
+  color: var(--s-schrift);
+  transition:
+    grid-template-rows var(--d-ruhig) var(--k-schalter),
+    background-color var(--d-schnell) linear;
 }
 
 .sicherung[data-offen="true"],
@@ -151,7 +160,7 @@ html:not(.js) .sicherung {
 
 .sicherung__zeichen {
   position: relative;
-  color: #fff;
+  color: var(--s-schrift);
 }
 
 .sicherung__name {
@@ -159,7 +168,7 @@ html:not(.js) .sicherung {
   padding-block: var(--a-5);
   font-size: 1.1875rem;
   line-height: 1.2;
-  color: #fff;
+  color: var(--s-schrift);
 }
 
 .sicherung__schalter {
@@ -169,7 +178,7 @@ html:not(.js) .sicherung {
   width: var(--antippen);
   height: 56px;
   border-radius: var(--r-klein);
-  color: var(--text-dunkel);
+  color: color-mix(in srgb, var(--text-dunkel) calc(var(--offen) * 100%), var(--text));
 }
 
 /* Die ganze Zeile ist die Antippfläche des Schalters. */
@@ -195,7 +204,7 @@ html:not(.js) .sicherung {
 }
 
 .sicherung__schalter:focus-visible {
-  outline-color: #fff;
+  outline-color: var(--s-schrift);
 }
 
 .sicherung__schalter:active .kippschalter {
@@ -250,7 +259,7 @@ html:not(.js) .sicherung {
     left: calc(19px - var(--kanal));
     right: 0;
     height: 2px;
-    background: var(--linie-auf-dunkel);
+    background: var(--f-linie);
   }
 
   .sammelschiene__strom {
