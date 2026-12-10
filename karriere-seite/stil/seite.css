@@ -1,0 +1,929 @@
+/* Abschnitte der Karriere-Seite: Kopfzeile, Auftakt mit Video, Auszeichnungen, Gründe, Stellen, Bewerbung, Film, Fußzeile. */
+
+/* ---------- Kopfzeile: weiß, Logo links ---------- */
+
+.kopf {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-kopf);
+  height: var(--kopf-hoehe);
+  background: #fff;
+  color: var(--text);
+  box-shadow: var(--schatten-oben);
+}
+
+.kopf__innen {
+  display: flex;
+  align-items: center;
+  gap: var(--a-5);
+  height: 100%;
+  padding-inline: calc(var(--aussen) + var(--rand));
+}
+
+.kopf__logo {
+  display: block;
+  flex: none;
+  margin-right: auto;
+  border-radius: var(--r-klein);
+}
+
+.kopf__logo img {
+  width: 115px;
+  height: 60px;
+}
+
+.kopf__logo:active {
+  opacity: 0.8;
+}
+
+.kopf__nav {
+  display: none;
+}
+
+.kopf__nav ul {
+  display: flex;
+  align-items: center;
+  gap: var(--a-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Menüpunkt: Bei Maus darüber erscheint links ein roter Punkt, der Text rückt 6 px. */
+.kopf__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--antippen);
+  padding: 0 var(--a-4);
+  border-radius: var(--r-rund);
+  color: var(--schwarz);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.kopf__link::before {
+  content: "";
+  position: absolute;
+  left: var(--a-2);
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--rot);
+  scale: 0;
+  transition: scale var(--d-schnell) var(--k-feder);
+}
+
+.kopf__link > span {
+  display: inline-block;
+  transition: transform var(--d-schnell) var(--k-schalter);
+}
+
+@media (hover: hover) {
+  .kopf__link:hover::before {
+    scale: 1;
+  }
+
+  .kopf__link:hover > span {
+    transform: translateX(6px);
+  }
+}
+
+.kopf__link:focus-visible {
+  border-radius: var(--r-rund);
+}
+
+.kopf__link:active {
+  color: var(--rot-dunkel);
+}
+
+@media (max-width: 767px) {
+  .kopf__innen {
+    gap: var(--a-3);
+  }
+
+  .kopf__logo img {
+    width: 92px;
+    height: 48px;
+  }
+}
+
+@media (min-width: 900px) {
+  .kopf__nav {
+    display: block;
+  }
+}
+
+/* ---------- Auftakt: Bildfolge aus den Filmen, darüber Überschrift und Knöpfe ---------- */
+
+/*
+ * Am Handy steht das Video oben und der Text darunter auf Anthrazit, damit vom Bild nichts abgeschnitten wird.
+ * Ab 900 px füllt das Video den ersten Bildschirm wie die Slideshow der Hauptseite, der Text steht hell darüber.
+ * "Film ansehen" nimmt Text und Abdunklung weg und spielt an derselben Stelle den Kurzfilm mit Ton.
+ */
+.auftakt {
+  position: relative;
+  isolation: isolate;
+  background: var(--anthrazit);
+  color: var(--text-dunkel);
+}
+
+.auftakt__buehne {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--anthrazit-hell);
+}
+
+.auftakt__buehne video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.auftakt__vorschau {
+  object-fit: cover;
+}
+
+.auftakt__film {
+  object-fit: contain;
+  background: var(--anthrazit);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--d-ruhig) linear,
+    visibility 0s linear var(--d-ruhig);
+}
+
+.auftakt[data-zustand="film"] .auftakt__film {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.auftakt__text {
+  display: grid;
+  gap: var(--a-5);
+  padding: var(--a-6) var(--rand) var(--a-7);
+}
+
+.auftakt__titel {
+  color: #fff;
+  font-size: min(var(--gr-schau), 13.5vw);
+  margin-bottom: var(--a-1);
+}
+
+.zeile {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.zeile > span {
+  display: block;
+}
+
+.auftakt .vorspann {
+  max-width: 34ch;
+  color: #fff;
+}
+
+.auftakt__fakten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--a-1) var(--a-5);
+  margin-top: var(--a-2);
+  color: var(--text-dunkel);
+  font-size: var(--gr-klein);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.auftakt__fakten li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--a-2);
+}
+
+.auftakt__fakten li::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rot);
+}
+
+.filmknopf .zeichen {
+  width: 20px;
+  height: 20px;
+}
+
+.filmknopf__dauer {
+  margin-left: var(--a-1);
+  padding-left: var(--a-3);
+  border-left: 1.5px solid color-mix(in srgb, currentColor 55%, transparent);
+  font-weight: 500;
+}
+
+.auftakt__halt,
+.auftakt__zu {
+  position: absolute;
+  z-index: 3;
+  top: var(--a-4);
+  right: var(--rand);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auftakt .zeile > span {
+    animation: zeile-hoch 620ms var(--k-schalter) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+  }
+}
+
+@keyframes zeile-hoch {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .auftakt {
+    display: grid;
+    align-content: end;
+    min-height: clamp(560px, calc(100svh - var(--kopf-hoehe)), 900px);
+    padding: var(--a-9) calc(var(--aussen) + var(--rand)) var(--a-8) var(--inhalt-links);
+    overflow: hidden;
+  }
+
+  .auftakt__buehne {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    aspect-ratio: auto;
+  }
+
+  /* Abdunklung von unten und von links hält den Text lesbar. Beim Film geht das Licht an. */
+  .auftakt__buehne::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to top, rgba(12, 14, 18, 0.86) 0%, rgba(12, 14, 18, 0.38) 48%, rgba(12, 14, 18, 0.12) 100%),
+      linear-gradient(to right, rgba(12, 14, 18, 0.6) 0%, rgba(12, 14, 18, 0) 68%);
+    transition: opacity var(--d-gross) var(--k-schalter);
+  }
+
+  .auftakt[data-zustand="film"] .auftakt__buehne {
+    z-index: 1;
+  }
+
+  .auftakt[data-zustand="film"] .auftakt__buehne::after {
+    opacity: 0;
+  }
+
+  .auftakt__text {
+    max-width: 760px;
+    padding: 0;
+    transition:
+      opacity var(--d-ruhig) linear,
+      translate var(--d-ruhig) var(--k-schalter),
+      visibility 0s linear 0s;
+  }
+
+  .auftakt[data-zustand="film"] .auftakt__text {
+    opacity: 0;
+    translate: 0 16px;
+    visibility: hidden;
+    transition-delay: 0s, 0s, var(--d-ruhig);
+  }
+
+  .auftakt__titel {
+    font-size: min(var(--gr-schau), 12.5vh);
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .auftakt__halt {
+    top: auto;
+    right: calc(var(--aussen) + var(--rand));
+    bottom: var(--a-6);
+  }
+
+  .auftakt__zu {
+    top: var(--a-5);
+    right: calc(var(--aussen) + var(--rand));
+  }
+}
+
+/* ---------- Auszeichnungen und Zertifikate ---------- */
+
+.abschnitt--siegel {
+  --knoten-titel: var(--gr-h3);
+}
+
+.abschnitt--siegel .abschnitt__kopf {
+  margin-bottom: var(--a-6);
+}
+
+.siegelreihe {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--a-3);
+}
+
+.siegel {
+  min-height: 128px;
+  border-radius: var(--r-mittel);
+}
+
+.siegel--echt {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--a-5);
+  padding: var(--a-3) var(--a-5) var(--a-3) var(--a-3);
+  background: var(--f-karte);
+}
+
+.siegel__bild {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--r-klein);
+  background: var(--nebel);
+}
+
+.siegel__bild img {
+  object-fit: cover;
+}
+
+.siegel__name {
+  font-family: var(--schrift-titel);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--f-titel);
+}
+
+.siegel__name + .klein {
+  margin-top: var(--a-1);
+  max-width: 40ch;
+}
+
+/* Gestrichelter Rand steht nur für Fehlendes: Hier kommen die Zertifikate hin, sobald der Betrieb sie liefert. */
+.siegel--offen {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--a-2);
+  padding: var(--a-4) var(--a-2);
+  border: 1.5px dashed #A8A8A8;
+  color: var(--f-leise);
+  font-size: var(--gr-klein);
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.siegelreihe + .klein {
+  margin-top: var(--a-4);
+}
+
+@media (min-width: 900px) {
+  .siegelreihe {
+    grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
+    gap: var(--spalte);
+  }
+
+  .siegel--echt {
+    grid-column: auto;
+  }
+}
+
+/* ---------- Sechs Gründe ---------- */
+
+.gruende {
+  display: grid;
+  gap: var(--a-7) calc(var(--spalte) * 2);
+}
+
+.gruende .abschnitt__kopf {
+  margin-bottom: 0;
+}
+
+/* Aussagen in zwei Spalten ohne Kartenrahmen, wie auf der Hauptseite */
+.aussagen {
+  display: grid;
+  gap: var(--a-6) calc(var(--spalte) * 2);
+}
+
+.aussagen li {
+  display: grid;
+  gap: var(--a-2);
+  align-content: start;
+  padding-top: var(--a-4);
+  border-top: 1px solid var(--f-linie);
+}
+
+.aussagen h3 {
+  font-size: 1.25rem;
+}
+
+.bildpaar {
+  display: grid;
+  gap: var(--spalte);
+  margin-top: var(--a-8);
+}
+
+.bildpaar .bildrahmen {
+  aspect-ratio: 3 / 2;
+}
+
+@media (min-width: 640px) {
+  .aussagen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .bildpaar {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .bildpaar .bildrahmen:last-child {
+    aspect-ratio: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .gruende {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+  }
+}
+
+/* ---------- Offene Stellen: Kacheln, die sich bei Berührung rot füllen ---------- */
+
+.stellen {
+  display: grid;
+  gap: var(--spalte);
+}
+
+.stellen > li {
+  display: grid;
+}
+
+.stelle {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--a-3);
+  min-height: clamp(232px, 22vw, 296px);
+  padding: var(--a-6);
+  border-radius: var(--r-mittel);
+  background: var(--f-karte);
+  color: var(--f-titel);
+  overflow: hidden;
+  transition: color var(--d-sofort) linear;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Rot füllt die Kachel von unten, wie die Stellenzeile der Hauptseite. */
+.stelle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--rot);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform var(--d-ruhig) var(--k-strom);
+}
+
+.stelle__titel {
+  max-width: 24ch;
+  color: inherit;
+}
+
+.stelle__kurz {
+  max-width: 46ch;
+  color: var(--f-leise);
+  transition: color var(--d-sofort) linear;
+}
+
+.stelle__fuss {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--a-4);
+  margin-top: var(--a-4);
+}
+
+.stelle__pfeil {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--antippen);
+  height: var(--antippen);
+  border-radius: 50%;
+  background: var(--rot);
+  color: #fff;
+  transition:
+    background-color var(--d-sofort) linear,
+    color var(--d-sofort) linear,
+    transform var(--d-schnell) var(--k-schalter);
+}
+
+/* Kachel ohne feste Stelle: Umriss statt Fläche */
+.stelle--frei {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--f-titel);
+  transition:
+    color var(--d-sofort) linear,
+    box-shadow var(--d-sofort) linear;
+}
+
+@media (hover: hover) {
+  .stelle:hover {
+    color: #fff;
+  }
+
+  .stelle:hover::before {
+    transform: scaleY(1);
+  }
+
+  .stelle:hover .stelle__kurz {
+    color: #fff;
+  }
+
+  .stelle:hover .marke {
+    border-color: rgba(255, 255, 255, 0.6);
+    color: #fff;
+  }
+
+  .stelle:hover .stelle__pfeil {
+    background: #fff;
+    color: var(--rot);
+    transform: translateX(4px);
+  }
+
+  .stelle--frei:hover {
+    box-shadow: inset 0 0 0 1.5px var(--rot);
+  }
+}
+
+.stelle:focus-visible {
+  border-radius: var(--r-mittel);
+}
+
+.stelle:active {
+  color: #fff;
+}
+
+.stelle:active::before {
+  transform: scaleY(1);
+  background: var(--rot-dunkel);
+}
+
+.stelle:active .stelle__kurz,
+.stelle:active .marke {
+  color: #fff;
+}
+
+@media (min-width: 768px) {
+  .stellen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Bewerbung: drei Schritte und der Platz für das Formular ---------- */
+
+.bewerbung {
+  display: grid;
+  gap: var(--a-7) calc(var(--spalte) * 2);
+}
+
+.schritte {
+  display: grid;
+  gap: var(--a-5);
+}
+
+.schritt {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  column-gap: var(--a-4);
+  row-gap: var(--a-1);
+  align-items: start;
+  padding-top: var(--a-5);
+  border-top: 1px solid var(--f-linie);
+}
+
+.schritt__ziffer {
+  grid-row: 1 / span 2;
+  color: var(--rot);
+  font-family: var(--schrift-titel);
+  font-size: clamp(2.75rem, 3vw + 1.5rem, 3.75rem);
+  font-weight: 600;
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.schritt h3 {
+  font-size: 1.25rem;
+}
+
+.schritt p {
+  grid-column: 2;
+  max-width: 44ch;
+}
+
+.karte {
+  display: grid;
+  gap: var(--a-5);
+  align-content: start;
+  padding: var(--a-6);
+  border-radius: var(--r-mittel);
+  background: var(--f-karte);
+}
+
+.karte h3 {
+  font-size: 1.25rem;
+}
+
+.karte h3 + p {
+  margin-top: calc(var(--a-3) * -1);
+  max-width: 46ch;
+}
+
+/* Platz für das Formular: gestrichelt, weil es noch fehlt. */
+.formularplatz {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--a-3);
+  min-height: 168px;
+  padding: var(--a-5);
+  border: 1.5px dashed #A8A8A8;
+  border-radius: var(--r-klein);
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .bewerbung {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: start;
+  }
+}
+
+/* ---------- Der lange Film ---------- */
+
+.film {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--r-gross);
+  background: var(--anthrazit);
+}
+
+.film video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.film__start {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  border-radius: var(--r-gross);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.film__start img {
+  z-index: -2;
+  object-fit: cover;
+  transition: scale var(--d-gross) var(--k-schalter);
+}
+
+/* Schleier nur unten, damit die Zeile mit der Dauer lesbar bleibt. Das Bild bleibt in voller Farbe. */
+.film__start::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgba(12, 14, 18, 0.72) 0%, rgba(12, 14, 18, 0) 42%);
+}
+
+.film__knopf {
+  display: grid;
+  place-items: center;
+  width: clamp(72px, 9vw, 112px);
+  height: clamp(72px, 9vw, 112px);
+  border-radius: 50%;
+  background: var(--rot);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+  transition:
+    scale var(--d-schnell) var(--k-feder),
+    background-color var(--d-sofort) linear;
+}
+
+.film__knopf .zeichen {
+  width: 38%;
+  height: 38%;
+  /* Das Dreieck sitzt optisch mittig, wenn es etwas nach rechts rückt. */
+  translate: 6% 0;
+}
+
+.film__zeile {
+  position: absolute;
+  left: clamp(16px, 3vw, 32px);
+  right: clamp(16px, 3vw, 32px);
+  bottom: clamp(14px, 2.4vw, 28px);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--a-4);
+  font-weight: 600;
+}
+
+.film__wort {
+  font-family: var(--schrift-titel);
+  font-size: var(--gr-h3);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+@media (hover: hover) {
+  .film__start:hover img {
+    scale: 1.03;
+  }
+
+  .film__start:hover .film__knopf {
+    scale: 1.08;
+    background: var(--rot-dunkel);
+  }
+}
+
+.film__start:focus-visible {
+  outline-offset: -6px;
+  outline-color: #fff;
+}
+
+.film__start:active .film__knopf {
+  scale: 0.96;
+  background: var(--rot-dunkel);
+}
+
+.schluss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--a-4) var(--a-6);
+  margin-top: var(--a-6);
+}
+
+/* ---------- Fußzeile: rot wie auf der Hauptseite ---------- */
+
+.fuss {
+  --f-grund: var(--rot);
+  position: relative;
+  z-index: var(--z-inhalt);
+  padding-block: clamp(48px, 6vw, 80px) var(--a-4);
+  background: var(--rot);
+  color: #fff;
+  font-size: var(--gr-klein);
+  line-height: 1.6;
+}
+
+.fuss__spalten {
+  display: grid;
+  gap: var(--a-6) var(--a-8);
+}
+
+.fuss__marke {
+  display: grid;
+  align-content: start;
+  gap: var(--a-3);
+}
+
+.fuss__firma {
+  font-family: var(--schrift-titel);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.fuss__liste {
+  display: grid;
+  gap: 2px;
+}
+
+.fuss__liste > li > a {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--a-2);
+  min-height: var(--antippen);
+  padding-block: 13px;
+  line-height: 1.4;
+}
+
+.fuss__liste .zeichen {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+
+.fuss__adresse a {
+  display: inline-block;
+  padding-block: var(--a-1);
+  border-radius: var(--r-klein);
+}
+
+.fuss__liste a,
+.fuss__adresse a,
+.fuss__recht a {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--d-sofort) linear;
+}
+
+@media (hover: hover) {
+  .fuss__liste a:hover,
+  .fuss__adresse a:hover,
+  .fuss__recht a:hover {
+    text-decoration-color: #fff;
+  }
+}
+
+.fuss__liste a:active,
+.fuss__adresse a:active,
+.fuss__recht a:active {
+  text-decoration-color: #fff;
+}
+
+/* Leiste unter den Spalten: Links in Versalien wie auf der Hauptseite */
+.fuss__leiste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--a-2) var(--a-6);
+  margin-top: var(--a-7);
+  padding-top: var(--a-3);
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.fuss__recht {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--a-5);
+}
+
+.fuss__recht a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--antippen);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+  .fuss__spalten {
+    grid-template-columns: repeat(2, minmax(0, max-content));
+  }
+}
+
+@media print {
+  .kopf,
+  .leitung,
+  .auftakt__halt {
+    display: none !important;
+  }
+}

@@ -1,0 +1,89 @@
+/*
+ * Zentrale Werte der Karriere-Seite.
+ * Übernommen aus stil/werte.css der Hauptseite (Stand 10.12.2026), damit beide Seiten gleich aussehen.
+ * Ändert sich dort ein Wert, hier nachziehen. Ohne "Licht aus": Die Karriere-Seite ist immer hell.
+ */
+:root {
+  /* Farbe */
+  --rot: #D70036;
+  --rot-dunkel: #B0002C;
+  --rot-hell: #FCEBEF;
+  --weiss: #FFFFFF;
+  --nebel: #F8F8F8;
+  --linie: #E4E4E4;
+  --schwarz: #000000;
+  --text: #3D3D3D;
+  --text-leise: #595959;
+  --anthrazit: #15181D;
+  --anthrazit-hell: #23272E;
+  --text-dunkel: #EDEEF0;
+  --leise-auf-dunkel: #B4BAC2;
+  --linie-auf-dunkel: #2E333B;
+
+  /* Schrift */
+  --schrift-titel: var(--datei-bricolage), var(--datei-figtree), system-ui, sans-serif;
+  --schrift-text: var(--datei-figtree), system-ui, sans-serif;
+  --gr-schau: clamp(2.75rem, 7vw + 0.5rem, 7rem);
+  --gr-h1: clamp(2.25rem, 4.5vw + 0.75rem, 4.5rem);
+  --gr-h2: clamp(1.75rem, 2.5vw + 1rem, 3rem);
+  --gr-h3: clamp(1.25rem, 1vw + 1rem, 1.75rem);
+  --gr-vorspann: clamp(1.125rem, 0.6vw + 1rem, 1.375rem);
+  --gr-text: 1.0625rem;
+  --gr-klein: 0.9375rem;
+
+  /* Raum */
+  --a-1: 4px;  --a-2: 8px;  --a-3: 12px; --a-4: 16px; --a-5: 24px;
+  --a-6: 32px; --a-7: 48px; --a-8: 64px; --a-9: 96px;
+  --abschnitt: clamp(72px, 10vw, 160px);
+  --rand: clamp(20px, 5vw, 80px);
+  --breite: 1320px;
+  --kanal: 56px;
+  --spalte: 24px;
+  --antippen: 48px;
+
+  /* Form */
+  --r-klein: 8px; --r-mittel: 16px; --r-gross: 28px; --r-rund: 999px;
+  --schein-rot: 0 28px 56px -28px rgba(215, 0, 54, 0.35);
+  --schatten-oben: 0 12px 32px -16px rgba(0, 0, 0, 0.18);
+
+  /* Bewegung */
+  --d-sofort: 120ms; --d-schnell: 220ms; --d-ruhig: 420ms; --d-gross: 800ms;
+  --k-schalter: cubic-bezier(0.2, 0.9, 0.1, 1);
+  --k-strom: cubic-bezier(0.65, 0, 0.35, 1);
+  --k-feder: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Kopfzeile: immer weiß, damit das Logo auf Weiß steht. */
+  --kopf-hoehe: 88px;
+
+  /* Flächen und Schrift eines Abschnitts. Der Grund ist das helle Grau der Hauptseite, Karten sind weiß. */
+  --f-grund: var(--nebel);
+  --f-karte: var(--weiss);
+  --f-titel: var(--schwarz);
+  --f-text: var(--text);
+  --f-leise: var(--text-leise);
+  --f-linie: var(--linie);
+  --f-verweis: var(--rot);
+
+  /* Raster: Inhalt beginnt am Handy am Seitenrand, ab Laptop rechts vom Leitungskanal. */
+  --kanal-aktiv: 0px;
+  --aussen: max(0px, (100% - var(--breite) - var(--kanal-aktiv) - 2 * var(--rand)) / 2);
+  --inhalt-links: calc(var(--aussen) + var(--rand) + var(--kanal-aktiv));
+  --leitung-x: calc(var(--aussen) + var(--rand) + 19px);
+
+  /* Ebenen */
+  --z-leitung: 1;
+  --z-inhalt: 2;
+  --z-kopf: 50;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-schnell: 120ms; --d-ruhig: 120ms; --d-gross: 0ms; }
+}
+
+@media (max-width: 767px) {
+  :root { --spalte: 16px; --kopf-hoehe: 68px; }
+}
+
+@media (min-width: 1024px) {
+  :root { --kanal-aktiv: var(--kanal); }
+}

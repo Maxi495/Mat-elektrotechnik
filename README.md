@@ -53,7 +53,7 @@ Zugangsdaten stehen nie im Code.
 | `bausteine/` | Bausteine nach `Design.md`, Abschnitt 9 |
 | `stil/` | Gestaltung. `werte.css` enthält die zentralen Variablen aus `Design.md`, Abschnitt 12 |
 | `lib/` | Bewegung, Bedienung, SEO, Umgebung, Karte. `lib/assistent/`: Auftrag, Wissen und Schutz des KI-Assistenten |
-| `karriere-seite/` | Eigene Next.js-App für die Karriere-Seite mit eigener Domain. Eigenes Vercel-Projekt, dort Root Directory auf `karriere-seite` stellen. Seit 10.12.2026, vorerst Platzhalter und für Suchmaschinen gesperrt |
+| `karriere-seite/` | Eigene Next.js-App für die Karriere-Seite mit eigener Domain und eigenem Vercel-Projekt (Abschnitt "Karriere-Seite") |
 | `werkzeuge/` | Skripte, die Daten für die Seite bauen (Karte) |
 | `public/karte/` | Kartendaten, gebaut aus OpenStreetMap |
 | `bilder/` | Fotos von der bisherigen Webseite. `bilder/bewertungen/`: Profilbilder zu den Google-Bewertungen |
@@ -198,3 +198,14 @@ Die Seite `/haus` zeigt alle neun Leistungen an einem Haus in 3D (Informationsar
 - **Prüfen:** Im Entwicklungsmodus gibt es `window.__haus3d` mit `stelle` (Kamera setzen), `lage` (Standort, Blick, Öffnungswinkel), `imBild` (wo liegt ein Punkt im Bild) und `zahlen` (Zeichenaufrufe, Dreiecke, Bildpunktdichte, Stand der Regelung der Auflösung). In Safari-Technik (WebKit 27.2 über Playwright, am Rechner und mit iPhone-Profil) ist die Seite zuletzt am 29.11.2026 geprüft, gegen die Live-Adresse.
 - **Abweichungen von `Design.md`, Abschnitt 11:** Flüge dauern je nach Weg zwischen einer und gut sechs Sekunden statt 1200 ms, weil der Auftraggeber am 27.11.2026 wollte, dass man wirklich zu den Leistungen hingeht, und am 29.11.2026 ruhigere Bewegungen. Der Zählerschrank steht im Hausanschlussraum im Erdgeschoss, das Haus hat keinen Keller.
 - **Nicht verwendet:** der Ordner `elektrotechnik-haus/` (ein früherer 3D-Rundgang mit zehn allgemeinen Stationen, 7 MB Texturen und Schriften von Google). Er ist nicht Teil der Seite und nicht im Repo.
+
+## Karriere-Seite
+
+Eigene Bewerbungsseite mit eigener Domain, als eigene Next.js-App im Ordner `karriere-seite/` (seit 10.12.2026). Sie hat ein eigenes Vercel-Projekt, `mat-elektrotechnik-karriere`. Dort muss das Root Directory `karriere-seite` eingestellt sein. Jeder Push auf `main` baut beide Projekte.
+
+- **Befehle:** im Ordner `karriere-seite`: `npm install`, `npm run dev` (Port 4192), `npm run build`, `npm run start` (Port 4193). Die App ist in `tsconfig.json` und `eslint.config.mjs` der Hauptseite ausgenommen.
+- **Aufbau der Startseite** (Vorlage des Auftraggebers: komm-zu-kuhn.de): Kopfzeile mit Logo links, Auftakt mit Video, Auszeichnungen und Zertifikate, sechs Gründe, offene Stellen als Kacheln, Bewerbung in drei Schritten, der lange Film, rote Fußzeile.
+- **Auftakt:** Oben läuft stumm eine Bildfolge aus beiden Firmenfilmen (23 Sekunden, ohne eingeblendete Namen). Sie startet nur, wenn der Besucher Bewegung zulässt und nicht im Datensparmodus surft, sonst steht das Standbild. "Film ansehen" spielt an derselben Stelle den Kurzfilm mit Ton (`bausteine/Auftakt.tsx`).
+- **Videos:** liegen in `public/videos/` und stammen vom YouTube-Kanal des Betriebs. `werkzeuge/videos-holen.sh` lädt sie und erzeugt alle Dateien neu (braucht yt-dlp und ffmpeg). Keine Datei über 50 MiB, sonst warnt GitHub. Der lange Film ist deshalb in 720p.
+- **Gestaltung und Inhalte:** `stil/werte.css`, die Bausteine sowie `daten/firma.ts` und `daten/stellen.ts` sind von der Hauptseite übernommen. Ändert sich dort etwas, hier nachziehen.
+- **Offen:** Bewerbungsformular, eigene Stellenseiten (die Kacheln führen vorerst zum Abschnitt Bewerbung), Zertifikate vom Betrieb, eigene Rechtstexte (Impressum und Datenschutz führen vorerst zur Hauptseite), Untertitel der Filme, Domain. Fehlendes steht sichtbar als `[OFFEN: ...]`. Die Seite ist für Suchmaschinen gesperrt (`robots` in `app/layout.tsx`).
