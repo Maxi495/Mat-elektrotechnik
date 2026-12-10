@@ -14,6 +14,7 @@ import "@/stil/karte.css";
 import "@/stil/schauhaus.css";
 import "@/stil/haus3d.css";
 import "@/stil/bewegung.css";
+import "@/stil/pv.css";
 
 import { Bedienung } from "@/bausteine/Bedienung";
 import { Fusszeile } from "@/bausteine/Fusszeile";

@@ -1176,3 +1176,116 @@ html:not(.js) .sicherung {
     padding: 0 28px;
   }
 }
+
+/* ---------- Bildergalerie der Photovoltaik-Referenzen: ein großes Bild, vier kleine ---------- */
+
+.galerie {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--a-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.galerie > li:first-child {
+  grid-column: 1 / -1;
+}
+
+.galerie__bild {
+  position: relative;
+  height: 100%;
+  margin: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--r-mittel);
+  background: var(--anthrazit-hell);
+}
+
+.galerie__bild img {
+  object-fit: cover;
+  transition: scale var(--d-gross) var(--k-schalter);
+}
+
+.galerie__bild figcaption {
+  position: absolute;
+  left: var(--a-3);
+  bottom: var(--a-3);
+  max-width: calc(100% - 2 * var(--a-3));
+  padding: 6px var(--a-3);
+  border-radius: var(--r-klein);
+  background: var(--rot);
+  color: var(--auf-rot);
+  font-size: var(--gr-klein);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+@media (hover: hover) {
+  .galerie__bild:hover img {
+    scale: 1.04;
+  }
+}
+
+@media (max-width: 559px) {
+  .galerie__bild figcaption {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .galerie {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--a-4);
+  }
+
+  .galerie > li:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+}
+
+/* ---------- News ---------- */
+
+.meldung {
+  display: grid;
+  gap: var(--a-6) calc(var(--spalte) * 2);
+}
+
+.meldung__text {
+  display: grid;
+  align-content: center;
+  gap: var(--a-4);
+}
+
+.meldung__weitere {
+  display: grid;
+  gap: var(--spalte);
+}
+
+.meldung__weitere .bildrahmen img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+@media (min-width: 700px) {
+  .meldung__weitere {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .meldung {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .meldung__weitere {
+    grid-column: 1 / -1;
+  }
+}
+
+.news-folgt {
+  text-align: center;
+}

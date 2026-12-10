@@ -18,7 +18,60 @@
   pointer-events: auto;
   transition:
     transform var(--d-ruhig) var(--k-schalter),
+    background-color var(--d-schnell) linear,
     box-shadow var(--d-ruhig) linear;
+}
+
+/*
+ * Über dem Video der Startseite: durchsichtig mit weißer Schrift. Sobald man rollt oder ein Menü öffnet, wird die
+ * Kopfzeile weiß. Ohne Skript ist sie immer weiß, denn dann wüsste sie nicht, wann man rollt.
+ */
+.js .kopf[data-durchsichtig]:not([data-klein="true"], [data-menue="offen"], :has(.hat-menue[data-offen="true"])) {
+  --kopf-grund: transparent;
+  --kopf-titel: #fff;
+  --kopf-nebel: rgba(255, 255, 255, 0.16);
+  --kopf-zeichen: #fff;
+  --logo-hell: 1;
+}
+
+@media (hover: hover) {
+  .js .kopf[data-durchsichtig]:has(.hat-menue:not([data-gesperrt="true"]):hover) {
+    --kopf-grund: #fff !important;
+    --kopf-titel: #000 !important;
+    --kopf-nebel: #f8f8f8 !important;
+    --kopf-zeichen: var(--rot) !important;
+    --logo-hell: 0 !important;
+  }
+}
+
+.kopf[data-durchsichtig] .kopf__logo {
+  position: relative;
+}
+
+.kopf[data-durchsichtig] .kopf__logo img {
+  opacity: calc(1 - var(--logo-hell, 0));
+  transition:
+    scale var(--d-ruhig) var(--k-schalter),
+    opacity var(--d-schnell) linear;
+}
+
+.kopf[data-durchsichtig] .kopf__logo .kopf__logo-hell {
+  position: absolute;
+  inset: 0;
+  opacity: var(--logo-hell, 0);
+}
+
+/* Der Knopf "Anfrage stellen" ist über dem Video nur ein Umriss, der rote Knopf steht in der Mitte. */
+.js .kopf[data-durchsichtig]:not([data-klein="true"], :has(.hat-menue:hover), :has(.hat-menue[data-offen="true"])) .kopf__anfrage {
+  --knopf-grund: transparent;
+  --knopf-fuellung: var(--rot);
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+
+.kopf__pvlogo {
+  width: 115px;
+  height: 60px;
+  color: #000;
 }
 
 .kopf__innen {
@@ -86,12 +139,17 @@
   transition: scale var(--d-ruhig) var(--k-schalter);
 }
 
-.kopf[data-klein="true"] .kopf__logo img {
+.kopf__pvlogo {
+  transform-origin: left center;
+  transition: scale var(--d-ruhig) var(--k-schalter);
+}
+
+.kopf[data-klein="true"] .kopf__logo :is(img, .kopf__pvlogo) {
   scale: 0.8;
 }
 
-.kopf:focus-within .kopf__logo img,
-.kopf[data-menue="offen"] .kopf__logo img {
+.kopf:focus-within .kopf__logo :is(img, .kopf__pvlogo),
+.kopf[data-menue="offen"] .kopf__logo :is(img, .kopf__pvlogo) {
   scale: 1;
 }
 
@@ -210,7 +268,7 @@
 }
 
 .kopf__telefon .zeichen {
-  color: var(--rot);
+  color: var(--kopf-zeichen, var(--rot));
 }
 
 .kopf__telefon span {
@@ -317,13 +375,38 @@
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1179px) {
+/* Mit sieben Menüpunkten (seit 10.12.2026 auch "News") wird es auf kleinen Laptops eng: erst nur das Telefonzeichen,
+   dann auch engere Menüpunkte, zuletzt ganz ohne Telefon. Die Nummer steht in der Fußzeile. */
+@media (min-width: 1024px) {
+  .kopf__anfrage {
+    flex: none;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1399px) {
   .kopf__telefon span {
     display: none;
   }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .kopf__logo {
+    margin-right: var(--a-2);
+  }
 
   .kopf__link {
-    padding: 0 10px 0 16px;
+    padding: 0 5px 0 14px;
+    font-size: 0.9375rem;
+  }
+
+  .kopf__link::before {
+    left: 5px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1099px) {
+  .kopf__telefon {
+    display: none;
   }
 }
 
@@ -555,7 +638,7 @@ html:not(.js) .hat-menue:focus-within .aufklapp__liste > li,
   flex-direction: column;
   padding: calc(var(--kopf-hoehe) + var(--a-5)) var(--rand) calc(var(--a-6) + env(safe-area-inset-bottom));
   background: var(--rot);
-  color: #fff;
+  color: var(--auf-rot);
   overflow-y: auto;
   overscroll-behavior: contain;
   visibility: hidden;
@@ -609,7 +692,7 @@ html:not(.js) .hat-menue:focus-within .aufklapp__liste > li,
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  color: #fff;
+  color: var(--auf-rot);
   cursor: pointer;
   list-style: none;
   transition: font-weight var(--d-schnell) var(--k-schalter);
@@ -647,7 +730,7 @@ html:not(.js) .hat-menue:focus-within .aufklapp__liste > li,
   min-height: var(--antippen);
   font-weight: 500;
   font-size: 1.125rem;
-  color: #fff;
+  color: var(--auf-rot);
   transition: font-weight var(--d-schnell) var(--k-schalter);
 }
 
@@ -664,9 +747,9 @@ html:not(.js) .hat-menue:focus-within .aufklapp__liste > li,
 }
 
 .handymenue__fuss .knopf--zweit {
-  --knopf-text: #fff;
+  --knopf-text: var(--auf-rot);
   --knopf-fuellung: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 0 0 1.5px #fff;
+  box-shadow: inset 0 0 0 1.5px var(--auf-rot);
 }
 
 .handymenue__fuss .knopf--zweit:active {
@@ -731,16 +814,16 @@ html[data-menue="offen"] {
  */
 .fuss {
   --f-grund: var(--rot);
-  --f-titel: #fff;
-  --f-text: #fff;
-  --f-leise: #fff;
-  --f-linie: rgba(255, 255, 255, 0.35);
-  --f-verweis: #fff;
+  --f-titel: var(--auf-rot);
+  --f-text: var(--auf-rot);
+  --f-leise: var(--auf-rot);
+  --f-linie: color-mix(in srgb, var(--auf-rot) 35%, transparent);
+  --f-verweis: var(--auf-rot);
   position: relative;
   z-index: var(--z-inhalt);
   padding-block: clamp(48px, 6vw, 80px) var(--a-4);
   background: var(--rot);
-  color: #fff;
+  color: var(--auf-rot);
   font-size: var(--gr-klein);
   line-height: 1.6;
 }
@@ -801,13 +884,13 @@ html[data-menue="offen"] {
   width: 18px;
   height: 18px;
   margin-top: 1px;
-  color: #fff;
+  color: var(--auf-rot);
 }
 
 .fuss__liste a,
 .fuss__adresse a,
 .fuss__recht a {
-  color: #fff;
+  color: var(--auf-rot);
   text-decoration: underline;
   text-decoration-color: transparent;
   text-decoration-thickness: 1.5px;
@@ -819,7 +902,7 @@ html[data-menue="offen"] {
   .fuss__liste a:hover,
   .fuss__adresse a:hover,
   .fuss__recht a:hover {
-    text-decoration-color: #fff;
+    text-decoration-color: var(--auf-rot);
   }
 }
 
@@ -827,18 +910,18 @@ html[data-menue="offen"] {
 .fuss__adresse a:active,
 .fuss__recht a:active,
 .fuss__recht a[aria-current="page"] {
-  text-decoration-color: #fff;
+  text-decoration-color: var(--auf-rot);
 }
 
 .fuss :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--auf-rot);
 }
 
 /* Platzhalter für fehlende Angaben: auf Rot weiß umrandet statt zartrot. */
 .fuss .offen {
-  color: #fff;
+  color: var(--auf-rot);
   background: transparent;
-  box-shadow: inset 0 0 0 1px #fff;
+  box-shadow: inset 0 0 0 1px var(--auf-rot);
 }
 
 /* Leiste unter den Spalten: Links wie auf der alten Seite in Versalien, Lichtschalter rechts */
@@ -850,7 +933,7 @@ html[data-menue="offen"] {
   gap: var(--a-2) var(--a-6);
   margin-top: var(--a-7);
   padding-top: var(--a-3);
-  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--auf-rot) 35%, transparent);
 }
 
 .fuss__recht {
@@ -875,11 +958,11 @@ html[data-menue="offen"] {
 
 .fuss .lichtschalter .kippschalter,
 .fuss .lichtschalter__zustand {
-  color: #fff;
+  color: var(--auf-rot);
 }
 
 .fuss .lichtschalter[aria-checked="true"] .kippschalter__hebel {
-  background: #fff;
+  background: var(--auf-rot);
 }
 
 /* Lichtschalter */
@@ -890,7 +973,7 @@ html[data-menue="offen"] {
   min-height: var(--antippen);
   padding: 0 var(--a-2);
   border-radius: var(--r-klein);
-  color: #fff;
+  color: var(--auf-rot);
   font-weight: 600;
   white-space: nowrap;
   transition: scale var(--d-sofort) var(--k-schalter);
@@ -919,7 +1002,7 @@ html[data-menue="offen"] {
 
 @media (hover: hover) {
   .lichtschalter:hover .kippschalter {
-    color: #fff;
+    color: var(--auf-rot);
   }
 }
 

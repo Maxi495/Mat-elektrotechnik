@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     eintrag("/leistungen", 0.9),
     ...leistungen.map((l) => eintrag(l.pfad, 0.9)),
     eintrag("/referenzen", 0.7),
+    eintrag("/news", 0.4),
     eintrag("/unternehmen", 0.6),
     eintrag("/karriere", 0.6),
     ...offeneStellen.map((s) => eintrag(s.pfad, 0.5)),

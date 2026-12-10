@@ -499,9 +499,9 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
     ],
     verwandt: ["wallbox", "verteilerbau", "blitzschutz"],
     bild: bildPvDach,
-    bildAlt: "Photovoltaik: schwarze Solarmodule auf einem dunklen Ziegeldach",
+    bildAlt: "Photovoltaik: schwarze Solarmodule auf einem dunklen Blechdach",
     reihenBild: bildPvDach,
-    reihenBildAlt: "Photovoltaik: schwarze Solarmodule auf einem dunklen Ziegeldach",
+    reihenBildAlt: "Photovoltaik: schwarze Solarmodule auf einem dunklen Blechdach",
     hausOrt: "Dach",
   },
 

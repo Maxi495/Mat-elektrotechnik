@@ -1,0 +1,50 @@
+/*
+ * Photovoltaik ganz in Grün (Wunsch des Auftraggebers vom 10.12.2026).
+ *
+ * Auf der Photovoltaik-Seite und ihrer Anfrage trägt die Kopfzeile das Merkmal data-marke (bausteine/KopfInnen.tsx).
+ * Dann wird die Hauptfarbe der ganzen Seite zum Hellgrün des Logos "mat PV-Systems": Kopfzeile, Knöpfe, Leitung,
+ * Zeichen und Fußzeile.
+ *
+ * Weiße Schrift wäre auf dem Hellgrün kaum zu lesen (Kontrast 2,5 : 1). Auf grünen Flächen steht die Schrift deshalb
+ * dunkel (--auf-rot), und grüne Schrift auf hellem Grund bekommt einen dunkleren Ton (--f-verweis).
+ */
+:root:has(.kopf[data-marke="pv-systems"]) {
+  --rot: var(--pv-gruen);
+  --rot-dunkel: #639a2a;
+  --rot-hell: #eef6e4;
+  --kopf-rot-hell: #eef6e4;
+  --schein-rot: 0 28px 56px -28px rgba(122, 179, 59, 0.5);
+  --auf-rot: #14210b;
+  --gruen-schrift: #47751b;
+}
+
+:root:has(.kopf[data-marke="pv-systems"]):not([data-licht="aus"]) {
+  --f-verweis: var(--gruen-schrift);
+}
+
+:root[data-licht="aus"]:has(.kopf[data-marke="pv-systems"]) {
+  --rot-hell: #24351a;
+}
+
+/* Fokusrahmen: auf hellem Grund der dunklere Ton, auf Grün die dunkle Schriftfarbe. */
+:root:has(.kopf[data-marke="pv-systems"]) :focus-visible {
+  outline-color: var(--gruen-schrift);
+}
+
+:root:has(.kopf[data-marke="pv-systems"]) :is(.fuss, .auf-rot) :focus-visible,
+:root:has(.kopf[data-marke="pv-systems"]) .dunkel :focus-visible,
+:root:has(.kopf[data-marke="pv-systems"]) .abschnitt--dunkel :focus-visible {
+  outline-color: currentColor;
+}
+
+/* Grüne Schrift auf hellem Grund */
+:root:has(.kopf[data-marke="pv-systems"]) :is(.knopf--weiss, .kopf__telefon:hover, .kopf__link:active, .aufklapp .textlink) {
+  --knopf-text: var(--gruen-schrift);
+  --f-verweis: var(--gruen-schrift);
+  color: var(--gruen-schrift);
+}
+
+:root:has(.kopf[data-marke="pv-systems"]):not([data-licht="aus"])
+  :is(.marke--filter[aria-pressed="true"], .wahlmarke input:checked + .marke) {
+  color: var(--gruen-schrift);
+}

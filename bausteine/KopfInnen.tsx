@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { anfrageZiel, istAktiv } from "@/lib/anfrageziel";
+import { PvLogo } from "./PvLogo";
 import { Kippschalter, Zeichen } from "./Zeichen";
 
 export type MenueLeistung = {
@@ -14,6 +15,8 @@ export type MenueLeistung = {
   zeile: string;
   zeichen: ReactNode;
   bild: StaticImageData;
+  /** Eigenes Logo einer Abteilung (daten/leistungen.ts), zum Beispiel "pv-systems". */
+  marke?: string;
 };
 
 type Hauptpunkt = { name: string; pfad: string };
@@ -40,6 +43,10 @@ export function KopfInnen({
 
   const anfrage = anfrageZiel(pfad);
   const leistungenAktiv = istAktiv(pfad, "/leistungen");
+  // Auf der Seite einer Abteilung und auf ihrer Anfrage trägt die ganze Seite Logo und Farbe der Abteilung (stil/werte.css).
+  const marke = leistungen.find(
+    (l) => l.marke && (pfad === l.pfad || pfad === l.pfad.replace("/leistungen/", "/anfrage/")),
+  )?.marke;
 
   const schliesseAufklapp = useCallback((sperren: boolean) => {
     setAufklappOffen(false);
@@ -111,13 +118,31 @@ export function KopfInnen({
 
   return (
     <>
-      <header className="kopf" data-kopf data-menue={handyOffen ? "offen" : undefined}>
+      <header
+        className="kopf"
+        data-kopf
+        data-menue={handyOffen ? "offen" : undefined}
+        // Über dem Video der Startseite ist die Kopfzeile durchsichtig, bis man rollt (stil/kopf-fuss.css).
+        data-durchsichtig={pfad === "/" ? "true" : undefined}
+        data-marke={marke}
+      >
         <div className="kopf__leiste">
           <div className="kopf__innen">
             <Link className="kopf__logo" href="/" aria-label={`${firmenname}: zur Startseite`}>
-              {/* Original-Logo als unveränderte Datei, mit festen Maßen. Bewusst kein Bildbaustein, der es umrechnet. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-mat.svg" width={115} height={60} alt={`Logo ${firmenname}`} />
+              {marke === "pv-systems" ? (
+                <PvLogo className="kopf__pvlogo" />
+              ) : (
+                <>
+                  {/* Original-Logo als unveränderte Datei, mit festen Maßen. Bewusst kein Bildbaustein, der es umrechnet. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/logo-mat.svg" width={115} height={60} alt={`Logo ${firmenname}`} />
+                  {pfad === "/" ? (
+                    // Für die durchsichtige Kopfzeile: dasselbe Logo mit weißer Schrift.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="kopf__logo-hell" src="/logo-mat-hell.svg" width={115} height={60} alt="" />
+                  ) : null}
+                </>
+              )}
             </Link>
 
             <nav className="kopf__nav" aria-label="Hauptmenü">

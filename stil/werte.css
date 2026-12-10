@@ -7,6 +7,8 @@
   --rot: #D70036;
   --rot-dunkel: #B0002C;
   --rot-hell: #FCEBEF;
+  /* Schrift und Zeichen auf roten Flächen. Auf der grünen Photovoltaik-Seite dunkel (stil/pv.css). */
+  --auf-rot: #FFFFFF;
   --weiss: #FFFFFF;
   --nebel: #F8F8F8;
   --linie: #E4E4E4;
@@ -18,7 +20,8 @@
   --text-dunkel: #EDEEF0;
   --gluehlicht: #FFD27A;
   --erfolg: #1E7B4A;
-  /* Grün der Photovoltaik-Abteilung "mat PV-Systems", nach dem Bauschild im Foto. Vorläufig, bis die Vorlage aus Salzburg da ist. */
+  /* Grün der Photovoltaik-Abteilung "mat PV-Systems", nach dem Bauschild im Foto. Vorläufig, bis die Vorlage aus Salzburg da ist.
+     Auf der Photovoltaik-Seite ist es die Hauptfarbe (stil/pv.css). */
   --pv-gruen: #7AB33B;
   --fehler: #A4001F;
 

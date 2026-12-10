@@ -550,8 +550,8 @@ textarea.feld__eingabe {
   width: 11px;
   height: 6px;
   margin-top: -3px;
-  border-left: 2px solid #fff;
-  border-bottom: 2px solid #fff;
+  border-left: 2px solid var(--auf-rot);
+  border-bottom: 2px solid var(--auf-rot);
   transform: rotate(-45deg) scale(0);
   transition: transform var(--d-schnell) var(--k-feder);
 }
@@ -866,7 +866,7 @@ html:not(.js) .bereich-knopf:not(.bereich-knopf--wahl) {
   padding: 0 6px;
   border-radius: var(--r-rund);
   background: var(--rot);
-  color: #fff;
+  color: var(--auf-rot);
   font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -912,7 +912,7 @@ html:not(.js) .bereich-knopf:not(.bereich-knopf--wahl) {
 .bereich-knopf__kasten .zeichen {
   width: 14px;
   height: 14px;
-  color: #fff;
+  color: var(--auf-rot);
   opacity: 0;
   scale: 0.4;
   transition: opacity var(--d-sofort) linear, scale var(--d-schnell) var(--k-feder);

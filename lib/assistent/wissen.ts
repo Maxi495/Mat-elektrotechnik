@@ -192,6 +192,7 @@ const seiten: [pfad: string, name: string][] = [
   ...leistungen.map((l): [string, string] => [l.pfad, `Leistung ${l.name}`]),
   ["/haus", "3D-Haus: ein Haus zum Drehen, das zeigt, wo im Gebäude welche Leistung sitzt"],
   ["/referenzen", "Referenzen und Kundenstimmen"],
+  ["/news", "News: Meldungen aus dem Betrieb"],
   ["/unternehmen", "Über uns: Geschichte, Team, Auszeichnung"],
   ["/karriere", "Karriere und Bewerbung"],
   ...stellen.map((s): [string, string] => [s.pfad, `Stelle ${s.titel}`]),

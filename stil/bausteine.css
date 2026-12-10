@@ -38,7 +38,7 @@
 .knopf {
   --knopf-grund: var(--rot);
   --knopf-fuellung: var(--rot-dunkel);
-  --knopf-text: #fff;
+  --knopf-text: var(--auf-rot);
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -1129,7 +1129,7 @@ a.marke:active {
 @media (hover: hover) {
   .rundknopf:hover {
     background: var(--rot);
-    color: #fff;
+    color: var(--auf-rot);
     box-shadow: inset 0 0 0 1.5px var(--rot);
   }
 }
@@ -1137,7 +1137,7 @@ a.marke:active {
 .rundknopf:active {
   scale: 0.97;
   background: var(--rot-dunkel);
-  color: #fff;
+  color: var(--auf-rot);
 }
 
 .rundknopf[disabled] {
@@ -1889,9 +1889,4 @@ html:not(.js) .knoten {
 
 .leistungskarte__marke {
   width: 112px;
-}
-
-.seitenkopf__marke {
-  width: clamp(130px, 14vw, 170px);
-  margin-bottom: var(--a-2);
 }

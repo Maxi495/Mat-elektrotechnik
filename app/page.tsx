@@ -2,30 +2,28 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { preload } from "react-dom";
 
 import {
   Anfrage,
   Ablauf,
   Bewertungsreihe,
   Gebiet,
-  Gesamtnote,
   Sicherungsreihe,
   Vertrauensleiste,
   Zielgruppen,
 } from "@/bausteine/Abschnitte";
 import { Abschnitt, Seite } from "@/bausteine/Geruest";
+import { Hintergrundvideo } from "@/bausteine/Hintergrundvideo";
 import { Referenzkarte } from "@/bausteine/Karten";
 import { KnopfLink } from "@/bausteine/Knopf";
-import { Sterne, Zeichen } from "@/bausteine/Zeichen";
-import { bewertungenImLaufband } from "@/daten/bewertungen";
+import { Sterne } from "@/bausteine/Zeichen";
+import { bewertungenImLaufband, startBewertungen } from "@/daten/bewertungen";
 import { firma } from "@/daten/firma";
 import { startReferenzen } from "@/daten/referenzen";
 import { seitenMeta } from "@/lib/seo";
 
 import teambild from "@/bilder/team-studio.webp";
-import diaKueche from "@/bilder/kueche-led-beleuchtung.webp";
-import diaWohnraum from "@/bilder/wohnraum-ringleuchten.webp";
-import diaSteinwand from "@/bilder/steinwand-einbaustrahler.webp";
 
 /* Titel, Hauptüberschrift und Meta-Beschreibung: SEO-Optimierung.md, Kapitel 8. */
 export const metadata: Metadata = seitenMeta({
@@ -35,13 +33,15 @@ export const metadata: Metadata = seitenMeta({
   pfad: "/",
 });
 
-const zeilen = ["Ihr Elektriker", "in Germering", "und im Münchner", "Westen"];
+/** Slogan über dem Video. */
+const zeilen = ["Ihr Elektro-Meisterbetrieb", "in Germering und München"];
 
-/**
- * Bilder der Slideshow im ersten Bildschirm (Verbesserungsliste vom 07.12.2026). Vorläufig Fotos aus Projekten,
- * bis die Auswahl vom Instagram-Auftritt von Mat da ist. Die Reihenfolge ist die Reihenfolge der Überblendung.
- */
-const dias = [diaKueche, diaWohnraum, diaSteinwand];
+/** Stumme Bildfolge aus den Firmenfilmen, dieselben Dateien wie auf der Bewerbungsseite (karriere-seite/werkzeuge/videos-holen.sh). */
+const startVideo = {
+  gross: "/videos/vorschau-1080.mp4",
+  klein: "/videos/vorschau-720.mp4",
+  standbild: "/videos/vorschau-standbild.webp",
+};
 
 const schritte = [
   { titel: "Anfrage", text: "Sie schreiben uns oder rufen an und schildern Ihr Vorhaben." },
@@ -61,70 +61,61 @@ const schritte = [
  * Farbrhythmus: Design.md, 3.3.
  */
 export default function Startseite() {
+  // Das Standbild des Videos ist das größte Bild im ersten Bildschirm und soll früh laden.
+  preload(startVideo.standbild, { as: "image", fetchPriority: "high" });
+
   return (
     <Seite>
-      {/* 1. Erster Bildschirm: was, wo, wie anfragen. Seit 10.12.2026 über einer Slideshow wie auf der alten Seite. */}
+      {/* 1. Erster Bildschirm: Video wie auf der Bewerbungsseite, darüber Slogan, Anfrage und Stimmen von Kunden. */}
       <section className="start-kopf dunkel">
-        <div className="start-kopf__schau" aria-hidden="true">
-          {dias.map((d, i) => (
-            <div className="start-kopf__dia" key={i} style={{ "--i": i } as CSSProperties}>
-              <Image
-                src={d}
-                alt=""
-                fill
-                sizes="100vw"
-                loading={i === 0 ? "eager" : "lazy"}
-                fetchPriority={i === 0 ? "high" : "auto"}
-              />
-            </div>
-          ))}
-        </div>
+        <Hintergrundvideo {...startVideo} />
 
         <div className="start-kopf__text">
-          <h1 className="titel-schau start-kopf__titel">
+          <h1 className="start-kopf__titel">
             {zeilen.map((z, i) => (
               <span className="zeile" key={z}>
                 <span style={{ "--i": i } as CSSProperties}>{z}</span>{" "}
               </span>
             ))}
           </h1>
-          <p className="vorspann">
-            Elektro-Meisterbetrieb seit {firma.gegruendet}. Wir planen, installieren und prüfen für
-            Privatkunden, Gewerbe und Hausverwaltungen.
-          </p>
-          <div className="reihe-knoepfe">
-            <KnopfLink href="/anfrage">Anfrage stellen</KnopfLink>
-            <KnopfLink href="#leistungen" art="zweit">
-              Leistungen ansehen
-            </KnopfLink>
-          </div>
-          <a className="start-kopf__google" href={firma.google.profil} rel="noopener" target="_blank">
-            <Sterne
-              wert={firma.google.note}
-              text={`${firma.google.noteAnzeige} von 5 Sternen bei Google`}
-            />
-            <span>{firma.google.noteAnzeige} bei Google</span>
-            <span>{firma.google.anzahl} Bewertungen</span>
-          </a>
+          <KnopfLink href="/anfrage">Anfrage stellen</KnopfLink>
         </div>
 
-        {/* Anhalten ohne Skript: ein Kontrollkästchen, das wie ein runder Knopf aussieht. */}
-        <label className="start-kopf__halt rundknopf">
-          <input type="checkbox" className="nur-vorlesen" />
-          <span className="nur-vorlesen">Bilder anhalten</span>
-          <Zeichen name="pause" />
-          <Zeichen name="weiter" />
-        </label>
+        <ul className="start-kopf__stimmen" aria-label="Bewertungen bei Google">
+          <li className="glaskarte glaskarte--note">
+            <a href={firma.google.profil} rel="noopener" target="_blank">
+              <span className="glaskarte__note">{firma.google.noteAnzeige}</span>
+              <span>
+                <Sterne wert={firma.google.note} text={`${firma.google.noteAnzeige} von 5 Sternen`} />
+                <span>{firma.google.anzahl} Bewertungen bei Google</span>
+              </span>
+            </a>
+          </li>
+          {startBewertungen.map((b) => (
+            <li className="glaskarte" key={b.id}>
+              <Sterne wert={5} text="5 von 5 Sternen" />
+              <blockquote>
+                <p>{b.text}</p>
+              </blockquote>
+              <p className="glaskarte__name">{b.name}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* 2. Vertrauensleiste */}
+      {/* 2. Bewertungen, seit 10.12.2026 gleich nach dem ersten Bildschirm (Wunsch des Auftraggebers) */}
+      <Abschnitt titel="Das sagen unsere Kunden" ohneRahmen>
+        <Bewertungsreihe liste={bewertungenImLaufband} />
+      </Abschnitt>
+
+      {/* 3. Vertrauensleiste */}
       <section className="abschnitt abschnitt--eng abschnitt--ohne-oben" aria-label="Der Betrieb auf einen Blick">
         <div className="rahmen">
           <Vertrauensleiste />
         </div>
       </section>
 
-      {/* 3. Leistungen: die Sicherungsreihe */}
+      {/* 4. Leistungen: die Sicherungsreihe */}
       <Abschnitt
         id="leistungen"
         className="leistungen-reihe"
@@ -142,7 +133,7 @@ export default function Startseite() {
         </p>
       </Abschnitt>
 
-      {/* 4. Für wen wir arbeiten */}
+      {/* 5. Für wen wir arbeiten */}
       <Abschnitt
         titel="Für Eigenheim, Betrieb und Wohnanlage"
         vorspann="Wir arbeiten für Privatkunden, Gewerbe und Hausverwaltungen im Raum München."
@@ -150,7 +141,7 @@ export default function Startseite() {
         <Zielgruppen />
       </Abschnitt>
 
-      {/* 5. Referenzen */}
+      {/* 6. Referenzen */}
       <Abschnitt art="nebel" titel="So sieht unsere Arbeit aus">
         <div className="referenzraster referenzraster--drei" data-reihe>
           {startReferenzen.map((r, i) => (
@@ -164,16 +155,8 @@ export default function Startseite() {
         </p>
       </Abschnitt>
 
-      {/* 6. Bewertungen */}
-      <Abschnitt titel="Das sagen unsere Kunden" ohneRahmen>
-        <div className="rahmen">
-          <Gesamtnote />
-        </div>
-        <Bewertungsreihe liste={bewertungenImLaufband} />
-      </Abschnitt>
-
       {/* 7. So läuft es ab */}
-      <Abschnitt art="nebel" titel="In vier Schritten von der Anfrage zur fertigen Anlage">
+      <Abschnitt titel="In vier Schritten von der Anfrage zur fertigen Anlage">
         <Ablauf schritte={schritte} />
       </Abschnitt>
 

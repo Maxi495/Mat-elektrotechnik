@@ -26,6 +26,7 @@ import pvNeubau from "@/bilder/photovoltaik-neubau-geruest.webp";
 import pvDach from "@/bilder/photovoltaik-module-dach.webp";
 import wechselrichter from "@/bilder/photovoltaik-wechselrichter.webp";
 import speicher from "@/bilder/photovoltaik-stromspeicher.webp";
+import pvKeller from "@/bilder/photovoltaik-keller-speicher.webp";
 import bedienfeld from "@/bilder/smart-home-bedienfeld.webp";
 import switches from "@/bilder/netzwerkschrank-switches.webp";
 import patchfeld from "@/bilder/netzwerkschrank-patchfeld.webp";
@@ -344,13 +345,13 @@ export const referenzen: Referenz[] = [
   },
   {
     id: "photovoltaik-module-dach",
-    titel: "Solarmodule auf dem Ziegeldach",
+    titel: "Solarmodule auf dem Blechdach",
     ort: null,
     jahr: null,
     leistungen: ["photovoltaik"],
     gruppe: null,
     bild: pvDach,
-    bildAlt: "Photovoltaik: schwarze Solarmodule auf einem dunklen Ziegeldach",
+    bildAlt: "Photovoltaik: schwarze Solarmodule auf einem dunklen Blechdach",
     satz: "Schwarze Module fügen sich in die dunkle Dachfläche ein.",
   },
   {
@@ -375,6 +376,18 @@ export const referenzen: Referenz[] = [
     bild: speicher,
     bildAlt: "Photovoltaik: Stromspeicher als schmaler Standschrank in einem Technikraum",
     satz: "Der Speicher hält den Solarstrom für Abend und Nacht bereit.",
+  },
+  {
+    id: "photovoltaik-keller-speicher",
+    titel: "Wechselrichter und Speicher",
+    ort: null,
+    jahr: null,
+    leistungen: ["photovoltaik"],
+    gruppe: null,
+    bild: pvKeller,
+    bildAlt:
+      "Photovoltaik: Wechselrichter und Anschlusskasten an der Kellerwand, darunter ein Stromspeicher auf dem Boden",
+    satz: "Wechselrichter, Anschlusskasten und Speicher teilen sich eine Ecke im Keller.",
   },
   {
     id: "netzwerkschrank-switches",

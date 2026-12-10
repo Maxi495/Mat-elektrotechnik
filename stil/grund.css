@@ -244,7 +244,7 @@ p {
 
 .auf-rot :focus-visible,
 .auf-rot:focus-visible {
-  outline-color: #fff;
+  outline-color: var(--auf-rot);
 }
 
 .sprunglink {

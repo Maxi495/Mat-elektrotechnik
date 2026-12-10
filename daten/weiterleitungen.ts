@@ -38,9 +38,7 @@ const alt: Array<[von: string, nach: string]> = [
   ["/de/kompetenzen/anlagen-und-ihre-ueberpruefung", leistungsPfad("pruefung")],
   ["/de/photovoltaik", leistungsPfad("photovoltaik")],
   ["/de/referenzen", "/referenzen"],
-  // Es gibt keinen Ratgeber (Informationsarchitektur.md, Annahme A3). Der ELMAR-Beitrag steht unter "Über uns".
-  // Sobald es den Bereich News gibt (Verbesserungsliste vom 07.12.2026), hierhin umleiten.
-  ["/de/news", "/unternehmen"],
+  ["/de/news", "/news"],
   ["/de/service", "/kontakt"],
   ["/de/service/anfahrt", "/kontakt"],
   ["/de/service/kontakt", "/kontakt"],
