@@ -76,6 +76,7 @@ export const firma = {
     "https://www.google.com/maps/dir/?api=1&destination=Industriestra%C3%9Fe+12%2C+82110+Germering",
 
   facebook: "https://www.facebook.com/MAT.Elektrotechnik/",
+  instagram: "https://www.instagram.com/mat_elektrotechnik/",
 
   auszeichnungen: [
     {

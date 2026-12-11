@@ -92,7 +92,7 @@ export function betriebLd() {
         }
       : {}),
     areaServed,
-    sameAs: [firma.facebook],
+    sameAs: [firma.facebook, firma.instagram],
   };
 }
 

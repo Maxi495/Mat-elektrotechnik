@@ -9,7 +9,7 @@ import { Zeichen } from "./Zeichen";
  *
  * Seit 10.12.2026 im roten Stil der alten Seite und mit weniger Text (Verbesserungsliste vom 07.12.2026):
  * Firma und Adresse, Telefon, E-Mail und Erreichbarkeit, darunter eine Leiste mit Kontaktformular,
- * Rechtstexten, Facebook und dem Lichtschalter. Die Leistungen stehen im Menü, nicht mehr hier.
+ * Rechtstexten, Facebook, Instagram und dem Lichtschalter. Die Leistungen stehen im Menü, nicht mehr hier.
  */
 export function Fusszeile() {
   return (
@@ -56,6 +56,9 @@ export function Fusszeile() {
             <Link href="/datenschutz">Datenschutz</Link>
             <a href={firma.facebook} rel="noopener" target="_blank">
               Facebook
+            </a>
+            <a href={firma.instagram} rel="noopener" target="_blank">
+              Instagram
             </a>
           </nav>
           <Lichtschalter />
