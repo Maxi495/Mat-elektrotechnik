@@ -23,7 +23,7 @@ import { firma } from "@/daten/firma";
 import { startReferenzen } from "@/daten/referenzen";
 import { seitenMeta } from "@/lib/seo";
 
-import teambild from "@/bilder/team-studio.webp";
+import teambild from "@/bilder/team-schulung.webp";
 
 /* Titel, Hauptüberschrift und Meta-Beschreibung: SEO-Optimierung.md, Kapitel 8. */
 export const metadata: Metadata = seitenMeta({
@@ -148,7 +148,7 @@ export default function Startseite() {
           <div className="bildrahmen bildrahmen--16-10 licht" data-licht>
             <Image
               src={teambild}
-              alt="Sieben Mitarbeiter von Mat-Elektrotechnik in grauen Poloshirts mit verschränkten Armen"
+              alt="Das Team von Mat-Elektrotechnik bei einer Schulung, auf dem Tisch Werkzeug und Material"
               sizes="(min-width: 1024px) 55vw, 100vw"
             />
           </div>

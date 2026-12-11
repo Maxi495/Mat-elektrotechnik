@@ -2,23 +2,40 @@ import type { StaticImageData } from "next/image";
 import type { LeistungId } from "./adressen";
 import type { Gruppe } from "./leistungen";
 
+import wendeltreppe from "@/bilder/wendeltreppe-stufenlicht.webp";
+import pvDachfenster from "@/bilder/photovoltaik-dachfenster.webp";
+import wallboxStellplatz from "@/bilder/wallbox-stellplatz.webp";
+import wallboxGarage from "@/bilder/wallbox-garage.webp";
+import kuecheSpots from "@/bilder/kueche-deckenspots.webp";
+import dachgeschoss from "@/bilder/dachgeschoss-deckenspots.webp";
+import badSpiegel from "@/bilder/bad-spiegelleuchte.webp";
+import wohnraum from "@/bilder/wohnraum-deckenspots.webp";
+import granittreppe from "@/bilder/granittreppe-led-stufen.webp";
+import gartenweg from "@/bilder/gartenweg-pollerleuchte.webp";
+import lichtsegel from "@/bilder/buero-lichtsegel.webp";
+import pendelleuchte from "@/bilder/buero-pendelleuchte.webp";
+import halle from "@/bilder/halle-led-beleuchtung.webp";
+import klingelanlage from "@/bilder/klingelanlage-hauseingang.webp";
+import niederspannung from "@/bilder/niederspannungsverteilung-offen.webp";
+import touchpanel from "@/bilder/smart-home-touchpanel.webp";
+import pvHaus from "@/bilder/photovoltaik-einfamilienhaus.webp";
+import pvWalmdach from "@/bilder/photovoltaik-walmdach.webp";
+import pvRot from "@/bilder/photovoltaik-rotes-ziegeldach.webp";
+import pvTechnik from "@/bilder/photovoltaik-wechselrichter-speicher.webp";
+import kameramast from "@/bilder/videoueberwachung-mast.webp";
 import schlafzimmer from "@/bilder/schlafzimmer-led-beleuchtung.webp";
 import treppe from "@/bilder/treppe-stufenbeleuchtung.webp";
 import kueche from "@/bilder/kueche-led-beleuchtung.webp";
-import wohnraum from "@/bilder/wohnraum-ringleuchten.webp";
-import altbau from "@/bilder/altbau-indirekte-beleuchtung.webp";
 import wandleuchten from "@/bilder/wandleuchten-lichtkegel.webp";
 import steinwand from "@/bilder/steinwand-einbaustrahler.webp";
 import terrasse from "@/bilder/terrasse-beleuchtung.webp";
 import bodenstrahler from "@/bilder/aussenbeleuchtung-bodenstrahler.webp";
 import arbeitsplatte from "@/bilder/kueche-arbeitsplatte-led.webp";
 import flur from "@/bilder/flur-deckenspots.webp";
-import badRing from "@/bilder/bad-ringleuchten.webp";
 import badNische from "@/bilder/bad-nische-beleuchtet.webp";
 import rohbau from "@/bilder/rohbau-leerrohre-decke.webp";
 import tuerstation from "@/bilder/sprechanlage-tuerstation.webp";
 import unterverteilung from "@/bilder/unterverteilung-wohnung.webp";
-import verdrahtung from "@/bilder/unterverteilung-verdrahtung.webp";
 import zaehlerschrank from "@/bilder/zaehlerschrank-digitalzaehler.webp";
 import hauptverteilung from "@/bilder/hauptverteilung-schaltschrank.webp";
 import sicherungsreihen from "@/bilder/verteiler-sicherungsreihen.webp";
@@ -27,7 +44,6 @@ import pvDach from "@/bilder/photovoltaik-module-dach.webp";
 import wechselrichter from "@/bilder/photovoltaik-wechselrichter.webp";
 import speicher from "@/bilder/photovoltaik-stromspeicher.webp";
 import pvKeller from "@/bilder/photovoltaik-keller-speicher.webp";
-import bedienfeld from "@/bilder/smart-home-bedienfeld.webp";
 import switches from "@/bilder/netzwerkschrank-switches.webp";
 import patchfeld from "@/bilder/netzwerkschrank-patchfeld.webp";
 import multimedia from "@/bilder/multimediaverteiler-wohnhaus.webp";
@@ -38,7 +54,8 @@ import geraetepruefung from "@/bilder/geraetepruefung-pruefplaketten.webp";
 /**
  * Referenzprojekte. Einzige Stelle für Projektkarten auf Startseite, Referenzen und Leistungsseiten.
  *
- * Die Fotos stammen von der bisherigen Webseite. Titel und Satz beschreiben nur, was auf dem Foto zu sehen ist.
+ * Die Fotos stammen von der bisherigen Webseite (Originale in voller Größe) und seit 11.12.2026 vom Instagram-Profil
+ * des Betriebs. Nur echte Arbeiten, keine Symbolfotos. Titel und Satz beschreiben nur, was auf dem Foto zu sehen ist.
  * Ort und Jahr sind nicht bekannt und bleiben leer, bis Mat sie liefert (Informationsarchitektur.md, Annahme A2).
  * Die Kundengruppe ist nur dort gesetzt, wo das Motiv sie nahelegt. Bitte von Mat prüfen lassen.
  *
@@ -67,6 +84,249 @@ export interface Referenz {
 
 export const referenzen: Referenz[] = [
   {
+    id: "wendeltreppe-stufenlicht",
+    titel: "Stufenlicht an der Wendeltreppe",
+    ort: null,
+    jahr: null,
+    leistungen: ["elektroinstallation"],
+    gruppe: "privat",
+    bild: wendeltreppe,
+    bildAlt:
+      "Elektroinstallation: Wendeltreppe mit Holzstufen, kleine Wandleuchten werfen warmes Licht auf jede Stufe",
+    satz: "Kleine Leuchten in der Wand begleiten jede Kurve und machen die Treppe auch nachts sicher.",
+    start: true,
+  },
+  {
+    id: "photovoltaik-dachfenster",
+    titel: "Photovoltaik rund um die Dachfenster",
+    ort: null,
+    jahr: null,
+    leistungen: ["photovoltaik"],
+    gruppe: null,
+    bild: pvDachfenster,
+    bildAlt:
+      "Photovoltaik: dunkle Solarmodule auf einem Ziegeldach mit Dachfenstern, in den Modulen spiegeln sich Wolken",
+    satz: "Die Module nutzen die Dachfläche bis an Fenster und First aus.",
+    start: true,
+  },
+  {
+    id: "wallbox-stellplatz",
+    titel: "Wallbox am Stellplatz",
+    ort: null,
+    jahr: null,
+    leistungen: ["wallbox"],
+    gruppe: "hausverwaltung",
+    bild: wallboxStellplatz,
+    bildAlt:
+      "Wallbox: schwarze Ladestation mit Kabel an der Wand einer Garage, daneben die Nummer des Stellplatzes",
+    satz: "Die Ladestation hängt gut erreichbar direkt am Stellplatz.",
+    start: true,
+  },
+  {
+    id: "wallbox-garage",
+    titel: "Ladepunkt in der Garage",
+    ort: null,
+    jahr: null,
+    leistungen: ["wallbox"],
+    gruppe: null,
+    bild: wallboxGarage,
+    bildAlt:
+      "Wallbox: Ladestation in einer Garage, darüber Schutzkasten und sauber verlegte Rohre",
+    satz: "Die Zuleitung kommt in Rohren von der Decke, der Schutz sitzt direkt darüber.",
+  },
+  {
+    id: "kueche-deckenspots",
+    titel: "Licht für die neue Küche",
+    ort: null,
+    jahr: null,
+    leistungen: ["elektroinstallation"],
+    gruppe: "privat",
+    bild: kuecheSpots,
+    bildAlt:
+      "Elektroinstallation: helle Küche mit Aufbauspots an der Decke und Lichtband unter der Arbeitsplatte",
+    satz: "Aufbauspots leuchten die Küche aus, ein Lichtband fasst die Arbeitsplatte ein.",
+  },
+  {
+    id: "dachgeschoss-deckenspots",
+    titel: "Deckenspots im Dachgeschoss",
+    ort: null,
+    jahr: null,
+    leistungen: ["elektroinstallation"],
+    gruppe: "privat",
+    bild: dachgeschoss,
+    bildAlt:
+      "Elektroinstallation: ausgebautes Dachgeschoss mit Einbauspots in der Dachschräge, Bett und Sessel",
+    satz: "Einbauspots folgen der Dachschräge und geben dem Schlafzimmer ruhiges Licht.",
+  },
+  {
+    id: "bad-spiegelleuchte",
+    titel: "Beleuchteter Spiegel im Bad",
+    ort: null,
+    jahr: null,
+    leistungen: ["elektroinstallation"],
+    gruppe: "privat",
+    bild: badSpiegel,
+    bildAlt:
+      "Elektroinstallation: runder Spiegel mit Lichtring über einem Waschbecken, dunkle Fliesen",
+    satz: "Ein Lichtring hinter dem Spiegel und ein Lichtband am Waschtisch geben weiches Licht.",
+  },
+  {
+    id: "wohnraum-deckenspots",
+    titel: "Aufbauspots im Wohnraum",
+    ort: null,
+    jahr: null,
+    leistungen: ["elektroinstallation"],
+    gruppe: "privat",
+    bild: wohnraum,
+    bildAlt:
+      "Elektroinstallation: Wohnraum mit Parkett, Aufbauspots an der Decke und Fernseher an der Wand",
+    satz: "Aufbauspots verteilen das Licht über den ganzen Raum, am Fernseher ist kein Kabel zu sehen.",
+  },
+  {
+    id: "granittreppe-led-stufen",
+    titel: "LED-Licht unter den Stufen",
+    ort: null,
+    jahr: null,
+    leistungen: ["elektroinstallation"],
+    gruppe: "privat",
+    bild: granittreppe,
+    bildAlt:
+      "Elektroinstallation: Treppe aus Stein, unter jeder Stufe leuchtet ein LED-Band",
+    satz: "Unter jeder Stufe sitzt ein LED-Band und beleuchtet die Trittfläche darunter.",
+  },
+  {
+    id: "gartenweg-pollerleuchte",
+    titel: "Leuchte am Gartenweg",
+    ort: null,
+    jahr: null,
+    leistungen: ["elektroinstallation"],
+    gruppe: "privat",
+    bild: gartenweg,
+    bildAlt:
+      "Elektroinstallation: schwarze Pollerleuchte vor grünen Blättern in einem Garten",
+    satz: "Pollerleuchten beleuchten den Weg durch den Garten.",
+  },
+  {
+    id: "buero-lichtsegel",
+    titel: "Lichtsegel im Büro",
+    ort: null,
+    jahr: null,
+    leistungen: ["elektroinstallation"],
+    gruppe: "gewerbe",
+    bild: lichtsegel,
+    bildAlt:
+      "Elektroinstallation: großer leerer Büroraum mit beleuchteten Deckensegeln und Stromschienen mit Strahlern",
+    satz: "Beleuchtete Deckensegel und Strahler an Stromschienen leuchten die große Fläche aus.",
+  },
+  {
+    id: "buero-pendelleuchte",
+    titel: "Pendelleuchte im Büro",
+    ort: null,
+    jahr: null,
+    leistungen: ["elektroinstallation"],
+    gruppe: "gewerbe",
+    bild: pendelleuchte,
+    bildAlt:
+      "Elektroinstallation: lange Pendelleuchte strahlt die Decke eines Büroraums an",
+    satz: "Die Pendelleuchte strahlt die Decke an und gibt dem Raum helles, weiches Licht.",
+  },
+  {
+    id: "halle-led-beleuchtung",
+    titel: "LED-Licht in der Halle",
+    ort: null,
+    jahr: null,
+    leistungen: ["elektroinstallation"],
+    gruppe: "gewerbe",
+    bild: halle,
+    bildAlt:
+      "Elektroinstallation: Halle mit LED-Lichtbändern an der Decke, auf dem Boden Werkzeug und ein Gerüst",
+    satz: "LED-Lichtbänder leuchten die Halle gleichmäßig aus.",
+  },
+  {
+    id: "klingelanlage-hauseingang",
+    titel: "Klingelanlage am Hauseingang",
+    ort: null,
+    jahr: null,
+    leistungen: ["elektroinstallation"],
+    gruppe: "hausverwaltung",
+    bild: klingelanlage,
+    bildAlt:
+      "Sprechanlage: Klingelanlage mit vielen Tastern neben der Haustür eines Mehrfamilienhauses",
+    satz: "Die Klingelanlage sitzt bündig neben der Haustür.",
+  },
+  {
+    id: "niederspannungsverteilung-offen",
+    titel: "Verteilung mit Kupferschienen",
+    ort: null,
+    jahr: null,
+    leistungen: ["verteilerbau"],
+    gruppe: "gewerbe",
+    bild: niederspannung,
+    bildAlt:
+      "Verteilerbau: geöffneter Schaltschrank mit Kupferschienen, Lasttrennern und Leistungsschalter",
+    satz: "Kupferschienen, Lasttrenner und Leistungsschalter für ein Gebäude mit hohem Strombedarf.",
+  },
+  {
+    id: "smart-home-touchpanel",
+    titel: "Touchpanel an der Wand",
+    ort: null,
+    jahr: null,
+    leistungen: ["smart-home"],
+    gruppe: "privat",
+    bild: touchpanel,
+    bildAlt:
+      "Smart Home: Touchpanel an einer Wand",
+    satz: "Ein Panel an der Wand bündelt die Steuerung des Hauses.",
+  },
+  {
+    id: "photovoltaik-einfamilienhaus",
+    titel: "Photovoltaik auf dem Einfamilienhaus",
+    ort: null,
+    jahr: null,
+    leistungen: ["photovoltaik"],
+    gruppe: "privat",
+    bild: pvHaus,
+    bildAlt:
+      "Photovoltaik: Wohnhaus mit Balkon und Solarmodulen auf dem Dach vor blauem Himmel",
+    satz: "Die Module belegen die ganze Dachseite bis zum First.",
+  },
+  {
+    id: "photovoltaik-walmdach",
+    titel: "Solarmodule auf dem Walmdach",
+    ort: null,
+    jahr: null,
+    leistungen: ["photovoltaik"],
+    gruppe: null,
+    bild: pvWalmdach,
+    bildAlt:
+      "Photovoltaik: Solarmodule auf einem grauen Walmdach, dahinter Felder und Wolken",
+    satz: "Die Reihen sind der schrägen Kante des Walmdachs angepasst.",
+  },
+  {
+    id: "photovoltaik-rotes-ziegeldach",
+    titel: "Große Anlage auf dem Ziegeldach",
+    ort: null,
+    jahr: null,
+    leistungen: ["photovoltaik"],
+    gruppe: null,
+    bild: pvRot,
+    bildAlt:
+      "Photovoltaik: viele Solarmodule dicht an dicht auf einem roten Ziegeldach",
+    satz: "Modul an Modul nutzt die Anlage die ganze Dachfläche.",
+  },
+  {
+    id: "photovoltaik-wechselrichter-speicher",
+    titel: "Wechselrichter mit Speicher",
+    ort: null,
+    jahr: null,
+    leistungen: ["photovoltaik"],
+    gruppe: null,
+    bild: pvTechnik,
+    bildAlt:
+      "Photovoltaik: Wechselrichter an der Wand, daneben ein hoher Stromspeicher",
+    satz: "Wechselrichter und Speicher stehen platzsparend nebeneinander.",
+  },
+  {
     id: "schlafzimmer-indirektes-licht",
     titel: "Indirektes Licht im Schlafzimmer",
     ort: null,
@@ -77,7 +337,6 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Elektroinstallation: LED-Bänder unter dem Bettpodest und hinter dem Wandpaneel eines Schlafzimmers",
     satz: "LED-Bänder unter Bett und Wandpaneel geben dem Raum warmes, blendfreies Licht.",
-    start: true,
   },
   {
     id: "photovoltaik-neubau",
@@ -90,7 +349,6 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Photovoltaik: eingerüsteter Neubau mit Solarmodulen auf dem Dach und Bauschild von Mat",
     satz: "Die Module liegen schon auf dem Dach, während am Haus noch gebaut wird.",
-    start: true,
   },
   {
     id: "blitzschutz-flachdach",
@@ -128,18 +386,6 @@ export const referenzen: Referenz[] = [
     satz: "Eine Lichtlinie an der Decke und Einbauspots leuchten die offene Küche aus.",
   },
   {
-    id: "wohnraum-ringleuchten",
-    titel: "Ringleuchten und Lichtvoute im Wohnraum",
-    ort: null,
-    jahr: null,
-    leistungen: ["elektroinstallation"],
-    gruppe: "privat",
-    bild: wohnraum,
-    bildAlt:
-      "Elektroinstallation: Wohnraum mit Ringleuchten und indirekter Beleuchtung in der Deckenvoute",
-    satz: "Ringleuchten und eine umlaufende Voute geben dem Raum Licht auf zwei Ebenen.",
-  },
-  {
     id: "wandleuchten-lichtkegel",
     titel: "Wandleuchten mit Lichtkegel",
     ort: null,
@@ -150,18 +396,6 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Elektroinstallation: zwei Wandleuchten werfen Lichtkegel nach oben und unten auf eine graue Wand",
     satz: "Zwei Wandleuchten zeichnen Lichtkegel auf die Wand, darüber liegt indirektes Licht.",
-  },
-  {
-    id: "altbau-indirekte-beleuchtung",
-    titel: "Indirekte Beleuchtung im Altbau",
-    ort: null,
-    jahr: null,
-    leistungen: ["elektroinstallation"],
-    gruppe: null,
-    bild: altbau,
-    bildAlt:
-      "Elektroinstallation: Raum mit Rundbogenfenstern, Parkett und warmer indirekter Deckenbeleuchtung",
-    satz: "Eine umlaufende Lichtvoute hebt die Decke hervor, ohne dass eine Leuchte zu sehen ist.",
   },
   {
     id: "steinwand-einbaustrahler",
@@ -197,18 +431,6 @@ export const referenzen: Referenz[] = [
     bild: flur,
     bildAlt: "Elektroinstallation: Flur mit einer Reihe von Einbauspots in der Decke",
     satz: "Eine Reihe Einbauspots führt durch den Flur bis zur Glastür.",
-  },
-  {
-    id: "bad-ringleuchten",
-    titel: "Ringleuchten im Bad",
-    ort: null,
-    jahr: null,
-    leistungen: ["elektroinstallation"],
-    gruppe: "privat",
-    bild: badRing,
-    bildAlt:
-      "Elektroinstallation: Bad mit zwei Ringleuchten an der Decke und beleuchtetem Spiegel",
-    satz: "Zwei Ringleuchten an der Decke und Licht am Spiegel leuchten das Bad aus.",
   },
   {
     id: "bad-nische",
@@ -270,18 +492,6 @@ export const referenzen: Referenz[] = [
     satz: "Die Video-Türstation sitzt bündig im Pfeiler am Eingang.",
   },
   {
-    id: "smart-home-bedienfeld",
-    titel: "Bedienfeld und Raumcontroller",
-    ort: null,
-    jahr: null,
-    leistungen: ["smart-home"],
-    gruppe: "privat",
-    bild: bedienfeld,
-    bildAlt:
-      "Smart Home: Bedienfeld mit Kamerabild der Türstation, darunter ein Raumcontroller",
-    satz: "Das Bedienfeld zeigt, wer an der Tür steht. Der Raumcontroller darunter schaltet den Raum.",
-  },
-  {
     id: "unterverteilung-wohnung",
     titel: "Unterverteilung in der Wohnung",
     ort: null,
@@ -292,18 +502,6 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Verteilerbau: geöffnete Unterverteilung im Flur einer Wohnung mit beschriftetem Stromkreisverzeichnis",
     satz: "Jeder Stromkreis ist beschriftet, das Verzeichnis hängt in der Tür.",
-  },
-  {
-    id: "unterverteilung-verdrahtung",
-    titel: "Verteiler während der Verdrahtung",
-    ort: null,
-    jahr: null,
-    leistungen: ["verteilerbau", "elektroinstallation"],
-    gruppe: null,
-    bild: verdrahtung,
-    bildAlt:
-      "Verteilerbau: Unterverteilung mit Sicherungsautomaten und sortierten Leitungen während der Verdrahtung",
-    satz: "Die Leitungen sind sortiert eingeführt, die Automaten werden reihenweise angeschlossen.",
   },
   {
     id: "zaehlerschrank-digitalzaehler",
@@ -328,8 +526,6 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Verteilerbau: geöffneter Schaltschrank mit Sicherungslasttrennern in einem Technikraum",
     satz: "Der Schaltschrank nimmt die Einspeisung des Gebäudes auf und verteilt sie weiter.",
-    // Auf der Startseite statt des Flachdachs: Dessen Foto steht dort schon in der Karte "Hausverwaltungen".
-    start: true,
   },
   {
     id: "verteiler-sicherungsreihen",
@@ -448,6 +644,18 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Geräteprüfung nach DGUV Vorschrift 3: Prüfgerät und gelbe Prüfplaketten auf einem Tisch",
     satz: "Jedes geprüfte Gerät bekommt eine Plakette mit dem nächsten Prüftermin.",
+  },
+  {
+    id: "videoueberwachung-mast",
+    titel: "Kameras und Strahler am Mast",
+    ort: null,
+    jahr: null,
+    leistungen: ["netzwerktechnik"],
+    gruppe: "gewerbe",
+    bild: kameramast,
+    bildAlt:
+      "Videotechnik: Mast mit Kameras und Strahlern auf einem Betriebsgelände",
+    satz: "Kameras und Strahler am Mast überblicken das Gelände.",
   },
 ];
 

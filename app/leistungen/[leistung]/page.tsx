@@ -68,7 +68,7 @@ export default async function Leistungsseite({ params }: PageProps<"/leistungen/
   // Photovoltaik ist die Abteilung "mat PV-Systems": eigenes Logo in der Kopfzeile, alles in Grün (stil/pv.css),
   // und die Referenzen stehen als Galerie gleich am Anfang.
   const pv = l.marke === "pv-systems";
-  const projekte = referenzenFuer(l.id, pv ? 5 : 3);
+  const projekte = referenzenFuer(l.id, pv ? 9 : 3);
   const stimmen = bewertungenFuer(l.id, position, 2);
   const gruppen = reihenfolge.filter((g) => l.fuerWen.gruppen[g]);
   const krumen = [

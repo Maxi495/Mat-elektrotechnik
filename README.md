@@ -56,7 +56,7 @@ Zugangsdaten stehen nie im Code.
 | `karriere-seite/` | Eigene Next.js-App für die Karriere-Seite mit eigener Domain und eigenem Vercel-Projekt (Abschnitt "Karriere-Seite") |
 | `werkzeuge/` | Skripte, die Daten für die Seite bauen (Karte) |
 | `public/karte/` | Kartendaten, gebaut aus OpenStreetMap |
-| `bilder/` | Fotos von der bisherigen Webseite. `bilder/bewertungen/`: Profilbilder zu den Google-Bewertungen |
+| `bilder/` | Fotos der Seite, Herkunft siehe "Fotos". `bilder/bewertungen/`: Profilbilder zu den Google-Bewertungen |
 | `schriften/` | Bricolage Grotesque und Figtree als variable Dateien, mit Lizenz |
 
 ## Inhalte pflegen
@@ -68,6 +68,7 @@ Zugangsdaten stehen nie im Code.
 - **Häufige Fragen:** Unter jedem Block verlinkt ein Knopf auf den KI-Assistenten, solange es ihn gibt (`Fragen` in `bausteine/Abschnitte.tsx`).
 - **Team:** Seit 10.12.2026 ohne Namen (Wunsch von Mat wegen Headhuntern). Nur der Geschäftsführer hat in `daten/team.ts` einen Namen. Neue Fotos nach der Funktion benennen, nie nach der Person. Die Teamgröße steht in `daten/firma.ts` (`mitarbeiter`, `lehrlinge`).
 - **Photovoltaik in Grün** (seit 10.12.2026): Auf `/leistungen/photovoltaik` und `/anfrage/photovoltaik` steht in der Kopfzeile das Logo „mat PV-Systems“ (`bausteine/PvLogo.tsx`), und die Hauptfarbe der ganzen Seite ist Hellgrün (`--pv-gruen` in `stil/werte.css`, Umstellung in `stil/pv.css`). Auslöser ist `marke: "pv-systems"` in `daten/leistungen.ts`. Auf grünen Flächen ist die Schrift dunkel, weil Weiß darauf kaum zu lesen wäre. Die Referenzen stehen dort als Galerie oben (`bausteine/Bildergalerie.tsx`). Der Farbton ist vorläufig, bis die Vorlage aus Salzburg da ist.
+- **Fotos** (seit 11.12.2026): Die Referenzen zeigen nur echte Arbeiten, aus den Originalen der bisherigen Webseite und vom Instagram-Profil des Betriebs. Symbolfotos von Unsplash heißen `bilder/symbol-*` und stehen nur bei Leistungen ohne gutes eigenes Foto: Anlagenprüfung (Unsplash-Kennung `PkHf7BUWbtk`), Netzwerk (`40XgDxBfYXM`, `_MauPmUJJ08`), Blitzschutz (`QoL8K2kmXG4`), SAT (`78tlEITrQ3Q`). Sie gehören nie in `daten/referenzen.ts`. Firmensitz und Schulung sind Einzelbilder aus dem Firmenfilm. Alle Originale liegen nur lokal in `bildmaterial/` (nicht im Git). Neue Fotos als WebP, lange Seite höchstens 2000 Pixel.
 - **Google-Bewertungen:** stehen in `daten/bewertungen.ts` in der Liste `googleBewertungen`, im Wortlaut aus dem Google-Profil (Stand in `daten/firma.ts`, `google.stand`). Die Seite holt nichts von Google nach. Eine neue Bewertung kommt von Hand dazu: Name und Text unverändert übernehmen, Leistung zuordnen, das Profilbild als WebP mit 96 × 96 px nach `bilder/bewertungen/` legen. Ohne eigenes Bild `bild: null` und bei `farbe` den Farbton des Buchstaben-Bilds eintragen. Danach `google.anzahl`, `google.note` und `google.stand` anpassen.
 
 ## Anfrage

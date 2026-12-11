@@ -13,7 +13,7 @@ import { team } from "@/daten/team";
 import { geschichte, werte } from "@/daten/unternehmen";
 import { seitenMeta } from "@/lib/seo";
 
-import teamHof from "@/bilder/team-fahrzeuge-hof.webp";
+import firmensitz from "@/bilder/firmensitz-fuhrpark.webp";
 import filmBild from "@/bilder/film/besprechung.jpg";
 import elmar from "@/bilder/elmar-2023-preisuebergabe.webp";
 
@@ -29,13 +29,13 @@ export default function UeberUns() {
   const preis = firma.auszeichnungen[0];
   return (
     <Seite>
-      {/* 1. Überschrift, Teamfoto */}
+      {/* 1. Überschrift, Firmensitz */}
       <Seitenkopf
         krumen={[{ name: "Über uns", pfad: "/unternehmen" }]}
         titel={`Elektro-Meisterbetrieb in Germering, seit\u00A0${firma.gegruendet} für Sie da`}
         vorspann="Wir planen, installieren, warten und reparieren für gewerbliche und private Kunden im Raum München. Ein Betrieb, ein Ansprechpartner, alles rund um Strom."
-        bild={teamHof}
-        bildAlt="Vier Mitarbeiter von Mat-Elektrotechnik vor dem Firmengebäude in Germering, daneben die Firmenfahrzeuge"
+        bild={firmensitz}
+        bildAlt="Firmengebäude von Mat-Elektrotechnik in Germering, davor eine Reihe weißer Firmenfahrzeuge"
       >
         <div className="reihe-knoepfe">
           <KnopfLink href="/anfrage">Anfrage stellen</KnopfLink>

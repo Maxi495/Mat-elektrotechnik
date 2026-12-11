@@ -7,20 +7,20 @@ import {
   type LeistungId,
 } from "./adressen";
 
-import bildUnterverteilungWohnung from "@/bilder/unterverteilung-wohnung.webp";
+import bildWendeltreppe from "@/bilder/wendeltreppe-stufenlicht.webp";
 import bildRohbau from "@/bilder/rohbau-leerrohre-decke.webp";
-import bildZaehlerschrank from "@/bilder/zaehlerschrank-digitalzaehler.webp";
-import bildPvDach from "@/bilder/photovoltaik-module-dach.webp";
-import bildWohnraum from "@/bilder/wohnraum-ringleuchten.webp";
-import bildBedienfeld from "@/bilder/smart-home-bedienfeld.webp";
+import bildWallbox from "@/bilder/wallbox-garage.webp";
+import bildPvDach from "@/bilder/photovoltaik-dachfenster.webp";
+import bildWohnraum from "@/bilder/wohnraum-deckenspots-quer.webp";
+import bildTouchpanel from "@/bilder/smart-home-touchpanel.webp";
 import bildHauptverteilung from "@/bilder/hauptverteilung-schaltschrank.webp";
 import bildSicherungsreihen from "@/bilder/verteiler-sicherungsreihen.webp";
-import bildGeraetepruefung from "@/bilder/geraetepruefung-pruefplaketten.webp";
-import bildNetzwerkSwitches from "@/bilder/netzwerkschrank-switches.webp";
-import bildPatchfeld from "@/bilder/netzwerkschrank-patchfeld.webp";
-import bildBlitzschutzDach from "@/bilder/blitzschutz-flachdach-fangstangen.webp";
-import bildFangstangen from "@/bilder/blitzschutz-fangstangen-winter.webp";
-import bildSat from "@/bilder/sat-schuessel-dach.webp";
+// Symbolfotos von Unsplash, solange es kein gutes eigenes Foto gibt (README, "Bilder").
+import bildPruefung from "@/bilder/symbol-pruefung-messgeraet.webp";
+import bildNetzwerk from "@/bilder/symbol-netzwerk-patchfeld.webp";
+import bildNetzwerkSwitch from "@/bilder/symbol-netzwerk-switch.webp";
+import bildGewitter from "@/bilder/symbol-gewitter-haeuser.webp";
+import bildSat from "@/bilder/symbol-sat-schuessel.webp";
 
 /**
  * Die neun Leistungen. Einzige Stelle für Namen, Adressen, Texte, Fragen und Verknüpfungen.
@@ -230,9 +230,9 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
       },
     ],
     verwandt: ["verteilerbau", "smart-home", "netzwerktechnik"],
-    bild: bildUnterverteilungWohnung,
+    bild: bildWendeltreppe,
     bildAlt:
-      "Elektroinstallation in einer Wohnung: geöffnete Unterverteilung mit beschrifteten Sicherungen im Flur",
+      "Elektroinstallation: Wendeltreppe mit Holzstufen, kleine Wandleuchten werfen warmes Licht auf jede Stufe",
     reihenBild: bildRohbau,
     reihenBildAlt:
       "Elektroinstallation im Rohbau: Monteur verlegt Leerrohre auf der Bewehrung einer Decke",
@@ -363,13 +363,10 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
       },
     ],
     verwandt: ["photovoltaik", "verteilerbau", "pruefung"],
-    bild: bildZaehlerschrank,
-    bildAlt:
-      "Zählerschrank mit digitalem Zähler und Sicherungen: Ausgangspunkt für die Zuleitung einer Wallbox",
-    bildHinweis: offen("Foto einer von Mat montierten Wallbox"),
-    reihenBild: bildZaehlerschrank,
-    reihenBildAlt:
-      "Zählerschrank mit digitalem Zähler, an den die Zuleitung für eine Wallbox angeschlossen wird",
+    bild: bildWallbox,
+    bildAlt: "Wallbox: Ladestation in einer Garage, darüber Schutzkasten und sauber verlegte Rohre",
+    reihenBild: bildWallbox,
+    reihenBildAlt: "Wallbox an der Wand einer Garage, das Ladekabel hängt nach unten",
     hausOrt: "Garage oder Stellplatz",
   },
 
@@ -499,9 +496,9 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
     ],
     verwandt: ["wallbox", "verteilerbau", "blitzschutz"],
     bild: bildPvDach,
-    bildAlt: "Photovoltaik: schwarze Solarmodule auf einem dunklen Blechdach",
+    bildAlt: "Photovoltaik: dunkle Solarmodule auf einem Ziegeldach mit Dachfenstern, in den Modulen spiegeln sich Wolken",
     reihenBild: bildPvDach,
-    reihenBildAlt: "Photovoltaik: schwarze Solarmodule auf einem dunklen Blechdach",
+    reihenBildAlt: "Photovoltaik: dunkle Solarmodule auf einem Ziegeldach mit Dachfenstern, in den Modulen spiegeln sich Wolken",
     hausOrt: "Dach",
   },
 
@@ -633,10 +630,9 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
     verwandt: ["elektroinstallation", "netzwerktechnik", "photovoltaik"],
     bild: bildWohnraum,
     bildAlt:
-      "Wohnraum mit Ringleuchten und indirekter Deckenbeleuchtung, gesteuert über das Smart Home",
-    reihenBild: bildBedienfeld,
-    reihenBildAlt:
-      "Smart Home: Bedienfeld mit Kamerabild der Türstation und Raumcontroller an der Wand",
+      "Wohnraum mit Parkett, Aufbauspots an der Decke und Fernseher an der Wand",
+    reihenBild: bildTouchpanel,
+    reihenBildAlt: "Smart Home: Touchpanel an einer Wand",
     hausOrt: "Bedienfeld im Flur oder Wohnzimmer",
   },
 
@@ -902,13 +898,11 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
       },
     ],
     verwandt: ["verteilerbau", "blitzschutz", "elektroinstallation"],
-    bild: bildGeraetepruefung,
-    bildAlt:
-      "Geräteprüfung nach DGUV Vorschrift 3: zwei Mitarbeiter mit Prüfgerät und gelben Prüfplaketten am Tisch",
-    reihenBild: bildGeraetepruefung,
-    reihenBildAlt:
-      "Geräteprüfung: Prüfgerät und gelbe Prüfplaketten auf einem Tisch, daneben zwei Mitarbeiter",
-    reihenBildLage: "62% center",
+    bild: bildPruefung,
+    bildAlt: "Anlagenprüfung: Hände in Handschuhen messen mit Prüfspitzen an den Klemmen einer Schaltanlage",
+    reihenBild: bildPruefung,
+    reihenBildAlt: "Anlagenprüfung: Prüfspitzen an den Klemmen einer Schaltanlage",
+    reihenBildLage: "30% center",
     hausOrt: "Am Verteiler mit Messgerät",
   },
 
@@ -1039,12 +1033,11 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
       },
     ],
     verwandt: ["smart-home", "elektroinstallation", "antennentechnik"],
-    bild: bildNetzwerkSwitches,
-    bildAlt:
-      "Netzwerkverkabelung: Netzwerkschrank mit Switches und gebündelten Patchkabeln",
-    reihenBild: bildPatchfeld,
-    reihenBildAlt:
-      "Netzwerkschrank mit beschrifteten Patchfeldern und orangefarbenen Datenleitungen",
+    bild: bildNetzwerk,
+    bildAlt: "Netzwerkverkabelung: nummeriertes Patchfeld mit blauen und grauen Netzwerkkabeln",
+    reihenBild: bildNetzwerkSwitch,
+    reihenBildAlt: "Netzwerkverkabelung: blaue Netzwerkkabel, geordnet in einem Netzwerkschrank",
+    reihenBildLage: "30% center",
     hausOrt: "Arbeitszimmer oder Netzwerkschrank",
   },
 
@@ -1172,12 +1165,11 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
       },
     ],
     verwandt: ["photovoltaik", "pruefung", "antennentechnik"],
-    bild: bildBlitzschutzDach,
-    bildAlt:
-      "Blitzschutz: Fangstangen neben den Lichtkuppeln auf dem verschneiten Flachdach eines Wohnhauses",
-    reihenBild: bildFangstangen,
-    reihenBildAlt:
-      "Blitzschutz: Fangstangen auf einem verschneiten Flachdach, im Hintergrund ein Monteur",
+    bild: bildGewitter,
+    bildAlt: "Gewitter: Blitze am Nachthimmel über einer Reihe von Wohnhäusern",
+    reihenBild: bildGewitter,
+    reihenBildAlt: "Gewitter: Blitze am Nachthimmel über einer Reihe von Wohnhäusern",
+    reihenBildLage: "45% center",
     hausOrt: "Fangstange und Ableitung an der Außenwand",
   },
 
@@ -1307,10 +1299,10 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
     ],
     verwandt: ["netzwerktechnik", "blitzschutz", "elektroinstallation"],
     bild: bildSat,
-    bildAlt: "SAT-Anlage: Satellitenschüssel mit Empfangskopf auf einem Ziegeldach",
+    bildAlt: "SAT-Anlage: Satellitenschüssel auf einem Ziegeldach vor grünen Bäumen",
     reihenBild: bildSat,
-    reihenBildAlt: "SAT-Anlage: Satellitenschüssel mit Empfangskopf auf einem Ziegeldach",
-    reihenBildLage: "38% center",
+    reihenBildAlt: "SAT-Anlage: Satellitenschüssel auf einem Ziegeldach vor grünen Bäumen",
+    reihenBildLage: "58% center",
     hausOrt: "SAT-Schüssel am Dach",
   },
 };

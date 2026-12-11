@@ -53,3 +53,6 @@ next-env.d.ts
 
 # Kopien für die Karte, entstehen bei npm install (werkzeuge/karte-einrichten.mjs)
 /public/kartenhelfer/
+
+# Gesammelte Originalbilder (Instagram, alte Webseite, Unsplash), nur lokal
+/bildmaterial/
