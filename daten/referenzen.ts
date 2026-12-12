@@ -169,6 +169,7 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Elektroinstallation: runder Spiegel mit Lichtring über einem Waschbecken, dunkle Fliesen",
     satz: "Ein Lichtring hinter dem Spiegel und ein Lichtband am Waschtisch geben weiches Licht.",
+    start: true,
   },
   {
     id: "wohnraum-deckenspots",
@@ -265,6 +266,7 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Verteilerbau: geöffneter Schaltschrank mit Kupferschienen, Lasttrennern und Leistungsschalter",
     satz: "Kupferschienen, Lasttrenner und Leistungsschalter für ein Gebäude mit hohem Strombedarf.",
+    start: true,
   },
   {
     id: "smart-home-touchpanel",
@@ -668,4 +670,5 @@ export function referenzenFuer(leistung: LeistungId, anzahl = 3): Referenz[] {
   return [...haupt, ...neben].slice(0, anzahl);
 }
 
+/** Für das Mosaik auf der Startseite: das erste groß, dann vier kleine (bausteine/Karten.tsx, Referenzmosaik). */
 export const startReferenzen = referenzen.filter((r) => r.start);

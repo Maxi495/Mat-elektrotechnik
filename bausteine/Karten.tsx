@@ -34,6 +34,36 @@ export function Leistungskarte({ leistung, i = 0 }: { leistung: Leistung; i?: nu
  * Jedes Projekt verlinkt auf seine Leistungsseite (Informationsarchitektur.md, Abschnitt 8).
  * Auf der Leistungsseite selbst entfällt der Link.
  */
+/**
+ * Referenzen auf der Startseite als Bildmosaik (seit 12.12.2026, Wunsch von Maximilian: weniger Text, schöner gestaltet).
+ * Am Rechner ein großes Bild links und vier kleine rechts, am Handy eine Reihe zum Wischen.
+ * Auf dem Bild stehen nur Leistung und Titel. Ort und Satz stehen auf der Referenzseite.
+ */
+export function Referenzmosaik({ liste }: { liste: Referenz[] }) {
+  return (
+    <ul className="mosaik" data-reihe>
+      {liste.map((r, i) => {
+        const haupt = leistungNachId(r.leistungen[0]);
+        return (
+          <li className="mosaik__kachel" key={r.id} style={nr(i)}>
+            <Link className="mosaik__link licht" href={haupt.pfad} data-zeiger="ansehen" data-licht>
+              <Image
+                src={r.bild}
+                alt={r.bildAlt}
+                sizes={i === 0 ? "(min-width: 900px) 40vw, 80vw" : "(min-width: 900px) 25vw, 80vw"}
+              />
+              <span className="mosaik__text">
+                <span className="mosaik__leistung">{haupt.name}</span>
+                <h3 className="mosaik__titel">{r.titel}</h3>
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function Referenzkarte({
   referenz: r,
   verlinkt = true,

@@ -2,9 +2,11 @@ import type { StaticImageData } from "next/image";
 import type { LeistungId } from "./adressen";
 import type { Gruppe } from "./leistungen";
 
-import kueche from "@/bilder/kueche-deckenspots.webp";
-import buero from "@/bilder/buero-lichtsegel.webp";
-import hauseingang from "@/bilder/klingelanlage-hauseingang.webp";
+// Symbolfotos von Unsplash (seit 12.12.2026, Wunsch von Maximilian: größeres Eigenheim, Gebäude statt Innenräume).
+// Kennungen in der README unter "Fotos". Nie als Referenz verwenden.
+import eigenheim from "@/bilder/symbol-eigenheim-glasgiebel.webp";
+import buerogebaeude from "@/bilder/symbol-buerogebaeude-abend.webp";
+import wohnanlage from "@/bilder/symbol-wohnanlage-innenhof.webp";
 
 /**
  * Für wen wir arbeiten (Informationsarchitektur.md, 7.1, Abschnitt 4):
@@ -16,6 +18,8 @@ export interface Zielgruppe {
   satz: string;
   bild: StaticImageData;
   bildAlt: string;
+  /** Bildausschnitt (object-position), wenn das Motiv nicht in der Mitte liegt */
+  bildLage?: string;
   aufgaben: { text: string; leistung: LeistungId }[];
 }
 
@@ -24,8 +28,9 @@ export const zielgruppen: Zielgruppe[] = [
     id: "privat",
     titel: "Privatkunden",
     satz: "Für Haus und Wohnung, vom Neubau bis zur Sanierung.",
-    bild: kueche,
-    bildAlt: "Helle Küche in einem Wohnhaus mit Aufbauspots an der Decke",
+    bild: eigenheim,
+    bildAlt: "Modernes Einfamilienhaus mit Satteldach und großer Glasfront, davor ein Garten mit beleuchteten Wegen",
+    bildLage: "center 30%",
     aufgaben: [
       { text: "Wallbox in Garage oder Carport", leistung: "wallbox" },
       { text: "Zählerschrank erneuern", leistung: "verteilerbau" },
@@ -36,8 +41,8 @@ export const zielgruppen: Zielgruppe[] = [
     id: "gewerbe",
     titel: "Gewerbe",
     satz: "Für Büro, Praxis, Werkstatt und Produktionshalle.",
-    bild: buero,
-    bildAlt: "Großer Büroraum mit beleuchteten Deckensegeln",
+    bild: buerogebaeude,
+    bildAlt: "Mehrstöckiges Bürogebäude in der Abenddämmerung, im Erdgeschoss brennt Licht",
     aufgaben: [
       { text: "Anlagen und Geräte prüfen lassen", leistung: "pruefung" },
       { text: "Netzwerk für Büro und Praxis", leistung: "netzwerktechnik" },
@@ -48,8 +53,8 @@ export const zielgruppen: Zielgruppe[] = [
     id: "hausverwaltung",
     titel: "Hausverwaltungen",
     satz: "Für Wohnanlagen, Tiefgaragen und Gemeinschaftsanlagen.",
-    bild: hauseingang,
-    bildAlt: "Eingang eines Mehrfamilienhauses mit Klingelanlage",
+    bild: wohnanlage,
+    bildAlt: "Moderne Wohnanlage mit Balkonen und begrüntem Innenhof",
     aufgaben: [
       { text: "Blitzschutz prüfen und warten", leistung: "blitzschutz" },
       { text: "Ladepunkte in der Tiefgarage", leistung: "wallbox" },

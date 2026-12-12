@@ -129,7 +129,12 @@ export function Zielgruppen() {
       {zielgruppen.map((z, i) => (
         <article className="zielgruppe" key={z.id} style={nr(i)} data-neigt>
           <div className="bildrahmen licht" data-licht>
-            <Image src={z.bild} alt={z.bildAlt} sizes="(min-width: 900px) 33vw, 100vw" />
+            <Image
+              src={z.bild}
+              alt={z.bildAlt}
+              sizes="(min-width: 900px) 33vw, 100vw"
+              style={z.bildLage ? { objectPosition: z.bildLage } : undefined}
+            />
           </div>
           <div className="zielgruppe__inhalt">
             <h3>{z.titel}</h3>

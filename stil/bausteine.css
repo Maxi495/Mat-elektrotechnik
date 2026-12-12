@@ -738,6 +738,142 @@ a.marke:active {
   }
 }
 
+/*
+ * Referenzmosaik auf der Startseite (seit 12.12.2026): Bilder mit Leistung und Titel darauf, ohne weiteren Text.
+ * Am Rechner ein großes Bild links und vier kleine rechts, am Handy eine Reihe zum Wischen.
+ */
+.mosaik {
+  display: grid;
+  gap: var(--spalte);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .mosaik {
+    grid-template-columns: 1.3fr 1fr 1fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    height: clamp(520px, 72vh, 720px);
+  }
+
+  .mosaik__kachel:first-child {
+    grid-row: span 2;
+  }
+}
+
+@media (max-width: 899px) {
+  .mosaik {
+    grid-auto-flow: column;
+    grid-auto-columns: min(78%, 340px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    /* Bis an den Bildschirmrand, die erste Karte steht bündig mit dem Text */
+    margin-inline: calc(var(--inhalt-links) * -1) calc(var(--rand) * -1);
+    padding-inline: var(--inhalt-links) var(--rand);
+    scroll-padding-inline-start: var(--inhalt-links);
+  }
+
+  .mosaik::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mosaik__kachel {
+    aspect-ratio: 4 / 5;
+    scroll-snap-align: start;
+  }
+}
+
+.mosaik__kachel {
+  min-height: 0;
+}
+
+.mosaik__link {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--r-gross);
+  background: var(--anthrazit-hell);
+  color: #fff;
+  transition: scale var(--d-sofort) var(--k-schalter);
+}
+
+.mosaik__link img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--d-gross) var(--k-schalter);
+}
+
+/* Dunkler Verlauf von unten, damit die Schrift auf jedem Foto lesbar ist */
+.mosaik__link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.66) 0%, rgb(0 0 0 / 0.22) 34%, transparent 58%);
+}
+
+.mosaik__text {
+  position: absolute;
+  left: var(--a-5);
+  right: var(--a-5);
+  bottom: var(--a-5);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--a-2);
+}
+
+.mosaik__leistung {
+  padding: 5px 11px;
+  border-radius: var(--r-rund);
+  background: rgb(255 255 255 / 0.18);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.mosaik__titel {
+  margin: 0;
+  color: #fff;
+  font-size: 1.25rem;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+@media (min-width: 900px) {
+  .mosaik__kachel:first-child .mosaik__text {
+    left: var(--a-6);
+    bottom: var(--a-6);
+  }
+
+  .mosaik__kachel:first-child .mosaik__titel {
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+  }
+}
+
+@media (hover: hover) {
+  .mosaik__link:hover img {
+    transform: scale(1.05);
+  }
+}
+
+.mosaik__link:active {
+  scale: 0.985;
+}
+
 /* Zielgruppenkarte (9.7) */
 .zielgruppen {
   display: grid;

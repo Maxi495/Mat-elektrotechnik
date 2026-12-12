@@ -16,11 +16,11 @@ import {
 } from "@/bausteine/Abschnitte";
 import { Abschnitt, Seite } from "@/bausteine/Geruest";
 import { Hintergrundvideo } from "@/bausteine/Hintergrundvideo";
-import { Referenzkarte } from "@/bausteine/Karten";
+import { Referenzmosaik } from "@/bausteine/Karten";
 import { KnopfLink } from "@/bausteine/Knopf";
 import { bewertungenImLaufband } from "@/daten/bewertungen";
 import { firma } from "@/daten/firma";
-import { startReferenzen } from "@/daten/referenzen";
+import { referenzen, startReferenzen } from "@/daten/referenzen";
 import { seitenMeta } from "@/lib/seo";
 
 import teambild from "@/bilder/team-schulung.webp";
@@ -123,16 +123,12 @@ export default function Startseite() {
         <Zielgruppen />
       </Abschnitt>
 
-      {/* 6. Referenzen */}
+      {/* 6. Referenzen: Bildmosaik, nur Leistung und Titel auf dem Bild (seit 12.12.2026) */}
       <Abschnitt art="nebel" titel="So sieht unsere Arbeit aus">
-        <div className="referenzraster referenzraster--drei" data-reihe>
-          {startReferenzen.map((r, i) => (
-            <Referenzkarte referenz={r} key={r.id} i={i} />
-          ))}
-        </div>
+        <Referenzmosaik liste={startReferenzen} />
         <p style={{ marginTop: "var(--a-7)" }}>
           <KnopfLink href="/referenzen" art="zweit">
-            Alle Referenzen ansehen
+            Alle {referenzen.length} Referenzen ansehen
           </KnopfLink>
         </p>
       </Abschnitt>
