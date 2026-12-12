@@ -5,12 +5,12 @@
  */
 export const karte = {
   dateien: {
-    "strassen": "/karte/strassen.f10cbf7632.bin",
-    "gelaende": "/karte/gelaende.663b66a085.bin",
-    "namen": "/karte/namen.f80a4a8aca.json"
+    "strassen": "/karte/strassen.b32b445b86.bin",
+    "gelaende": "/karte/gelaende.3630af3c3a.bin",
+    "namen": "/karte/namen.9f41896f49.json"
   },
   /** Sichtbarer Ausschnitt in Grad. */
-  ausschnitt: {"sued":48.04,"west":11.19,"nord":48.235,"ost":11.51},
+  ausschnitt: {"sued":47.975,"west":11.19,"nord":48.3,"ost":11.765},
   /** Tag, an dem die Daten von OpenStreetMap geholt wurden. */
-  stand: "2026-11-26",
+  stand: "2026-12-11",
 } as const;

@@ -10,7 +10,7 @@ import {
   type Gruppe,
   type Leistung,
 } from "@/daten/leistungen";
-import { kernort, muenchenWest, umkreis } from "@/daten/orte";
+import { kernort, muenchen, umkreis, umland } from "@/daten/orte";
 import { referenzen } from "@/daten/referenzen";
 import { bewerbungsSchritte, offeneStellen, stellen, vorteile } from "@/daten/stellen";
 import { team } from "@/daten/team";
@@ -90,7 +90,8 @@ ${einzugsgebietSatz}
 ${punkte([
   `Sitz: ${kernort.name}`,
   `Umkreis: ${umkreis.map((o) => o.name).join(", ")}`,
-  `Münchner Westen: ${muenchenWest.map((o) => o.name).join(", ")}`,
+  `München: ${muenchen.map((o) => o.name).join(", ")}`,
+  `Rund um München: ${umland.map((o) => o.name).join(", ")}`,
 ])}
 Die Orte sind Beispiele. Liegt ein Ort in der Nähe und steht nicht in der Liste, schließe ihn nicht aus, sondern verweise auf die Anfrage. (Keine Angabe: Entfernungen, Fahrzeiten, Grenze des Gebiets.)`;
 

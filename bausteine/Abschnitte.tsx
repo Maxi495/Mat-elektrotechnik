@@ -342,14 +342,11 @@ export function Fragen({ fragen }: { fragen: { frage: string; antwort: string }[
 export function Gebiet() {
   return (
     <Gebietskarte
-      orte={orte.map(({ name, bereich, lon, lat }) => ({ name, bereich, lon, lat }))}
+      orte={orte.map(({ name, bereich, lon, lat, vorschlag }) => ({ name, bereich, lon, lat, vorschlag }))}
       firma={{ name: firma.kurzname, strasse: firma.adresse.strasse, ...firma.adresse.lage }}
       standbild={{
         bild: kartenStandbild,
-        alt: `Karte des Einzugsgebiets: der Betrieb in Germering, darum ${orte
-          .filter((o) => o.bereich !== "kern")
-          .map((o) => o.name)
-          .join(", ")}`,
+        alt: "Karte des Einzugsgebiets: der Betrieb in Germering, die Orte rundherum, ganz München und die größeren Orte um München",
       }}
     >
       <p className="klein">Auf Anfrage arbeiten wir im ganzen Münchner Stadtgebiet.</p>

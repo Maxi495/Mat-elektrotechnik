@@ -10,6 +10,7 @@
     "typen": "next typegen && tsc --noEmit",
     "postinstall": "node werkzeuge/karte-einrichten.mjs",
     "karte:holen": "node werkzeuge/kartendaten-holen.mjs",
+    "karte:auszug": "node werkzeuge/kartendaten-auszug.mjs",
     "karte:bauen": "node werkzeuge/kartendaten-bauen.mjs"
   },
   "dependencies": {

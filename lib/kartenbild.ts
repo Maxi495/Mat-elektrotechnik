@@ -9,7 +9,7 @@
  *
  * Kartendaten: © OpenStreetMap-Mitwirkende, Lizenz ODbL.
  */
-import type { ExpressionSpecification, GeoJSONSource, LayerSpecification, Map as Karte, Marker, StyleSpecification } from "maplibre-gl";
+import type { ExpressionSpecification, GeoJSONSource, LayerSpecification, Map as Karte, Marker, StyleSpecification, SymbolLayerSpecification } from "maplibre-gl";
 import { karte as kartendaten } from "@/daten/karte";
 import { inGrad, Leser, liesNetz, naechsteKreuzung, type Netz, type Strecke } from "./kartennetz";
 import type { Verzeichnis } from "./kartensuche";
@@ -20,6 +20,10 @@ export interface Kartenort {
   lat: number;
   /** Der Ort, in dem der Betrieb sitzt */
   kern: boolean;
+  /** Auf schmalen Karten (Handy) erst eine Zoomstufe näher zu sehen, damit die Übersicht nicht voller Punkte steht */
+  erstNah?: boolean;
+  /** Großer Ort (München, Dachau, Fürstenfeldbruck): Sein Name wird vor allen anderen gesetzt, auch vor dem Firmenschild */
+  vorrang?: boolean;
 }
 
 export interface Kartengrundlage {
@@ -266,6 +270,18 @@ const klasseIn = (...klassen: number[]): ExpressionSpecification => ["in", ["get
 
 const SCHRIFT = ["Karte"];
 
+/** Namen der Orte des Einzugsgebiets: neben dem Knoten, wo Platz ist */
+const ortsnamen: SymbolLayerSpecification["layout"] = {
+  "text-field": ["get", "n"],
+  "text-font": SCHRIFT,
+  "text-size": ["interpolate", ["linear"], ["zoom"], 9, 12, 13, 15.5],
+  "text-variable-anchor": ["left", "right", "top", "bottom"],
+  "text-radial-offset": 0.75,
+  "text-justify": "auto",
+  "text-padding": 3,
+  "symbol-sort-key": ["get", "folge"],
+};
+
 type Farbstelle = [ebene: string, eigenschaft: Parameters<Karte["setPaintProperty"]>[1], wert: string];
 
 /** Je Farbe die Stellen im Stil, an denen sie steht. Damit lässt sich "Licht aus" ohne Neuaufbau umschalten. */
@@ -295,6 +311,8 @@ function faerbung(f: Farben): Farbstelle[] {
     ["orte-knoten", "circle-color", f.land],
     ["orte-namen", "text-color", f.schrift],
     ["orte-namen", "text-halo-color", f.land],
+    ["orte-namen-vorrang", "text-color", f.schrift],
+    ["orte-namen-vorrang", "text-halo-color", f.land],
   ];
 }
 
@@ -409,16 +427,8 @@ function baueStil(quellen: StyleSpecification["sources"], f: Farben): StyleSpeci
       id: "orte-namen",
       type: "symbol",
       source: "orte",
-      layout: {
-        "text-field": ["get", "n"],
-        "text-font": SCHRIFT,
-        "text-size": ["interpolate", ["linear"], ["zoom"], 9, 12, 13, 15.5],
-        "text-variable-anchor": ["left", "right", "top", "bottom"],
-        "text-radial-offset": 0.75,
-        "text-justify": "auto",
-        "text-padding": 3,
-        "symbol-sort-key": ["get", "folge"],
-      },
+      filter: ["!=", ["get", "vorrang"], 1],
+      layout: ortsnamen,
       paint: { "text-color": f.schrift, "text-halo-color": f.land, "text-halo-width": 1.8 },
     },
     // Unsichtbar, liegt zuoberst und wird deshalb zuerst gesetzt: hält die Stellen der Knoten und des Betriebs frei.
@@ -435,6 +445,15 @@ function baueStil(quellen: StyleSpecification["sources"], f: Farben): StyleSpeci
         "text-padding": 1,
       },
       paint: { "text-opacity": 0 },
+    },
+    // Die großen Orte noch darüber: Am Handy steht "München" sonst direkt am Firmenschild und fiele weg.
+    {
+      id: "orte-namen-vorrang",
+      type: "symbol",
+      source: "orte",
+      filter: ["==", ["get", "vorrang"], 1],
+      layout: ortsnamen,
+      paint: { "text-color": f.schrift, "text-halo-color": f.land, "text-halo-width": 1.8 },
     },
   ];
 
@@ -505,7 +524,13 @@ export async function zeichneKarte(behaelter: HTMLElement, o: Kartenoptionen): P
       type: "geojson",
       data: sammlung(
         verzeichnis.beschriftung
-          .filter(([n]) => !genannt.has(n))
+          // Orte des Einzugsgebiets tragen ihren eigenen Namen. Dazu fallen Namen weg, die fast an derselben Stelle stehen
+          // ("Garching bei München" neben "Garching").
+          .filter(([n, , x, y]) => {
+            if (genannt.has(n)) return false;
+            const [lon, lat] = inGrad(netz, x, y);
+            return !o.orte.some((ort) => Math.abs(ort.lon - lon) < 0.012 && Math.abs(ort.lat - lat) < 0.008);
+          })
           .map(([n, r, x, y]) => ({ type: "Feature", properties: { n, r }, geometry: { type: "Point", coordinates: inGrad(netz, x, y) } })),
       ),
     },
@@ -513,7 +538,7 @@ export async function zeichneKarte(behaelter: HTMLElement, o: Kartenoptionen): P
       type: "geojson",
       data: sammlung([
         ...o.orte.filter((ort) => !ort.kern).map((ort): GeoJSON.Feature => ({ type: "Feature", properties: { t: "●", a: "center" }, geometry: { type: "Point", coordinates: [ort.lon, ort.lat] } })),
-        { type: "Feature", properties: { t: `●  ${o.firma.name}  `, a: "left" }, geometry: { type: "Point", coordinates: [o.firma.lon, o.firma.lat] } },
+        { type: "Feature", properties: { t: `●  ${o.firma.name}`, a: "left" }, geometry: { type: "Point", coordinates: [o.firma.lon, o.firma.lat] } },
       ]),
     },
     orte: {
@@ -522,7 +547,7 @@ export async function zeichneKarte(behaelter: HTMLElement, o: Kartenoptionen): P
         o.orte.map((ort, i) => ({
           type: "Feature",
           id: i,
-          properties: { n: ort.name, kern: ort.kern ? 1 : 0, folge: ort.kern ? 0 : i + 1 },
+          properties: { n: ort.name, kern: ort.kern ? 1 : 0, nah: ort.erstNah ? 1 : 0, vorrang: ort.vorrang ? 1 : 0, folge: ort.kern ? 0 : i + 1 },
           geometry: { type: "Point", coordinates: [ort.lon, ort.lat] },
         })),
       ),
@@ -595,8 +620,9 @@ export async function zeichneKarte(behaelter: HTMLElement, o: Kartenoptionen): P
     if (ortAn !== null) karte.setFeatureState({ source: "orte", id: ortAn }, { an: false });
     ortAn = nr;
     if (nr !== null) karte.setFeatureState({ source: "orte", id: nr }, { an: true });
+    setzeOrtFilter();
   };
-  for (const ebene of ["orte-knoten", "orte-namen"]) {
+  for (const ebene of ["orte-knoten", "orte-namen", "orte-namen-vorrang"]) {
     karte.on("click", ebene, (e) => {
       const name = e.features?.[0]?.properties?.n;
       if (typeof name === "string") o.beiOrt(name);
@@ -608,6 +634,27 @@ export async function zeichneKarte(behaelter: HTMLElement, o: Kartenoptionen): P
       karte.getCanvas().style.cursor = "";
     });
   }
+
+  // Am Handy ist die Übersicht zu eng für alle Namen: Die kleineren Orte (erstNah) erscheinen erst, wenn man
+  // hineinzoomt. Auch eine Strecke bleibt so ruhig, nur ihr Ziel behält seinen Namen. Gesteuert über die Zoomstufe
+  // im Browser, weil ein Filter mit ["zoom"] bei diesen Daten nur ganze Stufen kennt.
+  // Dieselbe Grenze wie das Handy-Layout in stil/karte.css. Die Karte selbst ist auch am Rechner nur rund 480 px breit.
+  const schmal = window.matchMedia("(max-width: 899px)").matches;
+  const alleAb = karte.getZoom() + 0.8;
+  let ortFilter = "";
+  const setzeOrtFilter = () => {
+    if (!schmal) return;
+    const alle = karte.getZoom() >= alleAb;
+    const ziel = ortAn !== null ? o.orte[ortAn].name : "";
+    const stand = alle ? "alle" : `gross|${ziel}`;
+    if (stand === ortFilter) return;
+    ortFilter = stand;
+    const sichtbar: ExpressionSpecification = alle ? ["has", "n"] : ["any", ["!=", ["get", "nah"], 1], ["==", ["get", "n"], ziel]];
+    karte.setFilter("orte-knoten", ["all", ["!=", ["get", "kern"], 1], sichtbar]);
+    karte.setFilter("orte-namen", ["all", ["!=", ["get", "vorrang"], 1], sichtbar]);
+  };
+  setzeOrtFilter();
+  karte.on("zoom", setzeOrtFilter);
 
   /* ---------- Strecke: läuft wie die Leitung vom Betrieb zum Ziel */
 

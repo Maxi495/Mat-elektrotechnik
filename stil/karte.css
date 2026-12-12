@@ -61,6 +61,28 @@
   list-style: none;
 }
 
+/* Am Handy: unter dem Suchfeld nur die größten Orte, die Listen erst nach "Alle Orte zeigen" */
+.gebiet__schnell {
+  margin-top: var(--a-3);
+}
+
+.gebiet__alle {
+  justify-self: start;
+}
+
+@media (max-width: 899px) {
+  .gebiet__listen[data-zu] .gebiet__gruppe {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .gebiet__schnell,
+  .gebiet__alle {
+    display: none;
+  }
+}
+
 /* ---------- Karte ---------- */
 
 .landkarte {
@@ -69,8 +91,8 @@
   isolation: isolate;
   margin: 0;
   overflow: hidden;
-  /* Hochformat am Handy, damit alle Orte von Olching bis Gauting hineinpassen */
-  aspect-ratio: 4 / 5;
+  /* Am Handy fast quadratisch: Der Ausschnitt von Fürstenfeldbruck bis Haar ist etwas breiter als hoch */
+  aspect-ratio: 1 / 1;
   max-height: 76vh;
   border-radius: var(--r-gross);
   /* Landfarbe der Karte (lib/kartenbild.ts), damit beim Laden nichts aufblitzt */

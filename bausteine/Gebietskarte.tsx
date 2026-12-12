@@ -10,9 +10,11 @@ import { Zeichen } from "./Zeichen";
 
 export interface KartenOrt {
   name: string;
-  bereich: "kern" | "umkreis" | "muenchen";
+  bereich: "kern" | "umkreis" | "muenchen" | "umland";
   lon: number;
   lat: number;
+  /** Steht am Handy gleich unter dem Suchfeld (die größten Orte, 1 zuerst), die übrigen erst nach "Alle Orte zeigen". */
+  vorschlag?: number;
 }
 
 interface Ergebnis {
@@ -33,7 +35,8 @@ const standText = new Intl.DateTimeFormat("de-DE", { month: "long", year: "numer
  * - Ein Ort aus der Liste oder eine eingegebene Straße wird zum Ziel: Die rote Leitung läuft vom Betrieb dorthin,
  *   daneben stehen Fahrzeit und Entfernung. Gerechnet wird im Browser, die Eingabe verlässt das Gerät nicht.
  * - Karte und Daten laden erst, wenn der Abschnitt ins Bild kommt. Bis dahin und ohne Skript steht ein Standbild da.
- * - Die Ortslisten stehen als Text im Quelltext.
+ * - Die Ortslisten stehen als Text im Quelltext. Am Rechner stehen alle Orte offen da. Am Handy stehen unter dem
+ *   Suchfeld nur die größten Orte (vorschlag), alle übrigen erst nach "Alle Orte zeigen" (Wunsch vom 12.12.2026).
  */
 export function Gebietskarte({
   orte,
@@ -64,6 +67,8 @@ export function Gebietskarte({
     () => false,
   );
   const [eingabe, setEingabe] = useState("");
+  /** Am Handy: alle Ortslisten aufgeklappt */
+  const [alleOrte, setAlleOrte] = useState(false);
   const [offen, setOffen] = useState(false);
   const [aktiv, setAktiv] = useState(0);
   const [ergebnis, setErgebnis] = useState<Ergebnis | "kein-weg" | null>(null);
@@ -83,7 +88,15 @@ export function Gebietskarte({
     laden.current = (async () => {
       try {
         const [kartenbild, kartensuche, kartennetz] = await Promise.all([import("@/lib/kartenbild"), import("@/lib/kartensuche"), import("@/lib/kartennetz")]);
-        const kartenorte = orte.map((o) => ({ name: o.name, lon: o.lon, lat: o.lat, kern: o.bereich === "kern" }));
+        const kartenorte = orte.map((o) => ({
+          name: o.name,
+          lon: o.lon,
+          lat: o.lat,
+          kern: o.bereich === "kern",
+          // Am Handy in der Übersicht nur die großen Orte: Rund um Germering und in München stehen die Orte zu dicht
+          erstNah: (o.bereich === "muenchen" || o.bereich === "umkreis") && !o.vorschlag,
+          vorrang: Boolean(o.vorschlag),
+        }));
         const g = await kartenbild.ladeKartengrundlage(firma, kartenorte);
         grundlage.current = g;
         const sucheImVerzeichnis = kartensuche.bereiteSucheVor(g.verzeichnis, g.ortsziele, orte.find((o) => o.bereich === "kern")?.name ?? "");
@@ -222,8 +235,34 @@ export function Gebietskarte({
   const gewaehlt = ergebnis && ergebnis !== "kein-weg" && !ergebnis.ort ? ergebnis.name : null;
   const gruppen: { titel: string; orte: KartenOrt[] }[] = [
     { titel: "Rund um Germering", orte: orte.filter((o) => o.bereich === "umkreis") },
-    { titel: "Münchner Westen", orte: orte.filter((o) => o.bereich === "muenchen") },
+    { titel: "München", orte: orte.filter((o) => o.bereich === "muenchen") },
+    { titel: "Rund um München", orte: orte.filter((o) => o.bereich === "umland") },
   ];
+  const vorschlaege = orte.filter((o) => o.vorschlag).sort((a, b) => (a.vorschlag ?? 0) - (b.vorschlag ?? 0));
+  const anzahl = gruppen.reduce((n, g) => n + g.orte.length, 0);
+
+  const ortKnopf = (o: KartenOrt) =>
+    montiert ? (
+      <li key={o.name}>
+        <button
+          type="button"
+          className="marke marke--filter"
+          aria-pressed={gewaehlt === o.name}
+          onClick={async () => {
+            if (gewaehlt === o.name) return leere();
+            if (!(await lade())) return;
+            waehleOrt.current(o.name);
+          }}
+        >
+          {o.name}
+        </button>
+      </li>
+    ) : (
+      // Ohne Skript sind die Orte schlichter Text
+      <li className="marke" key={o.name}>
+        {o.name}
+      </li>
+    );
 
   return (
     <div className="gebiet" data-zustand={zustand} data-mit-karte={mitKarte ? "ja" : undefined}>
@@ -246,7 +285,7 @@ export function Gebietskarte({
               autoCapitalize="words"
               spellCheck={false}
               enterKeyHint="search"
-              placeholder="z. B. Hartstraße, Germering"
+              placeholder="z. B. Leopoldstraße, München"
               value={eingabe}
               onChange={(e) => tippe(e.target.value)}
               onFocus={(e) => {
@@ -292,11 +331,17 @@ export function Gebietskarte({
                   ? "Die Karte lädt …"
                   : zustand === "fehler"
                     ? "Die Karte lässt sich gerade nicht laden."
-                    : "Keine Straße gefunden. Die Karte kennt Germering, den Umkreis und den Münchner Westen."}
+                    : "Keine Straße gefunden. Die Karte kennt ganz München und die größeren Orte rundherum."}
               </li>
             ) : null}
           </ul>
         </form>
+        {vorschlaege.length ? (
+          // Nur am Handy zu sehen, am Rechner stehen die Ortslisten offen neben der Karte
+          <ul className="ortsliste gebiet__schnell" aria-label="Große Orte">
+            {vorschlaege.map(ortKnopf)}
+          </ul>
+        ) : null}
       </div>
 
       <figure className="landkarte" ref={rahmen} aria-label="Karte des Einzugsgebiets">
@@ -359,35 +404,16 @@ export function Gebietskarte({
         )}
       </div>
 
-      <div className="gebiet__listen">
+      <div className="gebiet__listen" data-zu={montiert && !alleOrte ? "" : undefined}>
+        {montiert ? (
+          <button type="button" className="textknopf gebiet__alle" aria-expanded={alleOrte} onClick={() => setAlleOrte((a) => !a)}>
+            {alleOrte ? "Weniger Orte zeigen" : `Alle ${anzahl} Orte zeigen`}
+          </button>
+        ) : null}
         {gruppen.map((g) => (
-          <div key={g.titel}>
+          <div className="gebiet__gruppe" key={g.titel}>
             <h3>{g.titel}</h3>
-            <ul className="ortsliste">
-              {g.orte.map((o) =>
-                montiert ? (
-                  <li key={o.name}>
-                    <button
-                      type="button"
-                      className="marke marke--filter"
-                      aria-pressed={gewaehlt === o.name}
-                      onClick={async () => {
-                        if (gewaehlt === o.name) return leere();
-                        if (!(await lade())) return;
-                        waehleOrt.current(o.name);
-                      }}
-                    >
-                      {o.name}
-                    </button>
-                  </li>
-                ) : (
-                  // Ohne Skript sind die Orte schlichter Text
-                  <li className="marke" key={o.name}>
-                    {o.name}
-                  </li>
-                ),
-              )}
-            </ul>
+            <ul className="ortsliste">{g.orte.map(ortKnopf)}</ul>
           </div>
         ))}
         {children}

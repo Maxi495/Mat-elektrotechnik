@@ -539,7 +539,9 @@ function baueNamen({ knoten, kanten, namensliste, namensNr }) {
     let best = null;
     let weit = 3500;
     for (const o of muenchner) {
-      if (o.art !== "suburb" && o.art !== "quarter") continue;
+      // Nur die großen Stadtteile. Mit den kleineren Vierteln (quarter) stand eine lange Straße wie die Leopoldstraße
+      // seit dem Ausschnitt mit ganz München dreimal in der Liste (Schwabing, Alt-Schwabing, Parkstadt Schwabing).
+      if (o.art !== "suburb") continue;
       const d = abstand(p, o.p);
       if (d < weit) {
         weit = d;
