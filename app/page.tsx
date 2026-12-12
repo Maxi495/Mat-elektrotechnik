@@ -123,8 +123,8 @@ export default function Startseite() {
         <Zielgruppen />
       </Abschnitt>
 
-      {/* 6. Referenzen: Bildmosaik, nur Leistung und Titel auf dem Bild (seit 12.12.2026) */}
-      <Abschnitt art="nebel" titel="So sieht unsere Arbeit aus">
+      {/* 6. Referenzen: Bildmosaik, je Leistung ein Foto, auf dem Bild nur der Name der Leistung (seit 12.12.2026) */}
+      <Abschnitt titel="So sieht unsere Arbeit aus">
         <Referenzmosaik liste={startReferenzen} />
         <p style={{ marginTop: "var(--a-7)" }}>
           <KnopfLink href="/referenzen" art="zweit">

@@ -75,7 +75,8 @@ export interface Referenz {
   bildAlt: string;
   satz: string;
   /** Erscheint auf der Startseite. */
-  start?: boolean;
+  /** Platz im Mosaik auf der Startseite (1 = groß). Je Leistung ein Foto, sauber und typisch für die Leistung. */
+  start?: number;
   /** Für spätere Einzelseiten. */
   aufgabe?: string;
   loesung?: string;
@@ -94,7 +95,7 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Elektroinstallation: Wendeltreppe mit Holzstufen, kleine Wandleuchten werfen warmes Licht auf jede Stufe",
     satz: "Kleine Leuchten in der Wand begleiten jede Kurve und machen die Treppe auch nachts sicher.",
-    start: true,
+    start: 1,
   },
   {
     id: "photovoltaik-dachfenster",
@@ -107,7 +108,6 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Photovoltaik: dunkle Solarmodule auf einem Ziegeldach mit Dachfenstern, in den Modulen spiegeln sich Wolken",
     satz: "Die Module nutzen die Dachfläche bis an Fenster und First aus.",
-    start: true,
   },
   {
     id: "wallbox-stellplatz",
@@ -120,7 +120,7 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Wallbox: schwarze Ladestation mit Kabel an der Wand einer Garage, daneben die Nummer des Stellplatzes",
     satz: "Die Ladestation hängt gut erreichbar direkt am Stellplatz.",
-    start: true,
+    start: 3,
   },
   {
     id: "wallbox-garage",
@@ -169,7 +169,6 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Elektroinstallation: runder Spiegel mit Lichtring über einem Waschbecken, dunkle Fliesen",
     satz: "Ein Lichtring hinter dem Spiegel und ein Lichtband am Waschtisch geben weiches Licht.",
-    start: true,
   },
   {
     id: "wohnraum-deckenspots",
@@ -266,7 +265,6 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Verteilerbau: geöffneter Schaltschrank mit Kupferschienen, Lasttrennern und Leistungsschalter",
     satz: "Kupferschienen, Lasttrenner und Leistungsschalter für ein Gebäude mit hohem Strombedarf.",
-    start: true,
   },
   {
     id: "smart-home-touchpanel",
@@ -279,6 +277,7 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Smart Home: Touchpanel an einer Wand",
     satz: "Ein Panel an der Wand bündelt die Steuerung des Hauses.",
+    start: 4,
   },
   {
     id: "photovoltaik-einfamilienhaus",
@@ -291,6 +290,7 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Photovoltaik: Wohnhaus mit Balkon und Solarmodulen auf dem Dach vor blauem Himmel",
     satz: "Die Module belegen die ganze Dachseite bis zum First.",
+    start: 2,
   },
   {
     id: "photovoltaik-walmdach",
@@ -528,6 +528,7 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Verteilerbau: geöffneter Schaltschrank mit Sicherungslasttrennern in einem Technikraum",
     satz: "Der Schaltschrank nimmt die Einspeisung des Gebäudes auf und verteilt sie weiter.",
+    start: 5,
   },
   {
     id: "verteiler-sicherungsreihen",
@@ -671,4 +672,4 @@ export function referenzenFuer(leistung: LeistungId, anzahl = 3): Referenz[] {
 }
 
 /** Für das Mosaik auf der Startseite: das erste groß, dann vier kleine (bausteine/Karten.tsx, Referenzmosaik). */
-export const startReferenzen = referenzen.filter((r) => r.start);
+export const startReferenzen = referenzen.filter((r) => r.start).sort((a, b) => (a.start ?? 0) - (b.start ?? 0));

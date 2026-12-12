@@ -13,7 +13,7 @@ export interface KartenOrt {
   bereich: "kern" | "umkreis" | "muenchen" | "umland";
   lon: number;
   lat: number;
-  /** Steht am Handy gleich unter dem Suchfeld (die größten Orte, 1 zuerst), die übrigen erst nach "Alle Orte zeigen". */
+  /** Knopf unter dem Suchfeld (die größten Orte, 1 zuerst): am Rechner 1 bis 6, am Handy 1 bis 3. */
   vorschlag?: number;
 }
 
@@ -35,8 +35,9 @@ const standText = new Intl.DateTimeFormat("de-DE", { month: "long", year: "numer
  * - Ein Ort aus der Liste oder eine eingegebene Straße wird zum Ziel: Die rote Leitung läuft vom Betrieb dorthin,
  *   daneben stehen Fahrzeit und Entfernung. Gerechnet wird im Browser, die Eingabe verlässt das Gerät nicht.
  * - Karte und Daten laden erst, wenn der Abschnitt ins Bild kommt. Bis dahin und ohne Skript steht ein Standbild da.
- * - Die Ortslisten stehen als Text im Quelltext. Am Rechner stehen alle Orte offen da. Am Handy stehen unter dem
- *   Suchfeld nur die größten Orte (vorschlag), alle übrigen erst nach "Alle Orte zeigen" (Wunsch vom 12.12.2026).
+ * - Die Ortslisten stehen als Text im Quelltext. Unter dem Suchfeld stehen nur die größten Orte (vorschlag): am Rechner
+ *   sechs, am Handy drei. Alle übrigen erst nach "Alle Orte zeigen" (Wünsche vom 12.12.2026: am Handy aufgeräumt,
+ *   am Rechner kleinere Knöpfe und eine Spalte, die nicht länger als die Karte ist).
  */
 export function Gebietskarte({
   orte,
@@ -94,8 +95,8 @@ export function Gebietskarte({
           lat: o.lat,
           kern: o.bereich === "kern",
           // Am Handy in der Übersicht nur die großen Orte: Rund um Germering und in München stehen die Orte zu dicht
-          erstNah: (o.bereich === "muenchen" || o.bereich === "umkreis") && !o.vorschlag,
-          vorrang: Boolean(o.vorschlag),
+          erstNah: (o.bereich === "muenchen" || o.bereich === "umkreis") && !((o.vorschlag ?? 99) <= 3),
+          vorrang: (o.vorschlag ?? 99) <= 3,
         }));
         const g = await kartenbild.ladeKartengrundlage(firma, kartenorte);
         grundlage.current = g;
@@ -243,7 +244,7 @@ export function Gebietskarte({
 
   const ortKnopf = (o: KartenOrt) =>
     montiert ? (
-      <li key={o.name}>
+      <li key={o.name} data-rang={o.vorschlag}>
         <button
           type="button"
           className="marke marke--filter"
@@ -259,7 +260,7 @@ export function Gebietskarte({
       </li>
     ) : (
       // Ohne Skript sind die Orte schlichter Text
-      <li className="marke" key={o.name}>
+      <li className="marke" key={o.name} data-rang={o.vorschlag}>
         {o.name}
       </li>
     );
@@ -337,7 +338,6 @@ export function Gebietskarte({
           </ul>
         </form>
         {vorschlaege.length ? (
-          // Nur am Handy zu sehen, am Rechner stehen die Ortslisten offen neben der Karte
           <ul className="ortsliste gebiet__schnell" aria-label="Große Orte">
             {vorschlaege.map(ortKnopf)}
           </ul>

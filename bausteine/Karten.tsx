@@ -37,7 +37,7 @@ export function Leistungskarte({ leistung, i = 0 }: { leistung: Leistung; i?: nu
 /**
  * Referenzen auf der Startseite als Bildmosaik (seit 12.12.2026, Wunsch von Maximilian: weniger Text, schöner gestaltet).
  * Am Rechner ein großes Bild links und vier kleine rechts, am Handy eine Reihe zum Wischen.
- * Auf dem Bild stehen nur Leistung und Titel. Ort und Satz stehen auf der Referenzseite.
+ * Auf dem Bild steht nur der Name der Leistung, keine Beschreibung des Fotos (Wunsch vom 12.12.2026).
  */
 export function Referenzmosaik({ liste }: { liste: Referenz[] }) {
   return (
@@ -52,10 +52,7 @@ export function Referenzmosaik({ liste }: { liste: Referenz[] }) {
                 alt={r.bildAlt}
                 sizes={i === 0 ? "(min-width: 900px) 40vw, 80vw" : "(min-width: 900px) 25vw, 80vw"}
               />
-              <span className="mosaik__text">
-                <span className="mosaik__leistung">{haupt.name}</span>
-                <h3 className="mosaik__titel">{r.titel}</h3>
-              </span>
+              <h3 className="mosaik__titel">{haupt.name}</h3>
             </Link>
           </li>
         );

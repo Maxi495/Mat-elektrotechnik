@@ -61,24 +61,36 @@
   list-style: none;
 }
 
-/* Am Handy: unter dem Suchfeld nur die größten Orte, die Listen erst nach "Alle Orte zeigen" */
+/*
+ * Unter dem Suchfeld nur die größten Orte (am Rechner sechs, am Handy drei), die Listen erst nach "Alle Orte zeigen".
+ * Die Knöpfe sind hier kleiner als sonst, die Fläche zum Antippen bleibt über ::after groß genug.
+ */
 .gebiet__schnell {
   margin-top: var(--a-3);
+}
+
+.gebiet .ortsliste {
+  gap: 6px;
+}
+
+.gebiet .ortsliste .marke {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 0.8125rem;
 }
 
 .gebiet__alle {
   justify-self: start;
 }
 
-@media (max-width: 899px) {
-  .gebiet__listen[data-zu] .gebiet__gruppe {
-    display: none;
-  }
+.gebiet__listen[data-zu] .gebiet__gruppe {
+  display: none;
 }
 
-@media (min-width: 900px) {
-  .gebiet__schnell,
-  .gebiet__alle {
+@media (max-width: 899px) {
+  .gebiet__schnell [data-rang="4"],
+  .gebiet__schnell [data-rang="5"],
+  .gebiet__schnell [data-rang="6"] {
     display: none;
   }
 }
