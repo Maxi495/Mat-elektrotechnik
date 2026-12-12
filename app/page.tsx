@@ -164,8 +164,8 @@ export default function Startseite() {
 
       {/* 9. Einzugsgebiet */}
       <Abschnitt
-        titel="Wir kommen zu Ihnen: Germering, Umkreis und Münchner Westen"
-        vorspann="Unser Betrieb sitzt in der Industriestraße in Germering. Von dort sind wir schnell im Landkreis Fürstenfeldbruck und im Münchner Westen."
+        titel="Wir kommen zu Ihnen: Germering, München und Umgebung"
+        vorspann="Unser Betrieb sitzt in der Industriestraße in Germering. Von dort arbeiten wir in ganz München und in den Orten rundherum. Geben Sie Ihre Adresse ein und sehen Sie, wie weit es zu Ihnen ist."
       >
         <Gebiet />
       </Abschnitt>

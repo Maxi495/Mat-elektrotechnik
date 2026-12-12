@@ -125,7 +125,7 @@ export default function UeberUns() {
       {/* 6. Einzugsgebiet mit Karte */}
       <Abschnitt
         art="nebel"
-        titel="Unser Einzugsgebiet: Germering, Umkreis und Münchner Westen"
+        titel="Unser Einzugsgebiet: Germering, München und Umgebung"
         vorspann="Wir arbeiten im Großraum München. Am schnellsten sind wir rund um Germering."
       >
         <Gebiet />
