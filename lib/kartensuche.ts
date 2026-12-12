@@ -80,7 +80,8 @@ export function bereiteSucheVor(verzeichnis: Verzeichnis, ortsziele: { name: str
       nameEinfach,
       nameWorte: nameEinfach.split(" "),
       ortWorte: einfach(ort).split(" "),
-      vorrang: ort === kernort ? 2 : genannt.has(hauptort) ? 1 : 0,
+      // Seit ganz München in der Karte steht, zählt "München-Altstadt" wie ein genannter Ort
+      vorrang: ort === kernort ? 2 : genannt.has(hauptort) || (ort.startsWith("München-") && genannt.has("München")) ? 1 : 0,
     });
   }
 

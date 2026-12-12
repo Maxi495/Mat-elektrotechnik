@@ -17,7 +17,7 @@ import { pathToFileURL } from "node:url";
 export const AUSSCHNITT = { sued: 47.975, west: 11.19, nord: 48.3, ost: 11.765 };
 
 const STRASSEN =
-  "motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street";
+  "motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|pedestrian";
 
 /** Jede Abfrage als Funktion des Kastens B ("süd,west,nord,ost"). */
 export const ABFRAGEN = {

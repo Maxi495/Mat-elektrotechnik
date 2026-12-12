@@ -615,6 +615,42 @@ function baueNamen({ knoten, kanten, namensliste, namensNr }) {
       eintraege.push({ name: g.name, ort, ziel: t.ziel });
     }
   }
+  // Fußgängerzonen (Marienplatz, Kaufingerstraße …): nicht befahrbar und deshalb nicht im Straßennetz, aber als
+  // Adresse gesucht. Ziel ist die nächste Kreuzung des Straßennetzes. Seit 12.12.2026, mit ganz München im Ausschnitt.
+  const alleNamen = [...namensliste];
+  const nameNr = new Map(namensNr);
+  const bekannt = new Set(eintraege.map((e) => `${e.name}|${e.ort}`));
+  const zonen = new Map();
+  for (const w of lies("strassen")) {
+    if (w.tags?.highway !== "pedestrian" || !w.tags.name) continue;
+    const punkte = w.geometry.map((g) => xy(g.lon, g.lat)).filter(drin);
+    if (!punkte.length) continue;
+    const mitte = [punkte.reduce((s, p) => s + p[0], 0) / punkte.length, punkte.reduce((s, p) => s + p[1], 0) / punkte.length];
+    const gemeinde = gebietVon(mitte) ?? naechsterOrt(mitte, ["town", "village"], 6000)?.name ?? null;
+    if (!gemeinde) continue;
+    const ort = gemeinde === "München" ? stadtteil(mitte) : gemeinde;
+    const schluessel = `${w.tags.name}|${ort}`;
+    if (bekannt.has(schluessel) || zonen.has(schluessel)) continue;
+    zonen.set(schluessel, { name: w.tags.name, ort, mitte });
+  }
+  for (const z of zonen.values()) {
+    let ziel = 0;
+    let weit = Infinity;
+    for (let i = 0; i < knoten.length; i++) {
+      const d = abstand(knoten[i], z.mitte);
+      if (d < weit) {
+        weit = d;
+        ziel = i;
+      }
+    }
+    if (weit > 500) continue;
+    if (!nameNr.has(z.name)) {
+      alleNamen.push(z.name);
+      nameNr.set(z.name, alleNamen.length);
+    }
+    eintraege.push({ name: z.name, ort: z.ort, ziel });
+  }
+
   eintraege.sort((a, b) => a.name.localeCompare(b.name, "de") || a.ort.localeCompare(b.ort, "de"));
   const ortsliste = [...new Set(eintraege.map((e) => e.ort))].sort((a, b) => a.localeCompare(b, "de"));
 
@@ -634,13 +670,15 @@ function baueNamen({ knoten, kanten, namensliste, namensNr }) {
     }
   }
 
-  console.log(`Namen: ${eintraege.length} Straßen in ${ortsliste.length} Orten, ${beschriftung.length} Ortsnamen, ${schilder.size} Straßenschilder`);
+  console.log(
+    `Namen: ${eintraege.length} Straßen in ${ortsliste.length} Orten (davon ${zonen.size} Fußgängerzonen), ${beschriftung.length} Ortsnamen, ${schilder.size} Straßenschilder`,
+  );
   return {
-    // Alle Straßennamen. Die Stücke in strassen.bin verweisen mit Nummer (ab 1) darauf.
-    namen: namensliste,
+    // Alle Straßennamen. Die Stücke in strassen.bin verweisen mit Nummer (ab 1) darauf. Namen von Fußgängerzonen stehen am Ende.
+    namen: alleNamen,
     orte: ortsliste,
     // Straßenverzeichnis: [Nummer des Namens ab 0, Nummer des Orts, Kreuzung als Ziel]
-    strassen: eintraege.map((e) => [namensNr.get(e.name) - 1, ortsliste.indexOf(e.ort), e.ziel]),
+    strassen: eintraege.map((e) => [nameNr.get(e.name) - 1, ortsliste.indexOf(e.ort), e.ziel]),
     beschriftung,
     schilder: [...schilder.entries()].map(([kennung, v]) => [kennung.replace(/^(A|B) ?/, "$1 "), v.p[0], v.p[1]]),
   };

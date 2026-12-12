@@ -7,7 +7,7 @@ export const karte = {
   dateien: {
     "strassen": "/karte/strassen.b32b445b86.bin",
     "gelaende": "/karte/gelaende.3630af3c3a.bin",
-    "namen": "/karte/namen.9f41896f49.json"
+    "namen": "/karte/namen.80d9084c90.json"
   },
   /** Sichtbarer Ausschnitt in Grad. */
   ausschnitt: {"sued":47.975,"west":11.19,"nord":48.3,"ost":11.765},

@@ -245,7 +245,8 @@ function lies(block, { knoten, weg, relation }) {
 
 /* ------------------------------------------------------------------ Was gebraucht wird (wie die Abfragen in kartendaten-holen.mjs) */
 
-const STRASSEN = /^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street)$/;
+// Fußgängerzonen (pedestrian) nur für das Straßenverzeichnis, siehe kartendaten-bauen.mjs
+const STRASSEN = /^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|pedestrian)$/;
 const ORTE = /^(city|town|village|suburb|quarter|neighbourhood|hamlet)$/;
 const istStrasse = (t) => STRASSEN.test(t.highway ?? "");
 const istFlaeche = (t) => t.natural === "water" || t.landuse === "forest" || t.natural === "wood";
