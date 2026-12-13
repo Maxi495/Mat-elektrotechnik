@@ -450,6 +450,19 @@ html:not(.js) .sicherung {
   justify-items: start;
 }
 
+/* Zwei Fotos nebeneinander in einem Zweiteiler, darunter der Bildnachweis (Über uns, Haus des Jahres 2025). */
+.bildpaar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--a-3);
+  margin: 0;
+}
+
+.bildpaar figcaption {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
 /* ---------- Karriere-Streifen ---------- */
 
 .karrierestreifen {

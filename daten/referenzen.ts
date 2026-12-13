@@ -39,7 +39,7 @@ import unterverteilung from "@/bilder/unterverteilung-wohnung.webp";
 import zaehlerschrank from "@/bilder/zaehlerschrank-digitalzaehler.webp";
 import hauptverteilung from "@/bilder/hauptverteilung-schaltschrank.webp";
 import sicherungsreihen from "@/bilder/verteiler-sicherungsreihen.webp";
-import pvNeubau from "@/bilder/photovoltaik-neubau-geruest.webp";
+import hausDesJahres from "@/bilder/haus-des-jahres-2025-aussen.webp";
 import pvDach from "@/bilder/photovoltaik-module-dach.webp";
 import wechselrichter from "@/bilder/photovoltaik-wechselrichter.webp";
 import speicher from "@/bilder/photovoltaik-stromspeicher.webp";
@@ -73,6 +73,8 @@ export interface Referenz {
   gruppe: Gruppe | null;
   bild: StaticImageData;
   bildAlt: string;
+  /** Nur bei fremden Fotos: steht klein auf dem Bild, zum Beispiel „Foto: Florian Holzherr“. */
+  bildnachweis?: string;
   satz: string;
   /** Erscheint auf der Startseite. */
   /** Platz im Mosaik auf der Startseite (1 = groß). Je Leistung ein Foto, sauber und typisch für die Leistung. */
@@ -341,16 +343,21 @@ export const referenzen: Referenz[] = [
     satz: "LED-Bänder unter Bett und Wandpaneel geben dem Raum warmes, blendfreies Licht.",
   },
   {
-    id: "photovoltaik-neubau",
-    titel: "Photovoltaik auf dem Neubau",
+    // 1. Preis bei „Häuser des Jahres 2025“ (Callwey, 10.10.2025), Zweifamilienhaus aus Holz von Kuntscher Tscherning
+    // Architekten. Mat hat dort Photovoltaik und Stromverteilung gebaut (Aleksandar, 10.12.2026). Das Foto ist nicht
+    // von Mat: Bildnachweis Florian Holzherr, vor dem Einsatz Erlaubnis einholen. Ersetzt das Baustellenfoto
+    // photovoltaik-neubau-geruest.webp (13.12.2026).
+    id: "haus-des-jahres-2025",
+    titel: "Photovoltaik am Haus des Jahres 2025",
     ort: null,
     jahr: null,
-    leistungen: ["photovoltaik"],
-    gruppe: null,
-    bild: pvNeubau,
+    leistungen: ["photovoltaik", "verteilerbau"],
+    gruppe: "privat",
+    bild: hausDesJahres,
     bildAlt:
-      "Photovoltaik: eingerüsteter Neubau mit Solarmodulen auf dem Dach und Bauschild von Mat",
-    satz: "Die Module liegen schon auf dem Dach, während am Haus noch gebaut wird.",
+      "Photovoltaik: Zweifamilienhaus aus Holz mit Solarmodulen auf dem Blechdach, davor Bäume und Wiese",
+    bildnachweis: "Foto: Florian Holzherr",
+    satz: "Für das Holzhaus, 1. Preis bei „Häuser des Jahres 2025“, hat Mat die Photovoltaik und die Stromverteilung gebaut.",
   },
   {
     id: "blitzschutz-flachdach",

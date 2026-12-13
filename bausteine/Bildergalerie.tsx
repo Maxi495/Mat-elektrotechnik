@@ -16,6 +16,7 @@ export function Bildergalerie({ liste }: { liste: Referenz[] }) {
               sizes={i === 0 ? "(min-width: 900px) 50vw, 92vw" : "(min-width: 900px) 25vw, 46vw"}
             />
             <figcaption>{r.titel}</figcaption>
+            {r.bildnachweis ? <small className="bildnachweis">{r.bildnachweis}</small> : null}
           </figure>
         </li>
       ))}

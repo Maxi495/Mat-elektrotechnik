@@ -82,6 +82,7 @@ export function Referenzkarte({
         {r.ort ? <span>{r.ort}</span> : null}
         <span>{haupt.name}</span>
       </span>
+      {r.bildnachweis ? <small className="bildnachweis">{r.bildnachweis}</small> : null}
     </>
   );
 
