@@ -75,7 +75,7 @@ export default function Impressum() {
             </p>
 
             <h2>Bildnachweise</h2>
-            <p>Fotos vom Haus des Jahres 2025 (Über uns und Referenzen): Florian Holzherr</p>
+            <p>Fotos des fertigen Hauses des Jahres 2025 (Über uns, Referenzen und News): Florian Holzherr</p>
             <p>
               <Offen>Bildnachweise für Fotos und Firmenvideo</Offen>
             </p>

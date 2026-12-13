@@ -79,10 +79,15 @@ export interface Referenz {
   /** Erscheint auf der Startseite. */
   /** Platz im Mosaik auf der Startseite (1 = groß). Je Leistung ein Foto, sauber und typisch für die Leistung. */
   start?: number;
-  /** Für spätere Einzelseiten. */
+  /** Für spätere Einzelseiten, beim Leitprojekt schon auf /referenzen zu sehen. */
   aufgabe?: string;
   loesung?: string;
   ergebnis?: string;
+  /**
+   * Ausgezeichnetes Projekt: steht auf /referenzen groß über allen Karten, trägt auf seiner Karte ein Abzeichen und
+   * kommt in der Galerie seiner Leistung zuerst. Die weiteren Fotos stammen aus der Meldung auf /news.
+   */
+  leitprojekt?: { auszeichnung: string; meldung: string; bildnachweis?: string };
 }
 
 export const referenzen: Referenz[] = [
@@ -357,7 +362,18 @@ export const referenzen: Referenz[] = [
     bildAlt:
       "Photovoltaik: Zweifamilienhaus aus Holz mit Solarmodulen auf dem Blechdach, davor Bäume und Wiese",
     bildnachweis: "Foto: Florian Holzherr",
-    satz: "Für das Holzhaus, 1. Preis bei „Häuser des Jahres 2025“, hat Mat die Photovoltaik und die Stromverteilung gebaut.",
+    satz: "Für das Holzhaus, 1.\u00a0Preis bei „Häuser des Jahres 2025“, hat Mat die Photovoltaik und die Stromverteilung gebaut.",
+    leitprojekt: {
+      auszeichnung: "1.\u00a0Preis „Häuser des Jahres 2025“",
+      meldung: "haus-des-jahres-2025",
+      bildnachweis: "Fotos des fertigen Hauses: Florian Holzherr",
+    },
+    aufgabe:
+      "Ein Zweifamilienhaus aus Holz, geplant von Kuntscher Tscherning Architekten und Stadtplaner, sollte Strom vom eigenen Dach bekommen und eine Stromverteilung für das ganze Haus.",
+    loesung:
+      "Mat hat die Solarmodule rund um die Dachfenster auf das Blechdach gesetzt und die Stromverteilung gebaut, Hand in Hand mit der Zimmerei Das Bau-Team aus Unterschleißheim.",
+    ergebnis:
+      "Im Oktober 2025 hat der Callwey Verlag das Haus mit dem 1.\u00a0Preis bei „Häuser des Jahres 2025“ ausgezeichnet, ausgewählt aus den 50 besten Einfamilienhäusern des Jahres.",
   },
   {
     id: "blitzschutz-flachdach",
@@ -671,7 +687,10 @@ export const referenzen: Referenz[] = [
 
 /** Projekte einer Leistung. Hauptleistung zuerst, dann Projekte, in denen die Leistung mit vorkommt. */
 export function referenzenFuer(leistung: LeistungId, anzahl = 3): Referenz[] {
-  const haupt = referenzen.filter((r) => r.leistungen[0] === leistung);
+  // Ein Leitprojekt steht vorn (bei Photovoltaik das große erste Bild der Galerie).
+  const haupt = referenzen
+    .filter((r) => r.leistungen[0] === leistung)
+    .sort((a, b) => Number(!!b.leitprojekt) - Number(!!a.leitprojekt));
   const neben = referenzen.filter(
     (r) => r.leistungen[0] !== leistung && r.leistungen.includes(leistung),
   );

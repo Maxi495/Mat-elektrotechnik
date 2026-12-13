@@ -3,6 +3,19 @@ import type { StaticImageData } from "next/image";
 import elmarPreis from "@/bilder/elmar-2023-preisuebergabe.webp";
 import elmarBuehne from "@/bilder/elmar-2023-buehne.webp";
 import elmarGala from "@/bilder/elmar-2023-galaabend.webp";
+import hausBaustelle from "@/bilder/photovoltaik-neubau-geruest.webp";
+import hausModule from "@/bilder/photovoltaik-module-dach.webp";
+import hausAussen from "@/bilder/haus-des-jahres-2025-aussen.webp";
+import hausInnen from "@/bilder/haus-des-jahres-2025-innen.webp";
+
+export interface Foto {
+  src: StaticImageData;
+  alt: string;
+  /** Nur bei fremden Fotos, steht klein auf dem Bild: „Foto: …“. */
+  nachweis?: string;
+  /** Bildausschnitt im großen Kopfbild (CSS object-position). */
+  ausschnitt?: string;
+}
 
 /**
  * Meldungen der Seite /news, die neueste zuerst. Text und Fotos des ELMAR stammen von der News-Seite der
@@ -15,11 +28,54 @@ export interface Meldung {
   datum: string;
   datumText: string;
   absaetze: string[];
-  bild: { src: StaticImageData; alt: string };
-  weitere: { src: StaticImageData; alt: string }[];
+  bild: Foto;
+  /** Zweites Foto neben dem ersten im Kopfbild, zum Beispiel Baustelle und fertiges Haus. */
+  bildDaneben?: Foto;
+  weitere: Foto[];
 }
 
 export const meldungen: Meldung[] = [
+  {
+    /*
+     * 1. Preis bei „Häuser des Jahres 2025“, bekanntgegeben vom Callwey Verlag am 10.10.2025
+     * (callwey.de/blog/haeuser-des-jahres-2025-die-sieger/). Mat hat Photovoltaik und Stromverteilung gebaut,
+     * Baustellenfoto zeigt dasselbe Haus (Aleksandar, 10. und 13.12.2026). Zimmerei laut Bauschild im Foto:
+     * V+E Das Bau-Team GmbH, Unterschleißheim. Fotos des fertigen Hauses: Florian Holzherr, Erlaubnis einholen.
+     * Das Foto der Module (photovoltaik-module-dach.webp) zeigt nach Kamin, Dach und Gerüst dasselbe Haus,
+     * von Mat noch bestätigen lassen.
+     */
+    id: "haus-des-jahres-2025",
+    titel: "Haus des Jahres 2025: Mat-Elektrotechnik hat mitgebaut",
+    datum: "2025-10-10",
+    datumText: "10. Oktober 2025",
+    absaetze: [
+      "Den 1.\u00a0Preis beim Wettbewerb „Häuser des Jahres 2025“ hat ein Zweifamilienhaus aus Holz gewonnen, und Mat-Elektrotechnik hat daran mitgebaut: Unser Team hat die Photovoltaikanlage auf dem Dach und die Stromverteilung des Hauses gebaut.",
+      "Den Wettbewerb richtet der Callwey Verlag aus. Am 10. Oktober 2025 hat er die Sieger vorgestellt. Eine sechsköpfige Fachjury wählte aus zahlreichen Einreichungen die 50 besten Einfamilienhäuser des Jahres aus. Nur eines davon bekam den 1.\u00a0Preis.",
+      "Geplant haben das Haus Kuntscher Tscherning Architekten und Stadtplaner. Auf der Baustelle arbeiteten wir mit der Zimmerei Das Bau-Team aus Unterschleißheim zusammen. Die Jury lobte vor allem, wie offen das Haus ist und wie sich seine Räume mit einfachsten Mitteln abteilen lassen.",
+      "Für uns ist das ein Referenzprojekt, auf das wir stolz sind: Die Module liegen sauber rund um die Dachfenster, und die Technik ordnet sich der Architektur unter.",
+    ],
+    bild: {
+      src: hausBaustelle,
+      alt: "Das Haus im Bau: Holzfassade im Gerüst, auf dem Dach schon die Solarmodule, am Bauzaun das Banner von mat PV-Systems",
+      ausschnitt: "50% 70%",
+    },
+    bildDaneben: {
+      src: hausAussen,
+      alt: "Das fertige Haus des Jahres 2025: Zweifamilienhaus aus Holz mit Solarmodulen auf dem Blechdach, davor Bäume und Wiese",
+      nachweis: "Foto: Florian Holzherr",
+    },
+    weitere: [
+      {
+        src: hausModule,
+        alt: "Schwarze Solarmodule auf dem Blechdach, dazwischen die Dachfenster und das Kaminrohr",
+      },
+      {
+        src: hausInnen,
+        alt: "Offener Wohnraum mit Holzdecke, Kaminofen und hellen Vorhängen als Raumteiler",
+        nachweis: "Foto: Florian Holzherr",
+      },
+    ],
+  },
   {
     id: "elmar-2023",
     titel: "Markenpreis ELMAR 2023 für Mat-Elektrotechnik",
@@ -32,6 +88,7 @@ export const meldungen: Meldung[] = [
     bild: {
       src: elmarPreis,
       alt: "Preisverleihung: Zwei Männer in Anzügen auf der Bühne des Markenforums, einer hält den Markenpreis ELMAR 2023",
+      ausschnitt: "60% 20%",
     },
     weitere: [
       {

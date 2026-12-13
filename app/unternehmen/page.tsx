@@ -151,16 +151,21 @@ export default function UeberUns() {
           </figure>
           <div className="zweiteiler__text">
             <p>
-              Den 1. Preis beim Wettbewerb „Häuser des Jahres 2025“ des Callwey Verlags bekam ein
+              Den 1.&nbsp;Preis beim Wettbewerb „Häuser des Jahres 2025“ des Callwey Verlags bekam ein
               Zweifamilienhaus aus Holz, geplant von Kuntscher Tscherning Architekten. Mat-Elektrotechnik hat in
               diesem Haus die Photovoltaikanlage und die Stromverteilung gebaut.
             </p>
             <p>
               Die Jury lobte vor allem, wie sich die Räume mit einfachen Mitteln öffnen und wieder abteilen lassen.
             </p>
-            <Link className="textlink" href={leistungsPfad("photovoltaik")}>
-              Mehr zur Photovoltaik
-            </Link>
+            <p style={{ display: "flex", flexWrap: "wrap", gap: "var(--a-3) var(--a-6)" }}>
+              <Link className="textlink" href="/news#haus-des-jahres-2025">
+                Ganze Meldung lesen
+              </Link>
+              <Link className="textlink" href={leistungsPfad("photovoltaik")}>
+                Mehr zur Photovoltaik
+              </Link>
+            </p>
           </div>
         </div>
       </Abschnitt>

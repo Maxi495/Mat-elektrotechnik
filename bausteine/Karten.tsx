@@ -109,6 +109,12 @@ export function Referenzkarte({
           {bild}
         </div>
       )}
+      {r.leitprojekt ? (
+        <p className="referenzkarte__preis">
+          <Zeichen name="pokal" groesse="klein" />
+          {r.leitprojekt.auszeichnung}
+        </p>
+      ) : null}
       <h3>{r.titel}</h3>
       <p className="marken">
         {r.ort ? (

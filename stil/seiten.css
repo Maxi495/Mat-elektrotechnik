@@ -1274,6 +1274,22 @@ html:not(.js) .sicherung {
   object-position: 60% 20%;
 }
 
+/* Kopfbild aus einem oder zwei Fotos (zwei zum Beispiel für Baustelle und fertiges Haus, seit 13.12.2026). */
+.news-bild {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.news-bild--paar {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--a-1);
+}
+
+.news-bild__teil {
+  position: relative;
+  overflow: hidden;
+}
+
 @media (min-width: 700px) {
   .news-bild {
     aspect-ratio: auto;
@@ -1306,8 +1322,15 @@ html:not(.js) .sicherung {
   line-height: 1.6;
 }
 
+/* Jede weitere Meldung durch eine Linie abgesetzt. */
+.meldung + .meldung {
+  margin-top: var(--a-9);
+  padding-top: var(--a-8);
+  border-top: 1px solid var(--f-linie);
+}
+
 .meldung__folgt {
-  margin-top: var(--a-3);
+  margin-top: var(--a-8);
   color: var(--f-verweis);
   font-family: var(--schrift-titel);
   font-size: var(--gr-h3);
@@ -1329,6 +1352,15 @@ html:not(.js) .sicherung {
   object-fit: cover;
 }
 
+/* Bei älteren Meldungen steht das Hauptfoto breit über den weiteren Fotos. */
+.meldung__weitere--mit-haupt > :first-child {
+  grid-column: 1 / -1;
+}
+
+.meldung__weitere--mit-haupt > :first-child img {
+  aspect-ratio: 16 / 9;
+}
+
 @media (min-width: 700px) {
   .meldung__weitere {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1342,5 +1374,69 @@ html:not(.js) .sicherung {
 
   .meldung__weitere {
     grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Leitprojekt auf /referenzen (seit 13.12.2026: Haus des Jahres 2025) ---------- */
+
+.leitprojekt {
+  display: grid;
+  gap: var(--a-7) calc(var(--spalte) * 2);
+  align-items: center;
+}
+
+.leitprojekt__bilder {
+  margin: 0;
+}
+
+.leitprojekt__fotos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--a-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leitprojekt__fotos > li {
+  aspect-ratio: 1;
+  border-radius: var(--r-mittel);
+}
+
+.leitprojekt__fotos > li:first-child {
+  grid-column: 1 / -1;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-gross);
+}
+
+.leitprojekt__text {
+  display: grid;
+  gap: var(--a-5);
+  justify-items: start;
+}
+
+.leitprojekt__preis {
+  font-size: 1rem;
+}
+
+.leitprojekt__teile {
+  display: grid;
+  gap: var(--a-4);
+  margin: 0;
+}
+
+.leitprojekt__teile dt {
+  color: var(--f-titel);
+  font-family: var(--schrift-titel);
+  font-weight: 600;
+}
+
+.leitprojekt__teile dd {
+  margin: var(--a-1) 0 0;
+}
+
+@media (min-width: 1024px) {
+  .leitprojekt {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
 }

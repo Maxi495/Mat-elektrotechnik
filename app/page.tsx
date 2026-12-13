@@ -138,8 +138,8 @@ export default function Startseite() {
         <Ablauf schritte={schritte} />
       </Abschnitt>
 
-      {/* 8. Über uns kurz */}
-      <Abschnitt art="dunkel">
+      {/* 8. Über uns kurz, auf grauem Grund wie die übrigen Abschnitte (Wunsch vom 13.12.2026, vorher dunkel) */}
+      <Abschnitt>
         <div className="zweiteiler">
           <div className="bildrahmen bildrahmen--16-10 licht" data-licht>
             <Image

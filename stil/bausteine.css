@@ -2046,3 +2046,15 @@ html:not(.js) .knoten {
   background: none;
   color: var(--f-leise);
 }
+
+/* Auszeichnung über dem Titel einer Referenzkarte, auch im Leitprojekt auf /referenzen (seit 13.12.2026). */
+.referenzkarte__preis {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--a-2);
+  margin: 0;
+  color: var(--f-verweis);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
