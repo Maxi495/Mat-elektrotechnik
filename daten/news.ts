@@ -5,7 +5,7 @@ import elmarBuehne from "@/bilder/elmar-2023-buehne.webp";
 import elmarGala from "@/bilder/elmar-2023-galaabend.webp";
 import hausBaustelle from "@/bilder/photovoltaik-neubau-geruest.webp";
 import hausModule from "@/bilder/photovoltaik-module-dach.webp";
-import hausAussen from "@/bilder/haus-des-jahres-2025-aussen.webp";
+import hausFront from "@/bilder/haus-des-jahres-2025-front.webp";
 import hausInnen from "@/bilder/haus-des-jahres-2025-innen.webp";
 
 export interface Foto {
@@ -29,8 +29,6 @@ export interface Meldung {
   datumText: string;
   absaetze: string[];
   bild: Foto;
-  /** Zweites Foto neben dem ersten im Kopfbild, zum Beispiel Baustelle und fertiges Haus. */
-  bildDaneben?: Foto;
   weitere: Foto[];
 }
 
@@ -41,6 +39,8 @@ export const meldungen: Meldung[] = [
      * (callwey.de/blog/haeuser-des-jahres-2025-die-sieger/). Mat hat Photovoltaik und Stromverteilung gebaut,
      * Baustellenfoto zeigt dasselbe Haus (Aleksandar, 10. und 13.12.2026). Zimmerei laut Bauschild im Foto:
      * V+E Das Bau-Team GmbH, Unterschleißheim. Fotos des fertigen Hauses: Florian Holzherr, Erlaubnis einholen.
+     * Frontansicht und Wohnraum in 1920 × 1440 von heinze.de (Objekt „Wohnhaus mit zwei Wohneinheiten“), die
+     * Callwey-Fotos gibt es nur in 709 px. Kopfbild seit 13.12.2026 nur das fertige Haus (Wunsch von Aleksandar).
      * Das Foto der Module (photovoltaik-module-dach.webp) zeigt nach Kamin, Dach und Gerüst dasselbe Haus,
      * von Mat noch bestätigen lassen.
      */
@@ -55,16 +55,16 @@ export const meldungen: Meldung[] = [
       "Für uns ist das ein Referenzprojekt, auf das wir stolz sind: Die Module liegen sauber rund um die Dachfenster, und die Technik ordnet sich der Architektur unter.",
     ],
     bild: {
-      src: hausBaustelle,
-      alt: "Das Haus im Bau: Holzfassade im Gerüst, auf dem Dach schon die Solarmodule, am Bauzaun das Banner von mat PV-Systems",
-      ausschnitt: "50% 70%",
-    },
-    bildDaneben: {
-      src: hausAussen,
-      alt: "Das fertige Haus des Jahres 2025: Zweifamilienhaus aus Holz mit Solarmodulen auf dem Blechdach, davor Bäume und Wiese",
+      src: hausFront,
+      alt: "Das Haus des Jahres 2025 von vorn in der Abenddämmerung: Holzfassade mit Rankgerüst, auf dem Blechdach die Solarmodule",
       nachweis: "Foto: Florian Holzherr",
+      ausschnitt: "50% 85%",
     },
     weitere: [
+      {
+        src: hausBaustelle,
+        alt: "Das Haus im Bau: Holzfassade im Gerüst, auf dem Dach schon die Solarmodule, am Bauzaun das Banner von mat PV-Systems",
+      },
       {
         src: hausModule,
         alt: "Schwarze Solarmodule auf dem Blechdach, dazwischen die Dachfenster und das Kaminrohr",

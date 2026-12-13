@@ -13,29 +13,24 @@ export const metadata: Metadata = seitenMeta({
 });
 
 /**
- * News (Wunsch des Auftraggebers vom 10.12.2026). Das Foto der neuesten Meldung steht groß ganz oben, bei zwei Fotos
- * nebeneinander, erst darunter folgt der Text. Ältere Meldungen folgen darunter, jede mit ihren Fotos (seit 13.12.2026).
+ * News (Wunsch des Auftraggebers vom 10.12.2026). Das Foto der neuesten Meldung steht groß ganz oben, erst darunter
+ * folgt der Text. Ältere Meldungen folgen darunter, jede mit ihren Fotos (seit 13.12.2026).
  */
 export default function News() {
-  const [neueste] = meldungen;
-  const kopf = [neueste.bild, ...(neueste.bildDaneben ? [neueste.bildDaneben] : [])];
+  const { bild } = meldungen[0];
   return (
     <Seite>
-      <div className={kopf.length > 1 ? "news-bild news-bild--paar" : "news-bild"}>
-        {kopf.map((b, i) => (
-          <div className="news-bild__teil" key={b.alt}>
-            <Image
-              src={b.src}
-              alt={b.alt}
-              fill
-              sizes={kopf.length > 1 ? "50vw" : "100vw"}
-              loading="eager"
-              fetchPriority={i === 0 ? "high" : undefined}
-              style={b.ausschnitt ? { objectPosition: b.ausschnitt } : undefined}
-            />
-            <Nachweis foto={b} />
-          </div>
-        ))}
+      <div className="news-bild">
+        <Image
+          src={bild.src}
+          alt={bild.alt}
+          fill
+          sizes="100vw"
+          loading="eager"
+          fetchPriority="high"
+          style={bild.ausschnitt ? { objectPosition: bild.ausschnitt } : undefined}
+        />
+        <Nachweis foto={bild} />
       </div>
 
       <section className="abschnitt abschnitt--eng" aria-labelledby="news-titel">
@@ -67,7 +62,10 @@ function Artikel({ m, mitBild }: { m: Meldung; mitBild: boolean }) {
           <p key={a}>{a}</p>
         ))}
       </div>
-      <div className={mitBild ? "meldung__weitere meldung__weitere--mit-haupt" : "meldung__weitere"}>
+      <div
+        className={mitBild ? "meldung__weitere meldung__weitere--mit-haupt" : "meldung__weitere"}
+        data-anzahl={fotos.length}
+      >
         {fotos.map((b, i) => (
           <div className="bildrahmen" key={b.alt}>
             <Image

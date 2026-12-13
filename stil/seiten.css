@@ -1274,22 +1274,6 @@ html:not(.js) .sicherung {
   object-position: 60% 20%;
 }
 
-/* Kopfbild aus einem oder zwei Fotos (zwei zum Beispiel für Baustelle und fertiges Haus, seit 13.12.2026). */
-.news-bild {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-}
-
-.news-bild--paar {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--a-1);
-}
-
-.news-bild__teil {
-  position: relative;
-  overflow: hidden;
-}
-
 @media (min-width: 700px) {
   .news-bild {
     aspect-ratio: auto;
@@ -1364,6 +1348,11 @@ html:not(.js) .sicherung {
 @media (min-width: 700px) {
   .meldung__weitere {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Drei Fotos ohne Hauptfoto nebeneinander statt zwei plus eins. */
+  .meldung__weitere[data-anzahl="3"]:not(.meldung__weitere--mit-haupt) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
