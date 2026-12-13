@@ -6,7 +6,7 @@ import elmarGala from "@/bilder/elmar-2023-galaabend.webp";
 import hausBaustelle from "@/bilder/photovoltaik-neubau-geruest.webp";
 import hausModule from "@/bilder/photovoltaik-module-dach.webp";
 import hausFront from "@/bilder/haus-des-jahres-2025-front.webp";
-import hausInnen from "@/bilder/haus-des-jahres-2025-innen.webp";
+import hausSeite from "@/bilder/haus-des-jahres-2025-seite.webp";
 
 export interface Foto {
   src: StaticImageData;
@@ -15,6 +15,8 @@ export interface Foto {
   nachweis?: string;
   /** Bildausschnitt im großen Kopfbild (CSS object-position). */
   ausschnitt?: string;
+  /** Dieselbe Aufnahme wie das Bild der Referenz; das Leitprojekt auf /referenzen zeigt sie deshalb nicht noch einmal. */
+  wieReferenzbild?: boolean;
 }
 
 /**
@@ -70,9 +72,12 @@ export const meldungen: Meldung[] = [
         alt: "Schwarze Solarmodule auf dem Blechdach, dazwischen die Dachfenster und das Kaminrohr",
       },
       {
-        src: hausInnen,
-        alt: "Offener Wohnraum mit Holzdecke, Kaminofen und hellen Vorhängen als Raumteiler",
+        // Seitenansicht wie vorn im Buch „Häuser des Jahres 2025“ (Auftakt zum 1. Preis), aus der Leseprobe von
+        // Callwey ohne Schrift ausgeschnitten, 1386 px. Wunsch von Aleksandar vom 13.12.2026 statt des Innenfotos.
+        src: hausSeite,
+        alt: "Das Haus des Jahres 2025 von der Seite: Holzfassade mit Rankgerüst, auf dem Blechdach die Solarmodule rund um die Dachfenster",
         nachweis: "Foto: Florian Holzherr",
+        wieReferenzbild: true,
       },
     ],
   },

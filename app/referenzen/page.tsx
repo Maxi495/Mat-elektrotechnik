@@ -87,7 +87,7 @@ function Leitprojekt({ r }: { r: Referenz }) {
   const meldung = meldungen.find((m) => m.id === r.leitprojekt?.meldung);
   const fotos = [
     { src: r.bild, alt: r.bildAlt, nachweis: r.bildnachweis },
-    ...(meldung ? meldung.weitere : []),
+    ...(meldung ? [...meldung.weitere, meldung.bild].filter((f) => !f.wieReferenzbild) : []),
   ];
   const teile = [
     { titel: "Aufgabe", text: r.aufgabe },
