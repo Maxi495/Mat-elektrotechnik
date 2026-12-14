@@ -3,7 +3,7 @@ import type { StaticImageData } from "next/image";
 import elmarPreis from "@/bilder/elmar-2023-preisuebergabe.webp";
 import elmarBuehne from "@/bilder/elmar-2023-buehne.webp";
 import elmarGala from "@/bilder/elmar-2023-galaabend.webp";
-import hausBaustelle from "@/bilder/photovoltaik-neubau-geruest.webp";
+import hausSchraeg from "@/bilder/haus-des-jahres-2025-schraeg.webp";
 import hausModule from "@/bilder/photovoltaik-module-dach.webp";
 import hausFront from "@/bilder/haus-des-jahres-2025-front.webp";
 import hausSeite from "@/bilder/haus-des-jahres-2025-seite.webp";
@@ -64,8 +64,11 @@ export const meldungen: Meldung[] = [
     },
     weitere: [
       {
-        src: hausBaustelle,
-        alt: "Das Haus im Bau: Holzfassade im Gerüst, auf dem Dach schon die Solarmodule, am Bauzaun das Banner von mat PV-Systems",
+        // Schrägansicht in der Dämmerung von heinze.de (13204167, 1920 × 1440, auf 3:2 zugeschnitten). Ersetzt seit
+        // 14.12.2026 das Baustellenfoto (Wunsch von Aleksandar), die Seitenansicht steht schon rechts.
+        src: hausSchraeg,
+        alt: "Das Haus des Jahres 2025 schräg von der Gartenseite in der Dämmerung: Holzfassade mit Rankgerüst, Giebel mit rundem Fenster, auf dem Dach die Solarmodule",
+        nachweis: "Foto: Florian Holzherr",
       },
       {
         src: hausModule,
