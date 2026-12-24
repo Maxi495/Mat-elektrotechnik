@@ -77,6 +77,17 @@ export default function Datenschutz() {
               für mögliche Ansprüche.
             </p>
             <p>
+              Für den Versand dieser E-Mail nutzen wir Resend, einen Dienst der Plus Five Five, Inc., 2261 Market
+              Street #5039, San Francisco, CA 94114, USA. Resend verarbeitet Ihre Angaben und eine hochgeladene
+              Datei in unserem Auftrag und speichert sie in den USA, nach eigenen Angaben 30 Tage lang. Der Anbieter
+              ist nach dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO). Zusätzlich gelten die
+              Standardvertragsklauseln der EU-Kommission (Art. 46 DSGVO). Mehr dazu in der{" "}
+              <a href="https://resend.com/legal/privacy-policy" rel="noopener" target="_blank">
+                Datenschutzerklärung von Resend
+              </a>
+              .
+            </p>
+            <p>
               Sie sind nicht verpflichtet, uns diese Angaben zu machen. Ohne sie können wir Ihr Anliegen aber
               nicht bearbeiten.
             </p>
