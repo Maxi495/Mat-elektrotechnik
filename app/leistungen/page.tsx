@@ -41,7 +41,7 @@ export default function Leistungsuebersicht() {
 
       {/* 3. Hinweis auf das 3D-Haus */}
       <Abschnitt
-        art="dunkel"
+        art="nebel"
         eng
         titel="Sehen Sie, wo im Haus welche Leistung steckt"
         vorspann="Vom Dach bis zum Keller: Im Haus zeigen wir, an welcher Stelle wir für Sie arbeiten."

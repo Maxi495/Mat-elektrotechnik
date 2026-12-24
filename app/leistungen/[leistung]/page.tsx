@@ -205,8 +205,8 @@ export default async function Leistungsseite({ params }: PageProps<"/leistungen/
         <JsonLd daten={fragenLd(l.fragen)} />
       </Abschnitt>
 
-      {/* 9. Verwandte Leistungen */}
-      <Abschnitt art="dunkel" titel={`Das passt ${l.zu}`}>
+      {/* 9. Verwandte Leistungen. Bei Photovoltaik auf Weiß statt Dunkel (Wunsch von Aleksandar, 24.12.2026). */}
+      <Abschnitt art={pv ? "nebel" : "dunkel"} titel={`Das passt ${l.zu}`}>
         <div className="kartenraster" data-reihe>
           {l.verwandt.map((id, i) => (
             <Leistungskarte leistung={leistungNachId(id)} key={id} i={i} />
