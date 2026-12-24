@@ -85,7 +85,31 @@ export const firma = {
       detail: "Kategorie 1",
       text: "Am 7. Dezember 2023 wurde der Markenpreis ELMAR beim Markenforum der Elektrobranche in fünf Kategorien verliehen. Mat-Elektrotechnik wurde in Kategorie 1 ausgezeichnet und setzte sich gegen zahlreiche Mitbewerber aus ganz Deutschland durch. Den Preis vergibt die Initiative „Elektromarken. Starke Partner.“ jedes Jahr für herausragendes Markenbewusstsein.",
     },
+    {
+      // Zwei Schreiben der Stadt Germering vom April 2025, unterschrieben von Oberbürgermeister Andreas Haas
+      // (Scans von Aleksandar, 24.12.2026; Bilder: urkunde-germering-*.webp).
+      name: "Ehrung der Stadt Germering",
+      kurz: "15 Jahre in Germering",
+      detail: "April 2025",
+      text: "Im April 2025 dankte die Stadt Germering Mat-Elektrotechnik mit einer Urkunde, unterschrieben von Oberbürgermeister Andreas Haas, für 15 Jahre Treue zum Standort und gratulierte zum Firmenjubiläum. Im selben Monat gratulierte die Stadt auch zum Markenpreis ELMAR 2023.",
+    },
   ],
+
+  /*
+   * ISO-Zertifikat (Scan von Aleksandar, 24.12.2026; Bild: urkunde-iso-9001-2015.webp, Siegel: siegel-iso-9001-qas.webp).
+   * Laut Zertifikat darf der Betrieb es während der Gültigkeit öffentlich zeigen. Nach dem 29.09.2027 neues Zertifikat
+   * anfordern und hier eintragen.
+   */
+  zertifikat: {
+    norm: "ISO 9001:2015",
+    titel: "Qualitätsmanagementsystem",
+    stelle: "QAS International GmbH",
+    nummer: "GM3617",
+    erstmals: "26. September 2024",
+    gueltigBis: "29. September 2027",
+    bereich:
+      "Elektroinstallationen aller Art, von der Beratung über Planung und Ausführung bis zum Service",
+  },
 
   /*
    * Mat ist kein Innungsbetrieb (Kundengespräch vom 06.12.2026). "E-CHECK" ist eine geschützte Marke der

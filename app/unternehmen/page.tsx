@@ -4,8 +4,8 @@ import Link from "next/link";
 
 import { Gebiet, Vertrauensleiste } from "@/bausteine/Abschnitte";
 import { Film } from "@/bausteine/Film";
-import { Offen } from "@/bausteine/Fliesstext";
 import { Abschlussband, Abschnitt, Hakenliste, Seite, Seitenkopf, nr } from "@/bausteine/Geruest";
+import { Grossbild } from "@/bausteine/Grossbild";
 import { Portraet } from "@/bausteine/Karten";
 import { KnopfLink } from "@/bausteine/Knopf";
 import { leistungsPfad } from "@/daten/adressen";
@@ -19,6 +19,9 @@ import filmBild from "@/bilder/film/besprechung.jpg";
 import elmar from "@/bilder/elmar-2023-preisuebergabe.webp";
 import hausAussen from "@/bilder/haus-des-jahres-2025-aussen.webp";
 import hausInnen from "@/bilder/haus-des-jahres-2025-innen.webp";
+import urkundeIso from "@/bilder/urkunde-iso-9001-2015.webp";
+import urkundeJubilaeum from "@/bilder/urkunde-germering-jubilaeum-15.webp";
+import urkundeGratulation from "@/bilder/urkunde-germering-gratulation-elmar.webp";
 
 export const metadata: Metadata = seitenMeta({
   titel: "Über uns: Meisterbetrieb in Germering | Mat-Elektrotechnik",
@@ -30,6 +33,7 @@ export const metadata: Metadata = seitenMeta({
 /** Über uns. Abschnitte: Informationsarchitektur.md, 7.5. */
 export default function UeberUns() {
   const preis = firma.auszeichnungen[0];
+  const iso = firma.zertifikat;
   return (
     <Seite>
       {/* 1. Überschrift, Firmensitz */}
@@ -103,17 +107,21 @@ export default function UeberUns() {
         </p>
       </Abschnitt>
 
-      {/* 5. Auszeichnungen und Nachweise */}
-      <Abschnitt titel="Ausgezeichnet: Markenpreis ELMAR 2023">
+      {/*
+        5. Auszeichnungen und Nachweise. Das ISO-Zertifikat und die zwei Schreiben der Stadt Germering (April 2025)
+        hat Aleksandar am 24.12.2026 als Scan geliefert. Das Zertifikat darf laut Text öffentlich gezeigt werden.
+      */}
+      <Abschnitt id="auszeichnungen" titel="Ausgezeichnet und zertifiziert">
         <div className="zweiteiler zweiteiler--text-links">
           <div className="zweiteiler__text">
             <p>{preis.text}</p>
             <Hakenliste
-              punkte={[`Meisterbetrieb, geführt von Elektromeister ${firma.geschaeftsfuehrer}`]}
+              punkte={[
+                `Meisterbetrieb, geführt von Elektromeister ${firma.geschaeftsfuehrer}`,
+                `Qualitätsmanagement nach ${iso.norm}, zertifiziert seit ${iso.erstmals}`,
+                "Geehrt von der Stadt Germering für 15 Jahre am Standort",
+              ]}
             />
-            <p className="klein">
-              <Offen>ISO-Zertifikat als Scan und weitere Nachweise</Offen>
-            </p>
           </div>
           <div className="bildrahmen bildrahmen--16-10 licht" data-licht>
             <Image
@@ -122,6 +130,45 @@ export default function UeberUns() {
               sizes="(min-width: 1024px) 55vw, 100vw"
             />
           </div>
+        </div>
+        <div className="urkunden" data-reihe>
+          <Grossbild
+            foto={{
+              src: urkundeIso,
+              alt: `Zertifikat der ${iso.stelle}: Die Mat-Elektrotechnik GmbH erfüllt die Norm ${iso.norm}, Zertifikat Nummer ${iso.nummer}, gültig bis ${iso.gueltigBis}`,
+            }}
+            sizes="(min-width: 900px) 30vw, 92vw"
+            unterschrift={
+              <>
+                <strong>{iso.norm}</strong>
+                {` Zertifikat Nr. ${iso.nummer} der ${iso.stelle}, erstmals am ${iso.erstmals}, gültig bis ${iso.gueltigBis}.`}
+              </>
+            }
+          />
+          <Grossbild
+            foto={{
+              src: urkundeJubilaeum,
+              alt: "Urkunde der Stadt Germering „Jubiläum 15“ für die Mat-Elektrotechnik GmbH vom April 2025, unterschrieben von Oberbürgermeister Andreas Haas",
+            }}
+            sizes="(min-width: 900px) 30vw, 92vw"
+            unterschrift={
+              <>
+                <strong>15 Jahre in Germering</strong> Urkunde der Stadt Germering zum Firmenjubiläum, April 2025.
+              </>
+            }
+          />
+          <Grossbild
+            foto={{
+              src: urkundeGratulation,
+              alt: "Schreiben der Stadt Germering „Gratulation“ zum Markenpreis ELMAR 2023 vom April 2025, unterschrieben von Oberbürgermeister Andreas Haas",
+            }}
+            sizes="(min-width: 900px) 30vw, 92vw"
+            unterschrift={
+              <>
+                <strong>Glückwunsch zum ELMAR</strong> Schreiben der Stadt Germering zum Markenpreis, April 2025.
+              </>
+            }
+          />
         </div>
       </Abschnitt>
 

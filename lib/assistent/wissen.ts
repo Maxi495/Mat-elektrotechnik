@@ -72,8 +72,9 @@ ${punkte([
   `Telefonisch erreichbar: ${erreichbar}`,
   `Google-Bewertungen: ${firma.google.noteAnzeige} von 5 Sternen aus ${firma.google.anzahl} Bewertungen, Stand ${datum(firma.google.stand)}. Kundenstimmen im Wortlaut stehen auf [Referenzen](/referenzen).`,
   ...firma.auszeichnungen.map((a) => `Auszeichnung: ${a.name}, ${a.detail}. ${a.text}`),
+  `Zertifikat: ${firma.zertifikat.norm} (${firma.zertifikat.titel}), ausgestellt von ${firma.zertifikat.stelle}, Nummer ${firma.zertifikat.nummer}, erstmals am ${firma.zertifikat.erstmals}, gültig bis ${firma.zertifikat.gueltigBis}. Geltungsbereich: ${firma.zertifikat.bereich}. Das Zertifikat und die Urkunden der Stadt Germering stehen auf [Über uns](/unternehmen#auszeichnungen).`,
   `Team: ${firma.mitarbeiter} Mitarbeiter und ${firma.lehrlinge} Auszubildende. Auf [Über uns](/unternehmen) stehen Fotos mit Funktion (${[...funktionen].map(([f, n]) => (n > 1 ? `${n} × ${f}` : f)).join("; ")}). Mit Namen nennt die Seite nur den Geschäftsführer ${firma.geschaeftsfuehrer}. Nenne keine Namen von Mitarbeitern.`,
-  "Keine Angabe: Notdienst oder Erreichbarkeit außerhalb der Zeiten, Anfahrtskosten, Stundensätze, Parkmöglichkeiten, Mitgliedschaft in Verbänden, Partner, Hersteller und Marken, weitere Zertifikate, Garantien.",
+  "Keine Angabe: Notdienst oder Erreichbarkeit außerhalb der Zeiten, Anfahrtskosten, Stundensätze, Parkmöglichkeiten, Mitgliedschaft in Verbänden, Partner, Hersteller und Marken, weitere Zertifikate außer ISO 9001, Garantien.",
 ])}
 
 ### Geschichte

@@ -7,6 +7,7 @@ import { preload } from "react-dom";
 import {
   Anfrage,
   Ablauf,
+  Auszeichnungen,
   Bewertungsreihe,
   Gebiet,
   Gesamtnote,
@@ -113,6 +114,11 @@ export default function Startseite() {
           <Gesamtnote />
         </div>
         <Bewertungsreihe liste={bewertungenImLaufband} />
+      </Abschnitt>
+
+      {/* 4a. Auszeichnungen und Zertifikat, unter den Bewertungen (Kundengespräch vom 07.12.2026, seit 24.12.2026) */}
+      <Abschnitt titel="Ausgezeichnet und zertifiziert">
+        <Auszeichnungen />
       </Abschnitt>
 
       {/* 5. Für wen wir arbeiten */}

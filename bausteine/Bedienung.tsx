@@ -39,6 +39,8 @@ export function Bedienung() {
       const link = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
       if (link.getAttribute("role") === "button") return;
+      // Urkunden öffnen ein Fenster auf derselben Seite (lib/bedienung.ts, grossbild).
+      if (link.hasAttribute("data-gross")) return;
       const ziel = new URL(link.href, window.location.href);
       if (ziel.origin !== window.location.origin) return;
       if (ziel.pathname === window.location.pathname) return;

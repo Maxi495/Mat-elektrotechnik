@@ -1329,11 +1329,17 @@ html:not(.js) .sicherung {
   margin-top: var(--a-6);
 }
 
-.meldung__weitere .bildrahmen img {
+/* Ganze Blätter ausgenommen: Sie behalten ihr eigenes Seitenverhältnis und reservieren so schon vor dem Laden Platz. */
+.meldung__weitere .bildrahmen:not(.bildrahmen--ganz) img {
   width: 100%;
   height: 100%;
   aspect-ratio: 3 / 2;
   object-fit: cover;
+}
+
+/* Urkunden und Zeitungsausschnitte unbeschnitten, ein Klick vergrößert sie (seit 24.12.2026). */
+.meldung__weitere--ganz {
+  align-items: start;
 }
 
 /* Bei älteren Meldungen steht das Hauptfoto breit über den weiteren Fotos. */
@@ -1348,6 +1354,14 @@ html:not(.js) .sicherung {
 @media (min-width: 700px) {
   .meldung__weitere {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .meldung__weitere--ganz {
+    grid-template-columns: repeat(2, minmax(0, 20rem));
+  }
+
+  .meldung__weitere--ganz[data-anzahl="1"] {
+    grid-template-columns: minmax(0, 30rem);
   }
 
   /* Drei Fotos ohne Hauptfoto nebeneinander statt zwei plus eins. */

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 
+import { Grossbild } from "@/bausteine/Grossbild";
 import { Seite } from "@/bausteine/Geruest";
 import { meldungen, type Foto, type Meldung } from "@/daten/news";
 import { seitenMeta } from "@/lib/seo";
@@ -8,7 +9,7 @@ import { seitenMeta } from "@/lib/seo";
 export const metadata: Metadata = seitenMeta({
   titel: "News | Mat-Elektrotechnik",
   beschreibung:
-    "Neues von Mat-Elektrotechnik aus Germering: Mitarbeit am Haus des Jahres 2025, der Markenpreis ELMAR 2023 und weitere Meldungen aus dem Betrieb.",
+    "Neues von Mat-Elektrotechnik aus Germering: Mitarbeit am Haus des Jahres 2025, der Bericht im Münchner Merkur, die Ehrung durch die Stadt Germering und der Markenpreis ELMAR 2023.",
   pfad: "/news",
 });
 
@@ -46,9 +47,18 @@ export default function News() {
   );
 }
 
-/** Eine Meldung. Die neueste zeigt ihr Hauptfoto schon oben im Kopfbild, ältere zeigen es hier über den weiteren Fotos. */
+/**
+ * Eine Meldung. Die Leitmeldung zeigt ihr Hauptfoto schon oben im Kopfbild, die übrigen zeigen es hier über den
+ * weiteren Fotos. Urkunden und Zeitungsausschnitte (ganz) stehen unbeschnitten nebeneinander, ein Klick vergrößert sie.
+ */
 function Artikel({ m, mitBild }: { m: Meldung; mitBild: boolean }) {
   const fotos = mitBild ? [m.bild, ...m.weitere] : m.weitere;
+  const ganz = fotos.length > 0 && fotos.every((f) => f.ganz);
+  const klasse = ganz
+    ? "meldung__weitere meldung__weitere--ganz"
+    : mitBild
+      ? "meldung__weitere meldung__weitere--mit-haupt"
+      : "meldung__weitere";
   return (
     <article className="meldung" aria-labelledby={m.id}>
       <div className="meldung__kopf">
@@ -62,20 +72,21 @@ function Artikel({ m, mitBild }: { m: Meldung; mitBild: boolean }) {
           <p key={a}>{a}</p>
         ))}
       </div>
-      <div
-        className={mitBild ? "meldung__weitere meldung__weitere--mit-haupt" : "meldung__weitere"}
-        data-anzahl={fotos.length}
-      >
-        {fotos.map((b, i) => (
-          <div className="bildrahmen" key={b.alt}>
-            <Image
-              src={b.src}
-              alt={b.alt}
-              sizes={mitBild && i === 0 ? "(min-width: 1024px) 80vw, 92vw" : "(min-width: 1024px) 40vw, 92vw"}
-            />
-            <Nachweis foto={b} />
-          </div>
-        ))}
+      <div className={klasse} data-anzahl={fotos.length}>
+        {fotos.map((b, i) =>
+          b.ganz ? (
+            <Grossbild foto={b} key={b.alt} sizes="(min-width: 700px) 34rem, 92vw" />
+          ) : (
+            <div className="bildrahmen" key={b.alt}>
+              <Image
+                src={b.src}
+                alt={b.alt}
+                sizes={mitBild && i === 0 ? "(min-width: 1024px) 80vw, 92vw" : "(min-width: 1024px) 40vw, 92vw"}
+              />
+              <Nachweis foto={b} />
+            </div>
+          ),
+        )}
       </div>
     </article>
   );

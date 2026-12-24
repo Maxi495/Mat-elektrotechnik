@@ -5,6 +5,10 @@ import { adresszeile, erreichbarkeitText, firma, offen } from "@/daten/firma";
 import { ablaufDauerHinweis, leistungen, leistungNachId, type Leistung } from "@/daten/leistungen";
 import { orte } from "@/daten/orte";
 import kartenStandbild from "@/bilder/karte-einzugsgebiet.webp";
+import elmarPreis from "@/bilder/elmar-2023-preisuebergabe.webp";
+import hausFront from "@/bilder/haus-des-jahres-2025-front.webp";
+import isoSiegel from "@/bilder/siegel-iso-9001-qas.webp";
+import urkundeJubilaeum from "@/bilder/urkunde-germering-jubilaeum-15.webp";
 import type { Bewertung } from "@/daten/bewertungen";
 import { zielgruppen } from "@/daten/zielgruppen";
 import { assistentAktiv } from "@/lib/assistent/schalter";
@@ -153,6 +157,85 @@ export function Zielgruppen() {
         </article>
       ))}
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ Auszeichnungen */
+
+/*
+ * Auszeichnungen auf der Startseite (Kundengespräch vom 07.12.2026: Mitwirkung beim Preisgewinner, ELMAR,
+ * Bürgermeister-Ehrung Germering, ISO-Zertifikat). Seit 24.12.2026, Scans und Siegel von Aleksandar.
+ */
+const auszeichnungenStart = [
+  {
+    id: "haus-des-jahres",
+    oben: "1.\u00a0Preis, Callwey Verlag",
+    titel: "Haus des Jahres 2025",
+    satz: "Für den Sieger des Wettbewerbs haben wir die Photovoltaikanlage und die Stromverteilung gebaut.",
+    pfad: "/news#haus-des-jahres-2025",
+    bild: hausFront,
+    bildAlt: "Das Haus des Jahres 2025 in der Abenddämmerung: Holzfassade mit Rankgerüst, auf dem Dach die Solarmodule",
+    lage: "50% 80%",
+    nachweis: "Foto: Florian Holzherr",
+  },
+  {
+    id: "elmar",
+    oben: firma.auszeichnungen[0].detail,
+    titel: firma.auszeichnungen[0].name,
+    satz: "Ausgezeichnet beim Markenforum der Elektrobranche für herausragendes Markenbewusstsein.",
+    pfad: "/news#elmar-2023",
+    bild: elmarPreis,
+    bildAlt: "Übergabe des Markenpreises ELMAR 2023 auf der Bühne des Markenforums",
+    lage: "60% 20%",
+  },
+  {
+    id: "germering",
+    oben: "April 2025",
+    titel: "Geehrt von der Stadt Germering",
+    satz: "Oberbürgermeister Andreas Haas dankt uns für 15 Jahre am Standort und gratuliert zum ELMAR.",
+    pfad: "/news#stadt-germering-2025",
+    bild: urkundeJubilaeum,
+    bildAlt: "Urkunde der Stadt Germering „Jubiläum 15“ für die Mat-Elektrotechnik GmbH",
+    lage: "50% 0%",
+  },
+  {
+    id: "iso",
+    oben: `Seit ${firma.zertifikat.erstmals.replace(/^\d+\. /, "")}`,
+    titel: "Zertifiziert nach ISO\u00a09001",
+    satz: `Unser Qualitätsmanagement prüft die ${firma.zertifikat.stelle} jedes Jahr. Zertifikat Nr. ${firma.zertifikat.nummer}.`,
+    pfad: "/unternehmen#auszeichnungen",
+    bild: isoSiegel,
+    bildAlt: `Siegel von QAS International: ${firma.zertifikat.norm}, Zertifikat Nr. ${firma.zertifikat.nummer}`,
+    lage: "50% 0%",
+  },
+];
+
+/** Vier Karten mit Bild, je ein Satz und ein Link zur Meldung oder zu den Urkunden auf Über uns. */
+export function Auszeichnungen() {
+  return (
+    <ul className="auszeichnungen" data-reihe>
+      {auszeichnungenStart.map((a, i) => (
+        <li key={a.id} style={nr(i)}>
+          <Link className="auszeichnung" href={a.pfad}>
+            <div className="bildrahmen auszeichnung__bild licht" data-licht>
+              <Image
+                src={a.bild}
+                alt={a.bildAlt}
+                sizes="(min-width: 1200px) 22vw, (min-width: 600px) 45vw, 92vw"
+                style={a.lage ? { objectPosition: a.lage } : undefined}
+              />
+              {a.nachweis ? <small className="bildnachweis">{a.nachweis}</small> : null}
+            </div>
+            <div className="auszeichnung__inhalt">
+              <p className="auszeichnung__oben">{a.oben}</p>
+              <h3>{a.titel}</h3>
+              <p>{a.satz}</p>
+              <span className="auszeichnung__mehr">Mehr erfahren</span>
+            </div>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 

@@ -805,6 +805,64 @@ function rollreihen(wurzel: ParentNode): Aufraeumen {
   };
 }
 
+/* ------------------------------------------------------------------ Urkunden groß zeigen */
+
+/**
+ * Links mit data-gross (bausteine/Grossbild.tsx) öffnen ihr Bild in einem Fenster über der Seite.
+ * Zuerst passt das ganze Blatt auf den Bildschirm, ein Klick aufs Bild zeigt es in voller Breite zum Lesen.
+ * Schließen mit Escape, mit dem Knopf oder mit einem Klick neben das Bild.
+ */
+function grossbild(wurzel: ParentNode): Aufraeumen {
+  if (!wurzel.querySelector("a[data-gross]") || typeof HTMLDialogElement === "undefined") return () => {};
+  let fenster: HTMLDialogElement | null = null;
+
+  const baue = () => {
+    const d = document.createElement("dialog");
+    d.className = "grossbild";
+    const zu = document.createElement("button");
+    zu.type = "button";
+    zu.className = "grossbild__zu";
+    zu.setAttribute("aria-label", "Schließen");
+    zu.textContent = "×";
+    const bild = document.createElement("img");
+    bild.className = "grossbild__bild";
+    bild.alt = "";
+    d.append(zu, bild);
+    d.addEventListener("click", (e) => {
+      if (e.target === bild) d.classList.toggle("ist-gross");
+      else d.close();
+    });
+    d.addEventListener("close", () => {
+      d.classList.remove("ist-gross");
+      bild.removeAttribute("src");
+    });
+    document.body.append(d);
+    return d;
+  };
+
+  const klick = (e: MouseEvent) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[data-gross]") : null;
+    if (!link) return;
+    e.preventDefault();
+    fenster ??= baue();
+    const bild = fenster.querySelector<HTMLImageElement>(".grossbild__bild");
+    if (!bild) return;
+    bild.alt = link.querySelector("img")?.alt ?? "";
+    bild.src = link.href;
+    fenster.setAttribute("aria-label", bild.alt);
+    fenster.scrollTop = 0;
+    fenster.showModal();
+  };
+
+  document.addEventListener("click", klick);
+  return () => {
+    document.removeEventListener("click", klick);
+    fenster?.close();
+    fenster?.remove();
+  };
+}
+
 /** Alles, was zu einer Seite gehört. Läuft bei jedem Seitenwechsel neu. */
 export function richteSeiteEin(wurzel: ParentNode = document): Aufraeumen {
   const abbau = [
@@ -815,6 +873,7 @@ export function richteSeiteEin(wurzel: ParentNode = document): Aufraeumen {
     bewertungen(wurzel),
     zaehler(wurzel),
     rollreihen(wurzel),
+    grossbild(wurzel),
   ];
   return () => abbau.forEach((a) => a());
 }
