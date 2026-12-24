@@ -1,5 +1,4 @@
 import type { StaticImageData } from "next/image";
-import { offen } from "./firma";
 import {
   leistungsAdressen,
   leistungsPfad,
@@ -28,7 +27,7 @@ import bildSat from "@/bilder/symbol-sat-schuessel.webp";
  *
  * Titel, Hauptüberschriften und Meta-Beschreibungen: SEO-Optimierung.md, Kapitel 8 (Wortlaut unverändert).
  * Reihenfolge, Abschnitte, verwandte Leistungen: Informationsarchitektur.md, Abschnitte 4, 7.3 und 8.
- * Fakten: Kontext.md. Fehlendes steht als [OFFEN: ...] im Text.
+ * Fakten: Kontext.md. Was fehlt, steht nicht im Text (seit 24.12.2026 keine sichtbaren Platzhalter mehr).
  *
  * Im Fließtext verlinkt die Schreibweise [Text](leistung:id) auf eine andere Leistung,
  * [Text](/pfad) auf eine andere Seite.
@@ -88,8 +87,6 @@ export interface Leistung {
   verwandt: LeistungId[];
   bild: StaticImageData;
   bildAlt: string;
-  /** Sichtbarer Hinweis unter dem Kopfbild, wenn ein passendes Foto noch fehlt. */
-  bildHinweis?: string;
   reihenBild: StaticImageData;
   reihenBildAlt: string;
   /** Bildausschnitt im hohen Streifen der Sicherungsreihe. */
@@ -106,8 +103,6 @@ export interface Leistung {
 /* Kein "E-Check": Mat ist kein Innungsbetrieb (siehe daten/firma.ts). */
 const pruefungName = "Anlagenprüfung & DGUV V3";
 const pruefungZu = "zur Anlagenprüfung nach DGUV V3";
-
-const ablaufDauer = offen("ungefähre Dauer je Schritt");
 
 const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
   /* ------------------------------------------------------------------ 1 */
@@ -193,7 +188,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
     kosten: {
       titel: "Was die Elektroinstallation kostet",
       absaetze: [
-        `Die Kosten hängen vor allem von der Größe des Objekts, von der Zahl der Stromkreise, Schalter und Steckdosen und vom Zustand der vorhandenen Anlage ab. Im Altbau kommt oft ein neuer Zählerschrank dazu. Nach dem Termin vor Ort erhalten Sie ein Angebot. ${offen("Preisrahmen für die Elektroinstallation")}`,
+        `Die Kosten hängen vor allem von der Größe des Objekts, von der Zahl der Stromkreise, Schalter und Steckdosen und vom Zustand der vorhandenen Anlage ab. Im Altbau kommt oft ein neuer Zählerschrank dazu. Nach dem Termin vor Ort erhalten Sie ein Angebot.`,
       ],
     },
     referenzenTitel: "Elektroinstallationen aus unserer Arbeit",
@@ -206,7 +201,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
       },
       {
         frage: "Wie lange dauert die Elektroinstallation?",
-        antwort: `Die Dauer richtet sich nach Größe und Bauablauf. Im Neubau arbeiten wir in Abschnitten: Rohinstallation, Verteiler, Endmontage. ${offen("übliche Dauer für Wohnung und Einfamilienhaus")}`,
+        antwort: `Die Dauer richtet sich nach Größe und Bauablauf. Im Neubau arbeiten wir in Abschnitten: Rohinstallation, Verteiler, Endmontage.`,
       },
       {
         frage: "Muss bei einer Altbausanierung die ganze Elektrik erneuert werden?",
@@ -325,8 +320,8 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
     kosten: {
       titel: "Was eine Wallbox kostet und welche Förderung es gibt",
       absaetze: [
-        `Den Preis bestimmen vor allem die Länge der Zuleitung, Wand- und Erdarbeiten, der Zustand des Zählerschranks und die gewählte Wallbox. ${offen("Preisrahmen für die Wallbox-Installation")}`,
-        `Förderprogramme für Ladestationen ändern sich häufig. Wir prüfen im Beratungsgespräch, was für Ihr Vorhaben aktuell gilt. ${offen("aktuelle Förderung für Wallboxen in Germering und im Landkreis Fürstenfeldbruck")}`,
+        `Den Preis bestimmen vor allem die Länge der Zuleitung, Wand- und Erdarbeiten, der Zustand des Zählerschranks und die gewählte Wallbox.`,
+        `Förderprogramme für Ladestationen ändern sich häufig. Wir prüfen im Beratungsgespräch, was für Ihr Vorhaben aktuell gilt.`,
       ],
     },
     referenzenTitel: "Wallbox-Projekte aus der Region",
@@ -349,7 +344,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
       },
       {
         frage: "Wie lange dauert die Installation?",
-        antwort: `Das hängt vom Leitungsweg und vom Zustand des Zählerschranks ab. ${offen("übliche Dauer und Vorlaufzeit für die Wallbox-Montage")}`,
+        antwort: `Das hängt vom Leitungsweg und vom Zustand des Zählerschranks ab.`,
       },
       {
         frage: "Kann ich die Wallbox mit meiner Photovoltaikanlage verbinden?",
@@ -457,8 +452,8 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
     kosten: {
       titel: "Was eine PV-Anlage kostet und welche Förderung es gibt",
       absaetze: [
-        `Die Kosten richten sich nach Anlagengröße, Dachart, Gerüst, Speicher und den nötigen Arbeiten am Zählerschrank. ${offen("Preisrahmen für Photovoltaikanlagen")}`,
-        `Vergütung und Förderprogramme ändern sich häufig. Wir prüfen im Beratungsgespräch, was für Ihr Vorhaben aktuell gilt. ${offen("aktuelle Förderung und Vergütung für Photovoltaik in Germering")}`,
+        `Die Kosten richten sich nach Anlagengröße, Dachart, Gerüst, Speicher und den nötigen Arbeiten am Zählerschrank.`,
+        `Vergütung und Förderprogramme ändern sich häufig. Wir prüfen im Beratungsgespräch, was für Ihr Vorhaben aktuell gilt.`,
       ],
     },
     referenzenTitel: "Photovoltaik-Projekte aus unserer Arbeit",
@@ -471,7 +466,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
       },
       {
         frage: "Welche Förderung gibt es für Photovoltaik in Germering?",
-        antwort: `Förderprogramme und Vergütungssätze ändern sich häufig. Wir prüfen im Beratungsgespräch, was für Ihr Vorhaben gilt. ${offen("aktuelle Förderprogramme für Germering")}`,
+        antwort: `Förderprogramme und Vergütungssätze ändern sich häufig. Wir prüfen im Beratungsgespräch, was für Ihr Vorhaben gilt.`,
       },
       {
         frage: "Wer meldet die PV-Anlage an?",
@@ -590,7 +585,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
     kosten: {
       titel: "Was ein Smart Home kostet",
       absaetze: [
-        `Der Preis hängt von der Zahl der Räume und Funktionen, vom gewählten System und davon ab, ob neu gebaut oder nachgerüstet wird. Wir beraten Sie passend zu Bedarf und Budget. ${offen("Preisrahmen für Smart Home")}`,
+        `Der Preis hängt von der Zahl der Räume und Funktionen, vom gewählten System und davon ab, ob neu gebaut oder nachgerüstet wird. Wir beraten Sie passend zu Bedarf und Budget.`,
       ],
     },
     referenzenTitel: "Smart-Home-Projekte aus unserer Arbeit",
@@ -726,7 +721,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
     kosten: {
       titel: "Was ein neuer Zählerschrank kostet",
       absaetze: [
-        `Die Kosten richten sich nach Größe und Zählerplätzen, nach der Zahl der Stromkreise und danach, ob Hausanschluss oder Zuleitungen angepasst werden müssen. ${offen("Preisrahmen für Zählerschrank und Verteilerbau")}`,
+        `Die Kosten richten sich nach Größe und Zählerplätzen, nach der Zahl der Stromkreise und danach, ob Hausanschluss oder Zuleitungen angepasst werden müssen.`,
       ],
     },
     referenzenTitel: "Zählerschränke und Verteiler aus unserer Arbeit",
@@ -744,7 +739,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
       },
       {
         frage: "Wie lange bin ich beim Umbau ohne Strom?",
-        antwort: `Für den Wechsel muss der Strom abgeschaltet werden. Wir bereiten alles so vor, dass die Abschaltung kurz bleibt, und nennen Ihnen den Termin vorab. ${offen("übliche Dauer der Abschaltung")}`,
+        antwort: `Für den Wechsel muss der Strom abgeschaltet werden. Wir bereiten alles so vor, dass die Abschaltung kurz bleibt, und nennen Ihnen den Termin vorab.`,
       },
       {
         frage: "Wer stimmt den Umbau mit dem Netzbetreiber ab?",
@@ -861,7 +856,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
     kosten: {
       titel: "Was die Prüfung kostet",
       absaetze: [
-        `Der Aufwand richtet sich nach der Zahl der Verteiler, Stromkreise und Geräte. ${offen("Preisrahmen für die Prüfung, zum Beispiel Preis je Gerät")}`,
+        `Der Aufwand richtet sich nach der Zahl der Verteiler, Stromkreise und Geräte.`,
       ],
     },
     referenzenTitel: "Prüfungen aus unserer Arbeit",
@@ -889,7 +884,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
       },
       {
         frage: "Muss für die Prüfung der Strom abgeschaltet werden?",
-        antwort: `Für einige Messungen schalten wir einzelne Stromkreise kurz ab. Wir planen die Reihenfolge so, dass Ihr Betrieb weiterlaufen kann, auf Wunsch auch außerhalb der Betriebszeit. ${offen("übliche Dauer der Prüfung")}`,
+        antwort: `Für einige Messungen schalten wir einzelne Stromkreise kurz ab. Wir planen die Reihenfolge so, dass Ihr Betrieb weiterlaufen kann, auf Wunsch auch außerhalb der Betriebszeit.`,
       },
       {
         frage: "Was kostet die Prüfung?",
@@ -996,7 +991,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
     kosten: {
       titel: "Was eine Netzwerkverkabelung kostet",
       absaetze: [
-        `Die Kosten hängen von der Zahl der Anschlüsse, den Leitungswegen und der Ausstattung des Verteilers ab. ${offen("Preisrahmen für die Netzwerkverkabelung, zum Beispiel Preis je Doppeldose")}`,
+        `Die Kosten hängen von der Zahl der Anschlüsse, den Leitungswegen und der Ausstattung des Verteilers ab.`,
       ],
     },
     referenzenTitel: "Netzwerk-Projekte aus unserer Arbeit",
@@ -1127,7 +1122,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
     kosten: {
       titel: "Was eine Blitzschutzanlage kostet",
       absaetze: [
-        `Die Kosten hängen von Gebäudegröße, Dachform, Schutzklasse und dem Zustand der vorhandenen Erdung ab. ${offen("Preisrahmen für Blitzschutz und Erdung")}`,
+        `Die Kosten hängen von Gebäudegröße, Dachform, Schutzklasse und dem Zustand der vorhandenen Erdung ab.`,
       ],
     },
     referenzenTitel: "Blitzschutz-Projekte aus unserer Arbeit",
@@ -1260,7 +1255,7 @@ const daten: Record<LeistungId, Omit<Leistung, "id" | "slug" | "pfad">> = {
     kosten: {
       titel: "Was eine SAT-Anlage kostet",
       absaetze: [
-        `Die Kosten hängen von der Zahl der Anschlüsse, vom Montageort und davon ab, ob vorhandene Leitungen weitergenutzt werden können. ${offen("Preisrahmen für SAT-Anlagen")}`,
+        `Die Kosten hängen von der Zahl der Anschlüsse, vom Montageort und davon ab, ob vorhandene Leitungen weitergenutzt werden können.`,
       ],
     },
     referenzenTitel: "Empfangsanlagen aus unserer Arbeit",
@@ -1319,9 +1314,6 @@ export const leistungNachId = (id: LeistungId): Leistung =>
 
 export const leistungNachSlug = (slug: string): Leistung | undefined =>
   leistungen.find((l) => l.slug === slug);
-
-/** Hinweis für alle Abläufe: Die Dauer je Schritt ist nicht bestätigt. */
-export const ablaufDauerHinweis = ablaufDauer;
 
 /** Ein Satz zum Einzugsgebiet für jede Leistungsseite (Informationsarchitektur.md, Abschnitt 12). */
 export const einzugsgebietSatz =

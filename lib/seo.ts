@@ -79,18 +79,14 @@ export function betriebLd() {
       addressRegion: firma.adresse.bundesland,
       addressCountry: firma.adresse.land,
     },
-    ...(firma.erreichbarkeit.bestaetigt
-      ? {
-          openingHoursSpecification: [
-            {
-              "@type": "OpeningHoursSpecification",
-              dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-              opens: firma.erreichbarkeit.von,
-              closes: firma.erreichbarkeit.bis,
-            },
-          ],
-        }
-      : {}),
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        opens: firma.erreichbarkeit.von,
+        closes: firma.erreichbarkeit.bis,
+      },
+    ],
     areaServed,
     sameAs: [firma.facebook, firma.instagram],
   };

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 
 import { Gebiet } from "@/bausteine/Abschnitte";
 import { Anfrageblock } from "@/bausteine/Anfrageseite";
-import { Offen } from "@/bausteine/Fliesstext";
 import { Abschnitt, JsonLd, Seite } from "@/bausteine/Geruest";
 import { KnopfLink } from "@/bausteine/Knopf";
 import { adresszeile, firma } from "@/daten/firma";
@@ -10,13 +9,10 @@ import { brotkrumenLd, seitenMeta } from "@/lib/seo";
 
 /*
  * Titel, Hauptüberschrift und Meta-Beschreibung: SEO-Optimierung.md, Kapitel 8.
- * Die Uhrzeiten erscheinen in der Beschreibung erst, wenn sie in daten/firma.ts bestätigt sind.
  */
 export const metadata: Metadata = seitenMeta({
   titel: "Kontakt & Anfahrt Germering | Mat-Elektrotechnik",
-  beschreibung: firma.erreichbarkeit.bestaetigt
-    ? `${adresszeile}. Telefon ${firma.telefon.anzeige}. Mo–Fr 7–16 Uhr. Schreiben Sie uns oder rufen Sie an.`
-    : `${adresszeile}. Telefon ${firma.telefon.anzeige}. Montag bis Freitag erreichbar. Schreiben Sie uns oder rufen Sie an.`,
+  beschreibung: `${adresszeile}. Telefon ${firma.telefon.anzeige}. Mo–Fr 7–16 Uhr. Schreiben Sie uns oder rufen Sie an.`,
   pfad: "/kontakt",
 });
 
@@ -66,9 +62,6 @@ export default function Kontakt() {
           </KnopfLink>
         </p>
         <Gebiet />
-        <p className="klein" style={{ marginTop: "var(--a-6)" }}>
-          <Offen>Anfahrtsbeschreibung und Parkmöglichkeiten</Offen>
-        </p>
       </Abschnitt>
     </Seite>
   );

@@ -487,6 +487,3 @@ export function bewertungenFuer(leistung: LeistungId, position: number, anzahl =
   const gedreht = allgemein.map((_, i) => allgemein[(i + position * anzahl) % allgemein.length]);
   return [...passend, ...gedreht].slice(0, anzahl);
 }
-
-export const hatBewertungZurLeistung = (leistung: LeistungId): boolean =>
-  googleBewertungen.some((b) => b.leistungen.includes(leistung));

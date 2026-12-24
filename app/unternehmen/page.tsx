@@ -5,8 +5,8 @@ import Link from "next/link";
 import { Gebiet, Vertrauensleiste } from "@/bausteine/Abschnitte";
 import { Film } from "@/bausteine/Film";
 import { Abschlussband, Abschnitt, Hakenliste, Seite, Seitenkopf, nr } from "@/bausteine/Geruest";
-import { Grossbild } from "@/bausteine/Grossbild";
 import { KnopfLink } from "@/bausteine/Knopf";
+import { Urkunden } from "@/bausteine/Urkunden";
 import { leistungsPfad } from "@/daten/adressen";
 import { firma } from "@/daten/firma";
 import { geschichte, werte } from "@/daten/unternehmen";
@@ -17,9 +17,6 @@ import filmBild from "@/bilder/film/besprechung.jpg";
 import elmar from "@/bilder/elmar-2023-preisuebergabe.webp";
 import hausAussen from "@/bilder/haus-des-jahres-2025-aussen.webp";
 import hausInnen from "@/bilder/haus-des-jahres-2025-innen.webp";
-import urkundeIso from "@/bilder/urkunde-iso-9001-2015.webp";
-import urkundeJubilaeum from "@/bilder/urkunde-germering-jubilaeum-15.webp";
-import urkundeGratulation from "@/bilder/urkunde-germering-gratulation-elmar.webp";
 
 export const metadata: Metadata = seitenMeta({
   titel: "Über uns: Meisterbetrieb in Germering | Mat-Elektrotechnik",
@@ -111,45 +108,7 @@ export default function UeberUns() {
             />
           </div>
         </div>
-        <div className="urkunden" data-reihe>
-          <Grossbild
-            foto={{
-              src: urkundeIso,
-              alt: `Zertifikat der ${iso.stelle}: Die Mat-Elektrotechnik GmbH erfüllt die Norm ${iso.norm}, Zertifikat Nummer ${iso.nummer}, gültig bis ${iso.gueltigBis}`,
-            }}
-            sizes="(min-width: 900px) 30vw, 92vw"
-            unterschrift={
-              <>
-                <strong>{iso.norm}</strong>
-                {` Zertifikat Nr. ${iso.nummer} der ${iso.stelle}, erstmals am ${iso.erstmals}, gültig bis ${iso.gueltigBis}.`}
-              </>
-            }
-          />
-          <Grossbild
-            foto={{
-              src: urkundeJubilaeum,
-              alt: "Urkunde der Stadt Germering „Jubiläum 15“ für die Mat-Elektrotechnik GmbH vom April 2025, unterschrieben von Oberbürgermeister Andreas Haas",
-            }}
-            sizes="(min-width: 900px) 30vw, 92vw"
-            unterschrift={
-              <>
-                <strong>15 Jahre in Germering</strong> Urkunde der Stadt Germering zum Firmenjubiläum, April 2025.
-              </>
-            }
-          />
-          <Grossbild
-            foto={{
-              src: urkundeGratulation,
-              alt: "Schreiben der Stadt Germering „Gratulation“ zum Markenpreis ELMAR 2023 vom April 2025, unterschrieben von Oberbürgermeister Andreas Haas",
-            }}
-            sizes="(min-width: 900px) 30vw, 92vw"
-            unterschrift={
-              <>
-                <strong>Glückwunsch zum ELMAR</strong> Schreiben der Stadt Germering zum Markenpreis, April 2025.
-              </>
-            }
-          />
-        </div>
+        <Urkunden />
       </Abschnitt>
 
       {/*

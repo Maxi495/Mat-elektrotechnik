@@ -53,8 +53,3 @@ export function klartext(text: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
-
-/** Platzhalter für fehlende Inhalte als eigener Baustein. */
-export function Offen({ children }: { children: string }) {
-  return <mark className="offen">{children.startsWith("[OFFEN:") ? children : `[OFFEN: ${children}]`}</mark>;
-}

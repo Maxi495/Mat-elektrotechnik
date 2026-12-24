@@ -2,7 +2,6 @@ import { leistungsPfad, type LeistungId } from "@/daten/adressen";
 import { adresszeile, firma } from "@/daten/firma";
 import { fragenZurAnfrage } from "@/daten/fragen";
 import {
-  ablaufDauerHinweis,
   einzugsgebietSatz,
   gruppenNamen,
   leistungen,
@@ -53,9 +52,7 @@ const datum = (iso: string) => iso.split("-").reverse().join(".");
 
 /* ---------------------------------------------------------------- Betrieb */
 
-const erreichbar = firma.erreichbarkeit.bestaetigt
-  ? `${firma.erreichbarkeit.tage}, ${firma.erreichbarkeit.anzeige}`
-  : `${firma.erreichbarkeit.tage}. (Keine Angabe: Uhrzeiten.)`;
+const erreichbar = `${firma.erreichbarkeit.tage}, ${firma.erreichbarkeit.anzeige}`;
 
 const betrieb = `## Betrieb
 ${punkte([
@@ -70,7 +67,7 @@ ${punkte([
   ...firma.auszeichnungen.map((a) => `Auszeichnung: ${a.name}, ${a.detail}. ${a.text}`),
   `Zertifikat: ${firma.zertifikat.norm} (${firma.zertifikat.titel}), ausgestellt von ${firma.zertifikat.stelle}, Nummer ${firma.zertifikat.nummer}, erstmals am ${firma.zertifikat.erstmals}, gültig bis ${firma.zertifikat.gueltigBis}. Geltungsbereich: ${firma.zertifikat.bereich}. Das Zertifikat und die Urkunden der Stadt Germering stehen auf [Über uns](/unternehmen#auszeichnungen).`,
   `Team: ${firma.mitarbeiter} Mitarbeiter und ${firma.lehrlinge} Auszubildende. Mit Namen nennt die Seite nur den Geschäftsführer ${firma.geschaeftsfuehrer}. Nenne keine Namen von Mitarbeitern.`,
-  "Keine Angabe: Notdienst oder Erreichbarkeit außerhalb der Zeiten, Anfahrtskosten, Stundensätze, Parkmöglichkeiten, Mitgliedschaft in Verbänden, Partner, Hersteller und Marken, weitere Zertifikate außer ISO 9001, Garantien.",
+  "Keine Angabe: Preisrahmen je Leistung, aktuelle Förder- und Vergütungssätze, übliche Dauer der Arbeiten, übliche Rückmeldezeit, Notdienst oder Erreichbarkeit außerhalb der Zeiten, Anfahrtskosten, Stundensätze, Parkmöglichkeiten, Mitgliedschaft in Verbänden, Partner, Hersteller und Marken, weitere Zertifikate außer ISO 9001, Garantien.",
 ])}
 
 ### Geschichte
@@ -116,7 +113,7 @@ function leistungText(l: Leistung): string {
     `${l.fuerWen.titel}:\n${punkte(gruppen.map(([g, text]) => `${gruppenNamen[g]}: ${lies(text)}`))}`,
     `${l.ablauf.titel}:\n${l.ablauf.schritte
       .map((s, i) => `${i + 1}. ${s.titel}: ${lies(s.text)}${s.dauer ? ` Dauer: ${lies(s.dauer)}` : ""}`)
-      .join("\n")}\n${lies(ablaufDauerHinweis)}`.trim(),
+      .join("\n")}`,
     `${l.kosten.titel}:\n${l.kosten.absaetze.map(lies).join("\n")}`,
     `${l.fragenTitel}:\n${l.fragen.map((f) => `Frage: ${f.frage}\nAntwort: ${lies(f.antwort)}`).join("\n")}`,
     l.anfrageHinweis ? `Hilfreich in der Anfrage: ${lies(l.anfrageHinweis)}` : "",

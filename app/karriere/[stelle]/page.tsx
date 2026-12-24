@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Bewerbung } from "@/bausteine/Bewerbung";
-import { Offen } from "@/bausteine/Fliesstext";
 import { Abschnitt, JsonLd, Seite, Seitenkopf } from "@/bausteine/Geruest";
 import { KnopfLink } from "@/bausteine/Knopf";
 import { firma } from "@/daten/firma";
@@ -31,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/karriere/[stelle]
   });
 }
 
-/** Stellenseite: Aufgaben, Anforderungen, Angebot, Ansprechperson, Bewerbungsformular (Informationsarchitektur.md, 7.6). */
+/** Stellenseite: Aufgaben, Anforderungen, Angebot, Kontakt, Bewerbungsformular (Informationsarchitektur.md, 7.6). */
 export default async function Stellenseite({ params }: PageProps<"/karriere/[stelle]">) {
   const { stelle: slug } = await params;
   const s = stelleNachSlug(slug);
@@ -76,11 +75,8 @@ export default async function Stellenseite({ params }: PageProps<"/karriere/[ste
         </div>
       </Abschnitt>
 
-      <Abschnitt eng titel="Ihre Ansprechperson">
+      <Abschnitt eng titel="Haben Sie Fragen zur Stelle?">
         <div className="text">
-          <p>
-            <Offen>Ansprechperson für Bewerbungen mit Name und Durchwahl</Offen>
-          </p>
           <p>
             Fragen zur Stelle beantworten wir gern am Telefon:{" "}
             <a href={firma.telefon.href}>{firma.telefon.anzeige}</a>. Weitere Stellen finden Sie auf der

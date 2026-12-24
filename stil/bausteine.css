@@ -329,12 +329,6 @@ a.marke:active {
   scale: 0.97;
 }
 
-.marke--offen {
-  border-style: dashed;
-  background: var(--rot-hell);
-  color: var(--schwarz);
-}
-
 .marken {
   display: flex;
   flex-wrap: wrap;
@@ -650,7 +644,7 @@ a.marke:active {
  * Nicht im großen Raster der Referenzseite, weil die Karten dort beim Filtern kurz aus dem Raster gelöst werden.
  */
 @supports (grid-template-rows: subgrid) {
-  .referenzraster--drei > .referenzkarte:not(.referenzkarte--leer) {
+  .referenzraster--drei > .referenzkarte {
     display: grid;
     grid-template-rows: subgrid;
     grid-row: span 4;
@@ -714,15 +708,6 @@ a.marke:active {
 
 .referenzkarte p {
   color: var(--f-text);
-}
-
-.referenzkarte--leer {
-  justify-content: center;
-  gap: var(--a-4);
-  padding: var(--a-6);
-  border-radius: var(--r-gross);
-  border: 1.5px dashed var(--f-linie);
-  min-height: 240px;
 }
 
 .referenzraster {
@@ -1514,10 +1499,6 @@ a.marke:active {
   background: var(--rot);
   transform-origin: top;
   transform: scaleY(var(--fortschritt, 1));
-}
-
-.ablauf__hinweis {
-  margin-top: var(--a-6);
 }
 
 /* Am Handy endet die senkrechte Verbindung am Knoten des letzten Schritts. */

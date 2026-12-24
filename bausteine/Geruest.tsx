@@ -2,7 +2,6 @@ import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { brotkrumenLd, type Krume } from "@/lib/seo";
-import { Offen } from "./Fliesstext";
 import { KnopfLink } from "./Knopf";
 import { SeiteBereit } from "./SeiteBereit";
 import { Zeichen } from "./Zeichen";
@@ -124,7 +123,6 @@ export function Seitenkopf({
   vorspann,
   bild,
   bildAlt,
-  bildHinweis,
   dunkel,
   children,
 }: {
@@ -133,7 +131,6 @@ export function Seitenkopf({
   vorspann?: ReactNode;
   bild?: StaticImageData;
   bildAlt?: string;
-  bildHinweis?: string;
   dunkel?: boolean;
   children?: ReactNode;
 }) {
@@ -165,11 +162,6 @@ export function Seitenkopf({
                   fetchPriority="high"
                 />
               </div>
-              {bildHinweis ? (
-                <figcaption className="klein">
-                  <Offen>{bildHinweis}</Offen>
-                </figcaption>
-              ) : null}
             </figure>
           ) : null}
         </div>

@@ -2,8 +2,8 @@
  * Firmendaten. Einzige Stelle für Name, Adresse, Telefon, Zeiten, Bewertungsstand und Auszeichnungen.
  * Quelle der Fakten: Kontext.md, Abschnitt 1, und SEO-Optimierung.md.
  *
- * Was nicht gesichert ist, steht hier als Platzhalter im Format [OFFEN: ...]
- * oder als Schalter mit dem Wert false. Nichts davon ist erfunden.
+ * Nichts davon ist erfunden. Sichtbare Platzhalter gibt es seit 24.12.2026 nicht mehr (Wunsch von Aleksandar):
+ * Was fehlt, steht nicht auf der Seite.
  */
 
 export const firma = {
@@ -51,12 +51,9 @@ export const firma = {
   erreichbarkeit: {
     tage: "Montag bis Freitag",
     /**
-     * Uhrzeiten sind nicht bestätigt. Kontext.md nennt keine, die SEO-Datei schlägt 7 bis 16 Uhr vor
-     * und verlangt, die Zeiten vor dem Einbau zu prüfen. Sobald Mat sie bestätigt:
-     * bestaetigt auf true setzen. Dann erscheinen sie auf der Seite, in der Meta-Beschreibung
-     * der Kontaktseite und in den strukturierten Daten.
+     * Uhrzeiten aus der SEO-Datei, von Aleksandar am 24.12.2026 freigegeben. Sie stehen auf der Seite,
+     * in der Meta-Beschreibung der Kontaktseite, in den strukturierten Daten und im Wissen des KI-Assistenten.
      */
-    bestaetigt: false,
     von: "07:00",
     bis: "16:00",
     anzeige: "7 bis 16 Uhr",
@@ -134,16 +131,9 @@ export const firma = {
     "Elektro-Meisterbetrieb in Germering, tätig im Landkreis Fürstenfeldbruck und im Raum München.",
 } as const;
 
-/** Sichtbarer Platzhalter für fehlende Inhalte. Alle Vorkommen stehen in der Liste offener Punkte. */
-export function offen(wasFehlt: string): string {
-  return `[OFFEN: ${wasFehlt}]`;
-}
-
 export const adresszeile = `${firma.adresse.strasse}, ${firma.adresse.plz} ${firma.adresse.ort}`;
 
-/** Erreichbarkeit als Satzteil. Ohne bestätigte Uhrzeiten mit sichtbarem Platzhalter. */
-export const erreichbarkeitText = firma.erreichbarkeit.bestaetigt
-  ? `${firma.erreichbarkeit.tage}, ${firma.erreichbarkeit.anzeige}`
-  : `${firma.erreichbarkeit.tage} ${offen("Uhrzeiten bestätigen, Vorschlag der SEO-Datei: 7 bis 16 Uhr")}`;
+/** Erreichbarkeit als Satzteil. */
+export const erreichbarkeitText = `${firma.erreichbarkeit.tage}, ${firma.erreichbarkeit.anzeige}`;
 
 export const jahreAmMarkt = (jahr: number) => jahr - firma.gegruendet;

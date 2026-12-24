@@ -65,7 +65,7 @@ import geraetepruefung from "@/bilder/geraetepruefung-pruefplaketten.webp";
 export interface Referenz {
   id: string;
   titel: string;
-  /** null = noch nicht geliefert, erscheint als [OFFEN: Ort] */
+  /** null = noch nicht geliefert, dann steht kein Ort auf der Karte */
   ort: string | null;
   jahr: number | null;
   /** Erste Leistung ist die Hauptleistung des Projekts. */

@@ -7,12 +7,11 @@ import type { CSSProperties } from "react";
 import { Ablauf, Anfrage, Bewertungsreihe, Fragen } from "@/bausteine/Abschnitte";
 import { Bildergalerie } from "@/bausteine/Bildergalerie";
 import { Schauhaus } from "@/bausteine/Schauhaus";
-import { Fliesstext, Offen } from "@/bausteine/Fliesstext";
+import { Fliesstext } from "@/bausteine/Fliesstext";
 import { Abschnitt, Brotkrumen, Hakenliste, JsonLd, Seite, Seitenkopf } from "@/bausteine/Geruest";
 import { Leistungskarte, Referenzkarte } from "@/bausteine/Karten";
 import { KnopfLink } from "@/bausteine/Knopf";
-import { Zeichen } from "@/bausteine/Zeichen";
-import { bewertungenFuer, hatBewertungZurLeistung } from "@/daten/bewertungen";
+import { bewertungenFuer } from "@/daten/bewertungen";
 import { firma } from "@/daten/firma";
 import {
   einzugsgebietSatz,
@@ -69,6 +68,7 @@ export default async function Leistungsseite({ params }: PageProps<"/leistungen/
   // und die Referenzen stehen als Galerie gleich am Anfang.
   const pv = l.marke === "pv-systems";
   const projekte = referenzenFuer(l.id, pv ? 9 : 3);
+  const ohneReferenzen = pv || projekte.length === 0;
   const stimmen = bewertungenFuer(l.id, position, 2);
   const gruppen = reihenfolge.filter((g) => l.fuerWen.gruppen[g]);
   const krumen = [
@@ -108,7 +108,6 @@ export default async function Leistungsseite({ params }: PageProps<"/leistungen/
           vorspann={l.nutzen}
           bild={l.bild}
           bildAlt={l.bildAlt}
-          bildHinweis={l.bildHinweis}
         >
           {knoepfe}
         </Seitenkopf>
@@ -179,43 +178,29 @@ export default async function Leistungsseite({ params }: PageProps<"/leistungen/
         </div>
       </Abschnitt>
 
-      {/* 6. Referenzen dieser Leistung. Bei Photovoltaik stehen sie schon oben. */}
-      {pv ? null : (
+      {/* 6. Referenzen dieser Leistung. Bei Photovoltaik stehen sie schon oben, ohne Projekt entfällt der Abschnitt. */}
+      {ohneReferenzen ? null : (
         <Abschnitt art="nebel" titel={l.referenzenTitel}>
-          {projekte.length > 0 ? (
-            <div className="referenzraster referenzraster--drei" data-reihe>
-              {projekte.map((r, i) => (
-                <Referenzkarte referenz={r} key={r.id} verlinkt={false} i={i} />
-              ))}
-            </div>
-          ) : (
-            <div className="referenzkarte referenzkarte--leer">
-              <Zeichen name={l.zeichen} groesse="gross" />
-              <p>
-                <Offen>{`Referenzprojekt mit Foto ${l.zu}`}</Offen>
-              </p>
-            </div>
-          )}
+          <div className="referenzraster referenzraster--drei" data-reihe>
+            {projekte.map((r, i) => (
+              <Referenzkarte referenz={r} key={r.id} verlinkt={false} i={i} />
+            ))}
+          </div>
           <p style={{ marginTop: "var(--a-7)" }}>
             <Link className="textlink" href={`/referenzen?leistung=${l.id}`}>
-              {projekte.length > 0 ? `Alle Referenzen ${l.zu} ansehen` : "Alle Referenzen ansehen"}
+              {`Alle Referenzen ${l.zu} ansehen`}
             </Link>
           </p>
         </Abschnitt>
       )}
 
       {/* 7. Bewertungen, möglichst zu dieser Leistung */}
-      <Abschnitt art={pv ? "nebel" : undefined} titel="Das sagen Kunden über unsere Arbeit">
+      <Abschnitt art={ohneReferenzen ? "nebel" : undefined} titel="Das sagen Kunden über unsere Arbeit">
         <Bewertungsreihe liste={stimmen} laufband={false} />
-        {hatBewertungZurLeistung(l.id) ? null : (
-          <p className="klein" style={{ marginTop: "var(--a-3)" }}>
-            <Offen>{`Bewertung ${l.zu}`}</Offen>
-          </p>
-        )}
       </Abschnitt>
 
       {/* 8. Häufige Fragen */}
-      <Abschnitt art={pv ? undefined : "nebel"} titel={l.fragenTitel}>
+      <Abschnitt art={ohneReferenzen ? undefined : "nebel"} titel={l.fragenTitel}>
         <Fragen fragen={l.fragen} />
         <JsonLd daten={fragenLd(l.fragen)} />
       </Abschnitt>

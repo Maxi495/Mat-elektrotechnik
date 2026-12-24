@@ -1,6 +1,5 @@
 import { Direktkontakt } from "./Abschnitte";
 import { Anfrageformular } from "./Anfrageformular";
-import { Offen } from "./Fliesstext";
 import { offeneStellen } from "@/daten/stellen";
 import type { StelleId } from "@/daten/adressen";
 
@@ -34,9 +33,6 @@ export function Bewerbung({
         </div>
         <aside className="anfrage__seite" aria-label="Direkter Kontakt">
           <Direktkontakt />
-          <p className="klein">
-            <Offen>Ansprechperson für Bewerbungen</Offen>
-          </p>
         </aside>
       </div>
     </section>

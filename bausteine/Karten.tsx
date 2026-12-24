@@ -3,7 +3,6 @@ import Link from "next/link";
 import { leistungNachId, type Leistung } from "@/daten/leistungen";
 import type { Referenz } from "@/daten/referenzen";
 import type { Bewertung } from "@/daten/bewertungen";
-import { offen } from "@/daten/firma";
 import { nr } from "./Geruest";
 import { PvLogo } from "./PvLogo";
 import { Zeichen } from "./Zeichen";
@@ -122,9 +121,7 @@ export function Referenzkarte({
             {r.ort}
             {r.jahr ? `, ${r.jahr}` : ""}
           </span>
-        ) : (
-          <span className="marke marke--offen">{offen("Ort")}</span>
-        )}
+        ) : null}
         {r.leistungen.map((id) => {
           const l = leistungNachId(id);
           return verlinkt ? (

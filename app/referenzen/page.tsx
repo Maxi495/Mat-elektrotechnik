@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Anfrage, Bewertungsreihe, Gesamtnote } from "@/bausteine/Abschnitte";
-import { Offen } from "@/bausteine/Fliesstext";
 import { Abschnitt, Seite, Seitenkopf } from "@/bausteine/Geruest";
 import { Referenzkarte } from "@/bausteine/Karten";
 import { KnopfLink } from "@/bausteine/Knopf";
@@ -59,10 +58,6 @@ export default function Referenzen() {
             ))}
           </div>
         </Referenzfilter>
-        <p className="klein" style={{ marginTop: "var(--a-7)", display: "grid", gap: "var(--a-2)", justifyItems: "start" }}>
-          <Offen>Orte und Jahre zu den Projekten</Offen>
-          <Offen>Zuordnung der Projekte zu Kundengruppen von Mat prüfen lassen</Offen>
-        </p>
       </Abschnitt>
 
       {/* 4. Bewertungen */}

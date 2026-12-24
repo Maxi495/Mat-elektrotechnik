@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Offen } from "@/bausteine/Fliesstext";
 import { Seite } from "@/bausteine/Geruest";
 import { KnopfLink } from "@/bausteine/Knopf";
 import { firma } from "@/daten/firma";
@@ -33,9 +32,7 @@ export default function Danke() {
               <span>Wir lesen Ihre Nachricht und sehen uns mitgeschickte Fotos an.</span>
             </li>
             <li>
-              <span>
-                Wir melden uns bei Ihnen per Telefon oder E-Mail. <Offen>übliche Rückmeldezeit</Offen>
-              </span>
+              <span>Wir melden uns bei Ihnen per Telefon oder E-Mail.</span>
             </li>
             <li>
               <span>Wir vereinbaren einen Termin für die Beratung.</span>

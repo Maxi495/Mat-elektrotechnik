@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { adresszeile, erreichbarkeitText, firma, offen } from "@/daten/firma";
-import { ablaufDauerHinweis, leistungen, leistungNachId, type Leistung } from "@/daten/leistungen";
+import { leistungsAdressen } from "@/daten/adressen";
+import { adresszeile, erreichbarkeitText, firma } from "@/daten/firma";
+import { leistungen, leistungNachId, type Leistung } from "@/daten/leistungen";
 import { orte } from "@/daten/orte";
 import kartenStandbild from "@/bilder/karte-einzugsgebiet.webp";
 import elmarPreis from "@/bilder/elmar-2023-preisuebergabe.webp";
@@ -12,7 +13,7 @@ import urkundeJubilaeum from "@/bilder/urkunde-germering-jubilaeum-15.webp";
 import type { Bewertung } from "@/daten/bewertungen";
 import { zielgruppen } from "@/daten/zielgruppen";
 import { assistentAktiv } from "@/lib/assistent/schalter";
-import { Fliesstext, Offen, teile } from "./Fliesstext";
+import { Fliesstext, teile } from "./Fliesstext";
 import { Gebietskarte } from "./Gebietskarte";
 import { nr } from "./Geruest";
 import { Bewertungskarte } from "./Karten";
@@ -348,41 +349,31 @@ export function Bewertungsreihe({ liste, laufband = true }: { liste: Bewertung[]
  */
 export function Ablauf({
   schritte,
-  dauerHinweis = true,
 }: {
   schritte: { titel: string; text: string; dauer?: string }[];
-  dauerHinweis?: boolean;
 }) {
   return (
-    <>
-      <div className="ablauf" data-ablauf style={{ "--schritte": schritte.length } as CSSProperties}>
-        <div className="ablauf__bahn" aria-hidden="true">
-          <span className="ablauf__strom" />
-        </div>
-        <ol className="ablauf__liste">
-          {schritte.map((s, i) => (
-            <li className="ablauf__schritt" key={s.titel}>
-              <span className="ablauf__knoten knoten" aria-hidden="true" />
-              <span className="ablauf__ziffer" aria-hidden="true">
-                {i + 1}
-              </span>
-              <h3>
-                <span className="nur-vorlesen">Schritt {i + 1}: </span>
-                {s.titel}
-              </h3>
-              <p>{s.text}</p>
-              {s.dauer ? <p className="klein">{s.dauer}</p> : null}
-            </li>
-          ))}
-        </ol>
+    <div className="ablauf" data-ablauf style={{ "--schritte": schritte.length } as CSSProperties}>
+      <div className="ablauf__bahn" aria-hidden="true">
+        <span className="ablauf__strom" />
       </div>
-      {/* Der Hinweis steht außerhalb, damit die Verbindung der Schritte am letzten Schritt endet. */}
-      {dauerHinweis && schritte.every((s) => !s.dauer) ? (
-        <p className="klein ablauf__hinweis">
-          <Offen>{ablaufDauerHinweis}</Offen>
-        </p>
-      ) : null}
-    </>
+      <ol className="ablauf__liste">
+        {schritte.map((s, i) => (
+          <li className="ablauf__schritt" key={s.titel}>
+            <span className="ablauf__knoten knoten" aria-hidden="true" />
+            <span className="ablauf__ziffer" aria-hidden="true">
+              {i + 1}
+            </span>
+            <h3>
+              <span className="nur-vorlesen">Schritt {i + 1}: </span>
+              {s.titel}
+            </h3>
+            <p>{s.text}</p>
+            {s.dauer ? <p className="klein">{s.dauer}</p> : null}
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -438,9 +429,6 @@ export function Gebiet() {
       }}
     >
       <p className="klein">Auf Anfrage arbeiten wir im ganzen Münchner Stadtgebiet.</p>
-      <p className="klein">
-        <Offen>Einzugsgebiet von Mat bestätigen lassen</Offen>
-      </p>
     </Gebietskarte>
   );
 }
@@ -521,7 +509,7 @@ export function Anfrage({
           {titel}
         </h2>
         {text ? <p className="vorspann">{text}</p> : null}
-        <KnopfLink href={vorauswahl ? `/anfrage/${vorauswahl}` : "/anfrage"} className="aufruf__knopf">
+        <KnopfLink href={vorauswahl ? `/anfrage/${leistungsAdressen[vorauswahl]}` : "/anfrage"} className="aufruf__knopf">
           Hier anfragen
         </KnopfLink>
         <Telefonzeile />
@@ -530,4 +518,3 @@ export function Anfrage({
   );
 }
 
-export { offen };
