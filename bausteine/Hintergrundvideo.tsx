@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Zeichen } from "./Zeichen";
 
 /**
- * Stummes Video als Hintergrund des ersten Bildschirms, dieselbe Bildfolge aus den Firmenfilmen wie auf der
+ * Stummes Video als Hintergrund des ersten Bildschirms, eine Bildfolge aus den Firmenfilmen ähnlich wie auf der
  * Bewerbungsseite (karriere-seite/bausteine/Auftakt.tsx). Darüber liegt eine Schicht wie leicht mattes Glas.
  * Das Video läuft nur, wenn der Besucher Bewegung zulässt, nicht im Datensparmodus surft und es im Bild ist.
  * Sonst steht das Standbild.
