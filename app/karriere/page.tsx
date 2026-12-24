@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 
-import { Abschnitt, Seite, Seitenkopf } from "@/bausteine/Geruest";
+import { Seite, Seitenkopf } from "@/bausteine/Geruest";
 import { KnopfLink } from "@/bausteine/Knopf";
-import { Urkunden } from "@/bausteine/Urkunden";
 import { firma } from "@/daten/firma";
 import { seitenMeta } from "@/lib/seo";
 
@@ -14,23 +13,22 @@ export const metadata: Metadata = seitenMeta({
 });
 
 /**
- * Karriere. Seit 10.12.2026 nur noch der Link zur eigenen Bewerbungsseite (Wunsch des Auftraggebers),
- * seit 24.12.2026 darunter Zertifikat und Urkunden (Wunsch von Aleksandar).
+ * Karriere. Seit 10.12.2026 nur noch der Link zur eigenen Bewerbungsseite (Wunsch des Auftraggebers).
+ * Zertifikat und Urkunden stehen hier bewusst nicht mehr (Wunsch von Aleksandar), sie sind auf "Über uns".
  * Die Bewerbungsseite selbst liegt im Ordner karriere-seite/, ihre Adresse in daten/firma.ts.
  */
 export default function Karriere() {
   return (
     <Seite>
-      <Seitenkopf krumen={[{ name: "Karriere", pfad: "/karriere" }]} titel="Karriere">
-        <div className="reihe-knoepfe">
-          <KnopfLink href={firma.bewerbungsseite} extern>
-            Zur Bewerbungsseite
-          </KnopfLink>
-        </div>
-      </Seitenkopf>
-      <Abschnitt className="abschnitt--ende" titel="Auszeichnungen und Zertifikate">
-        <Urkunden />
-      </Abschnitt>
+      <div className="karriere-link">
+        <Seitenkopf krumen={[{ name: "Karriere", pfad: "/karriere" }]} titel="Karriere">
+          <div className="reihe-knoepfe">
+            <KnopfLink href={firma.bewerbungsseite} extern>
+              Zur Bewerbungsseite
+            </KnopfLink>
+          </div>
+        </Seitenkopf>
+      </div>
     </Seite>
   );
 }

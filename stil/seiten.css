@@ -46,6 +46,13 @@
   }
 }
 
+/* Karriere: nur Überschrift und Link. Die Fußzeile bleibt trotzdem am unteren Rand des Fensters. */
+@media (min-width: 768px) {
+  .karriere-link {
+    min-height: calc(100svh - var(--kopf-hoehe) - 19rem);
+  }
+}
+
 /* Dunkler Auftritt. Die Kopfzeile darüber bleibt weiß. */
 .seitenkopf--dunkel {
   padding-top: var(--a-5);

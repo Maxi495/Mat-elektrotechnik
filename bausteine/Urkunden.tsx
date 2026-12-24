@@ -4,7 +4,7 @@ import urkundeGratulation from "@/bilder/urkunde-germering-gratulation-elmar.web
 import { firma } from "@/daten/firma";
 import { Grossbild } from "./Grossbild";
 
-/** ISO-Zertifikat und die zwei Schreiben der Stadt Germering nebeneinander, auf "Über uns" und "Karriere". */
+/** ISO-Zertifikat und die zwei Schreiben der Stadt Germering nebeneinander, auf "Über uns". */
 export function Urkunden() {
   const iso = firma.zertifikat;
   return (
