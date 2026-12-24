@@ -7,7 +7,9 @@ import "@/stil/grund.css";
 import "@/stil/bausteine.css";
 import "@/stil/formular.css";
 import "@/stil/seite.css";
+import "@/stil/cookies.css";
 
+import { CookieBanner } from "@/bausteine/CookieBanner";
 import { Fusszeile } from "@/bausteine/Fusszeile";
 import { Kopfzeile } from "@/bausteine/Kopfzeile";
 
@@ -51,6 +53,7 @@ export default function Grundgeruest({ children }: { children: ReactNode }) {
         <Kopfzeile />
         <main id="inhalt">{children}</main>
         <Fusszeile />
+        <CookieBanner du />
       </body>
     </html>
   );

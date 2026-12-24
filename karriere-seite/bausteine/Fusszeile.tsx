@@ -1,8 +1,9 @@
 import { firma } from "@/daten/firma";
+import { CookieKnopf } from "./CookieBanner";
 
 /**
  * Seitenende: der Weg zur Hauptseite, darunter klein die Rechtstexte.
- * Impressum und Datenschutz führen zur Hauptseite, bis die Karriere-Seite eigene Rechtstexte hat.
+ * Eigene Rechtstexte seit 24.12.2026.
  */
 export function Fusszeile() {
   return (
@@ -11,8 +12,9 @@ export function Fusszeile() {
         Mehr Informationen unter <a href={firma.hauptseite}>{firma.hauptseiteAnzeige}</a>
       </p>
       <nav className="ende__recht" aria-label="Rechtliches">
-        <a href={`${firma.hauptseite}/impressum`}>Impressum</a>
-        <a href={`${firma.hauptseite}/datenschutz`}>Datenschutz</a>
+        <a href="/impressum">Impressum</a>
+        <a href="/datenschutz">Datenschutz</a>
+        <CookieKnopf />
       </nav>
     </footer>
   );

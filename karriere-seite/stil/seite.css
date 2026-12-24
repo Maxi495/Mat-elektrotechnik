@@ -663,12 +663,14 @@ html:has(.grossbild[open]) {
 
 .ende__recht {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--a-4);
   color: var(--f-leise);
   font-size: 0.75rem;
 }
 
-.ende__recht a {
+.ende__recht :is(a, button) {
   padding-block: var(--a-2);
 }
 
@@ -677,9 +679,50 @@ html:has(.grossbild[open]) {
     color: var(--rot);
   }
 
-  .ende__recht a:hover {
+  .ende__recht :is(a, button):hover {
     text-decoration: underline;
   }
+}
+
+/* ---------- Impressum und Datenschutz ---------- */
+
+.recht .rahmen {
+  max-width: none;
+}
+
+.recht h1 {
+  margin-bottom: var(--a-7);
+  hyphens: auto;
+}
+
+.rechtstext {
+  max-width: 68ch;
+}
+
+.rechtstext > * + * {
+  margin-top: var(--a-4);
+}
+
+.rechtstext h2 {
+  margin-top: var(--a-7);
+  font-size: var(--gr-h3);
+  line-height: 1.2;
+}
+
+.rechtstext ul {
+  display: grid;
+  gap: var(--a-2);
+  padding-left: 1.2em;
+}
+
+.rechtstext li::marker {
+  color: var(--rot);
+}
+
+.rechtstext a {
+  color: var(--f-verweis);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 @media print {

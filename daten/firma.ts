@@ -75,6 +75,13 @@ export const firma = {
   routenplaner:
     "https://www.google.com/maps/dir/?api=1&destination=Industriestra%C3%9Fe+12%2C+82110+Germering",
 
+  /**
+   * Mess-ID von Google Analytics ("G-..."). Leer: Google Analytics bleibt aus, Vercel Analytics läuft trotzdem.
+   * Geladen wird beides nur nach Zustimmung im Cookie-Banner (lib/messung.ts).
+   * Die alte Webseite nutzt G-4FX6HS42SH. Vor dem Eintragen klären, wem dieses Konto gehört (Mat oder der alten Agentur).
+   */
+  googleAnalytics: "",
+
   facebook: "https://www.facebook.com/MAT.Elektrotechnik/",
   instagram: "https://www.instagram.com/mat_elektrotechnik/",
 

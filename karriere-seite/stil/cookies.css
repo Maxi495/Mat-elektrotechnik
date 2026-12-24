@@ -1,0 +1,76 @@
+/* Cookie-Banner (bausteine/CookieBanner.tsx). Dieselbe Datei liegt in karriere-seite/stil/. */
+.cookies {
+  position: fixed;
+  left: var(--a-5);
+  bottom: var(--a-5);
+  /* Über Handyleiste und Assistentenknopf, unter Menü und Kopfzeile */
+  z-index: 44;
+  width: min(400px, calc(100vw - 2 * var(--a-5)));
+  padding: var(--a-5);
+  border-radius: var(--r-mittel);
+  background: var(--weiss);
+  color: var(--text);
+  font-size: var(--gr-klein);
+  line-height: 1.5;
+  box-shadow: 0 0 0 1px var(--linie), 0 24px 48px -20px rgba(0, 0, 0, 0.35);
+}
+
+.cookies__verweise {
+  display: flex;
+  gap: var(--a-4);
+  margin-top: var(--a-2);
+}
+
+.cookies__verweise a,
+.cookies__link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.cookies__knoepfe {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--a-3);
+  margin-top: var(--a-4);
+}
+
+/* Beide Knöpfe sehen gleich aus: Ablehnen muss so leicht sein wie Zustimmen. */
+.cookies__knoepfe button {
+  min-height: var(--antippen);
+  border-radius: var(--r-rund);
+  background: var(--schwarz);
+  color: var(--weiss);
+  font-weight: 600;
+}
+
+.cookies__knoepfe button:active {
+  scale: 0.97;
+}
+
+@media (hover: hover) {
+  .cookies__knoepfe button:hover {
+    background: var(--rot);
+    color: #fff;
+  }
+}
+
+@media (max-width: 1023px) {
+  .cookies {
+    left: var(--a-4);
+    width: min(400px, calc(100vw - 2 * var(--a-4)));
+    padding: var(--a-4);
+    bottom: calc(var(--a-3) + env(safe-area-inset-bottom));
+  }
+
+  /* Hauptseite: über der festen Leiste am Handy */
+  body:has(.handyleiste) .cookies {
+    bottom: calc(64px + var(--a-3) + env(safe-area-inset-bottom));
+  }
+}
+
+@media print {
+  .cookies {
+    display: none;
+  }
+}

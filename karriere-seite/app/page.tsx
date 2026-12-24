@@ -167,7 +167,7 @@ export default function Startseite() {
               <h2 id="bewerbung-titel">Jetzt bewerben</h2>
               <Bewerbungsformular
                 auswahl={offeneStellen.map((s) => ({ id: s.id, name: s.titel }))}
-                datenschutz={`${firma.hauptseite}/datenschutz`}
+                datenschutz="/datenschutz"
               />
               <p className="telefonzeile">
                 Fragen vorab?

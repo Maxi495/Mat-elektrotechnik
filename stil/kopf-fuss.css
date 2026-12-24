@@ -889,7 +889,7 @@ html[data-menue="offen"] {
 
 .fuss__liste a,
 .fuss__adresse a,
-.fuss__recht a {
+.fuss__recht :is(a, button) {
   color: var(--auf-rot);
   text-decoration: underline;
   text-decoration-color: transparent;
@@ -901,14 +901,14 @@ html[data-menue="offen"] {
 @media (hover: hover) {
   .fuss__liste a:hover,
   .fuss__adresse a:hover,
-  .fuss__recht a:hover {
+  .fuss__recht :is(a, button):hover {
     text-decoration-color: var(--auf-rot);
   }
 }
 
 .fuss__liste a:active,
 .fuss__adresse a:active,
-.fuss__recht a:active,
+.fuss__recht :is(a, button):active,
 .fuss__recht a[aria-current="page"] {
   text-decoration-color: var(--auf-rot);
 }
@@ -942,7 +942,7 @@ html[data-menue="offen"] {
   gap: 0 var(--a-5);
 }
 
-.fuss__recht a {
+.fuss__recht :is(a, button) {
   display: inline-flex;
   align-items: center;
   min-height: var(--antippen);

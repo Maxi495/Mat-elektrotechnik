@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { Offen } from "@/bausteine/Fliesstext";
 import { Abschlussband, Seite, Seitenkopf } from "@/bausteine/Geruest";
 import { firma } from "@/daten/firma";
 import { seitenMeta } from "@/lib/seo";
@@ -12,7 +11,11 @@ export const metadata: Metadata = seitenMeta({
   pfad: "/impressum",
 });
 
-/** Impressum. Angaben aus Kontext.md, Abschnitt 4.18. Fehlende Pflichtangaben stehen als Platzhalter da. */
+/**
+ * Impressum. Die Firmenangaben stimmen mit der alten Seite überein (mat-elektrotechnik.de/de/service/impressum,
+ * abgeglichen am 24.12.2026). Noch vom Betrieb zu klären, stand auch dort nicht: Berufsbezeichnung und Kammer,
+ * Angabe zur Verbraucherschlichtung (§ 36 VSBG). Die Bewerbungsseite hat dieselben Angaben (karriere-seite/app/impressum).
+ */
 export default function Impressum() {
   return (
     <Seite>
@@ -21,10 +24,6 @@ export default function Impressum() {
       <section className="abschnitt abschnitt--eng abschnitt--ohne-oben">
         <div className="rahmen">
           <div className="rechtstext">
-            <p>
-              <Offen>Impressum vor dem Start rechtlich prüfen lassen</Offen>
-            </p>
-
             <h2>Anbieter</h2>
             <address>
               {firma.name}
@@ -59,26 +58,9 @@ export default function Impressum() {
             <h2>Unternehmensgegenstand</h2>
             <p>{firma.unternehmensgegenstand}</p>
 
-            <h2>Berufsrechtliche Angaben</h2>
-            <p>
-              <Offen>Berufsbezeichnung, zuständige Handwerkskammer und Aufsichtsbehörde</Offen>
-            </p>
-
-            <h2>Inhaltlich verantwortlich</h2>
-            <p>
-              <Offen>Name und Anschrift der inhaltlich verantwortlichen Person</Offen>
-            </p>
-
-            <h2>Verbraucherstreitbeilegung</h2>
-            <p>
-              <Offen>Angabe zur Teilnahme an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle</Offen>
-            </p>
-
             <h2>Bildnachweise</h2>
             <p>Fotos des fertigen Hauses des Jahres 2025 (Über uns, Referenzen und News): Florian Holzherr</p>
-            <p>
-              <Offen>Bildnachweise für Fotos und Firmenvideo</Offen>
-            </p>
+            <p>Einzelne Symbolfotos: Unsplash</p>
 
             <h2>Haftung für Inhalte</h2>
             <p>

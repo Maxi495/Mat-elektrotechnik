@@ -15,8 +15,10 @@ import "@/stil/schauhaus.css";
 import "@/stil/haus3d.css";
 import "@/stil/bewegung.css";
 import "@/stil/pv.css";
+import "@/stil/cookies.css";
 
 import { Bedienung } from "@/bausteine/Bedienung";
+import { CookieBanner } from "@/bausteine/CookieBanner";
 import { Fusszeile } from "@/bausteine/Fusszeile";
 import { JsonLd } from "@/bausteine/Geruest";
 import { Handyleiste } from "@/bausteine/Handyleiste";
@@ -101,6 +103,7 @@ export default function Grundgeruest({ children }: { children: ReactNode }) {
         </main>
         <Fusszeile />
         <Handyleiste telefon={firma.telefon.href} />
+        <CookieBanner />
         <Bedienung />
         <JsonLd daten={betriebLd()} />
       </body>

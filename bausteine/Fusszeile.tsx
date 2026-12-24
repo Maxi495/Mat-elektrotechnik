@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { erreichbarkeitText, firma } from "@/daten/firma";
+import { CookieKnopf } from "./CookieBanner";
 import { teile } from "./Fliesstext";
 import { Lichtschalter } from "./Lichtschalter";
 import { Zeichen } from "./Zeichen";
@@ -54,6 +55,7 @@ export function Fusszeile() {
             <Link href="/kontakt">Kontaktformular</Link>
             <Link href="/impressum">Impressum</Link>
             <Link href="/datenschutz">Datenschutz</Link>
+            <CookieKnopf />
             <a href={firma.facebook} rel="noopener" target="_blank">
               Facebook
             </a>

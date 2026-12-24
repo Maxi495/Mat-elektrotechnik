@@ -30,6 +30,21 @@ export const firma = {
   },
   email: "info@mat-elektrotechnik.de",
 
+  /** Angaben für Impressum und Datenschutz, wie auf der Hauptseite */
+  geschaeftsfuehrer: "Miodrag Manojlovic",
+  geschaeftsfuehrerTitel: "Elektromeister",
+  handelsregister: "HRB 246899",
+  registergericht: "Amtsgericht München",
+  ustId: "DE 323 580 611",
+  unternehmensgegenstand: "Elektrotechnik",
+
+  /**
+   * Mess-ID von Google Analytics ("G-..."). Leer: Google Analytics bleibt aus, Vercel Analytics läuft trotzdem.
+   * Geladen wird beides nur nach Zustimmung im Cookie-Banner (lib/messung.ts).
+   * Die alte Webseite nutzt G-4FX6HS42SH. Vor dem Eintragen klären, wem dieses Konto gehört (Mat oder der alten Agentur).
+   */
+  googleAnalytics: "",
+
   gegruendet: 2010,
   /** Laut Kundengespräch vom 06.12.2026: 16 Mitarbeiter und 4 Lehrlinge. Bewusst zwei Zahlen ohne Summe. */
   mitarbeiter: 16,

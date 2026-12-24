@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Offen } from "@/bausteine/Fliesstext";
+import { CookieKnopf } from "@/bausteine/CookieBanner";
 import { Abschlussband, Seite, Seitenkopf } from "@/bausteine/Geruest";
 import { adresszeile, firma } from "@/daten/firma";
 import { assistentAktiv } from "@/lib/assistent/schalter";
@@ -14,10 +14,10 @@ export const metadata: Metadata = seitenMeta({
 });
 
 /**
- * Datenschutzerklärung als Entwurf für die neue Seite.
- * Sie beschreibt, was diese Seite technisch tatsächlich tut. Die Erklärung der alten Seite wurde nicht
- * übernommen, weil sie Dienste nennt, die es hier nicht gibt (Kontext.md, 4.19 und 6).
- * Vor dem Start rechtlich prüfen lassen.
+ * Datenschutzerklärung. Sie beschreibt, was diese Seite technisch tatsächlich tut. Aus der Erklärung der alten Seite
+ * (mat-elektrotechnik.de/de/datenschutz-1, Stand 24.12.2026) ist übernommen, was hier noch stimmt. Ihre Dienste
+ * (Hetzner, Cloudflare, Schriften von Google und andere) gibt es hier nicht.
+ * Die Bewerbungsseite hat eine eigene Fassung (karriere-seite/app/datenschutz). Rechtlich noch nicht geprüft.
  */
 export default function Datenschutz() {
   return (
@@ -28,7 +28,9 @@ export default function Datenschutz() {
         <div className="rahmen">
           <div className="rechtstext">
             <p>
-              <Offen>Entwurf. Datenschutzerklärung vor dem Start rechtlich prüfen lassen und Datum ergänzen</Offen>
+              Wir nehmen den Schutz Ihrer personenbezogenen Daten ernst. Sie können diese Webseite nutzen, ohne
+              uns Ihren Namen oder andere Angaben zu Ihrer Person zu nennen. Wo wir danach fragen, ist die
+              Angabe freiwillig. Stand: Dezember 2026.
             </p>
 
             <h2>Verantwortlich</h2>
@@ -49,7 +51,13 @@ export default function Datenschutz() {
               sicheren Betrieb zu gewährleisten (Art. 6 Abs. 1 Buchstabe f DSGVO).
             </p>
             <p>
-              Die Webseite wird bei Vercel Inc. betrieben. <Offen>Auftragsverarbeitung mit Vercel, Serverstandort und Speicherdauer der Protokolle</Offen>
+              Die Webseite liegt bei der Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, USA.
+              Vercel verarbeitet die Daten in unserem Auftrag und auch in den USA. Vercel ist nach dem EU-US
+              Data Privacy Framework zertifiziert (Art. 45 DSGVO). Mehr dazu in der{" "}
+              <a href="https://vercel.com/legal/privacy-policy" rel="noopener" target="_blank">
+                Datenschutzerklärung von Vercel
+              </a>
+              .
             </p>
 
             <h2>Anfrage- und Bewerbungsformular</h2>
@@ -63,7 +71,14 @@ export default function Datenschutz() {
             </p>
             <p>
               Das Formular schickt Ihre Angaben als E-Mail an uns. Auf dieser Webseite werden sie nicht
-              gespeichert. <Offen>E-Mail-Dienstleister und Speicherdauer von Anfragen und Bewerbungen</Offen>
+              gespeichert. Ihre IP-Adresse nutzt der Server kurzzeitig, um übermäßig viele Einsendungen zu
+              begrenzen. Wir löschen Ihre Angaben, sobald wir sie nicht mehr brauchen und keine gesetzlichen
+              Aufbewahrungspflichten bestehen, Bewerbungen nach Abschluss des Verfahrens und Ablauf der Fristen
+              für mögliche Ansprüche.
+            </p>
+            <p>
+              Sie sind nicht verpflichtet, uns diese Angaben zu machen. Ohne sie können wir Ihr Anliegen aber
+              nicht bearbeiten.
             </p>
             <p>
               Ihre Einwilligung können Sie jederzeit widerrufen, zum Beispiel per E-Mail an{" "}
@@ -96,17 +111,63 @@ export default function Datenschutz() {
                   verbindliche Auskunft.
                 </p>
                 <p>
-                  <Offen>Vertragspartner bei Anthropic, Rechtsgrundlage, Auftragsverarbeitung, Übermittlung in Länder außerhalb der EU und Speicherdauer bei Anthropic</Offen>
+                  Grundlage ist unser berechtigtes Interesse, Ihre Fragen schnell zu beantworten (Art. 6 Abs. 1
+                  Buchstabe f DSGVO). Anthropic verarbeitet die Daten auch in den USA. Mehr dazu in der{" "}
+                  <a href="https://www.anthropic.com/legal/privacy" rel="noopener" target="_blank">
+                    Datenschutzerklärung von Anthropic
+                  </a>
+                  .
                 </p>
               </>
             ) : null}
 
+            <h2>Reichweitenmessung</h2>
+            <p>
+              Wir möchten wissen, wie viele Menschen unsere Webseite besuchen und welche Seiten sie ansehen.
+              Dafür setzen wir Google Analytics und Vercel Analytics ein. Beide starten nur, wenn Sie im
+              Cookie-Banner zustimmen. Lehnen Sie ab, wird nichts von ihnen geladen. Grundlage ist Ihre
+              Einwilligung (Art. 6 Abs. 1 Buchstabe a DSGVO, § 25 Abs. 1 TDDDG).
+            </p>
+            <p>
+              Sie können Ihre Entscheidung jederzeit ändern oder widerrufen:{" "}
+              <CookieKnopf className="cookies__link" />. Die Verarbeitung bis zum Widerruf bleibt rechtmäßig.
+            </p>
+
+            <h2>Google Analytics</h2>
+            <p>
+              Anbieter ist die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Google
+              Analytics setzt Cookies (_ga und _ga_ mit einer Kennung), die bis zu zwei Jahre im Browser
+              bleiben. Erfasst werden zum Beispiel aufgerufene Seiten, Zeitpunkt und Dauer des Besuchs, die
+              zuvor besuchte Seite, ungefährer Standort sowie Angaben zu Browser und Gerät. Ihre IP-Adresse
+              speichert Google Analytics nach Angaben von Google nicht. Werbefunktionen haben wir abgeschaltet.
+            </p>
+            <p>
+              Google kann die Daten auch in den USA bei der Google LLC verarbeiten. Sie ist nach dem
+              EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO). Nutzungsdaten einzelner Besucher
+              bewahrt Google Analytics höchstens 14 Monate auf. Mehr dazu in der{" "}
+              <a href="https://policies.google.com/privacy?hl=de" rel="noopener" target="_blank">
+                Datenschutzerklärung von Google
+              </a>
+              .
+            </p>
+
+            <h2>Vercel Analytics</h2>
+            <p>
+              Anbieter ist die Vercel Inc., bei der auch diese Webseite liegt. Vercel Analytics setzt keine
+              Cookies. Erfasst werden aufgerufene Seiten, die zuvor besuchte Seite, das Land und Angaben zu
+              Browser, Betriebssystem und Gerät. Um Besuche zu zählen, bildet Vercel aus der Anfrage einen
+              Kennwert, der nach Angaben von Vercel spätestens nach 24 Stunden verworfen wird. Sie werden
+              dadurch nicht über mehrere Tage oder andere Webseiten hinweg wiedererkannt.
+            </p>
+
             <h2>Cookies und Speicher im Browser</h2>
             <p>
-              Diese Webseite setzt keine Cookies zur Reichweitenmessung oder Werbung. Im Speicher Ihres
-              Browsers merken wir uns zwei Dinge, die nur auf Ihrem Gerät bleiben: ob Sie den Lichtschalter
-              in der Fußzeile auf „Licht aus“ gestellt haben und ob die Eingangsanimation der Startseite
-              bei diesem Besuch schon gelaufen ist. Beides dient allein der Darstellung.
+              Cookies setzt diese Webseite nur, wenn Sie der Reichweitenmessung zustimmen, und dann nur die
+              von Google Analytics. Cookies für Werbung gibt es nicht. Im Speicher Ihres Browsers merken wir
+              uns drei Dinge, die nur auf Ihrem Gerät bleiben: Ihre Entscheidung im Cookie-Banner (für zwölf
+              Monate), ob Sie den Lichtschalter in der Fußzeile auf „Licht aus“ gestellt haben und ob die
+              Eingangsanimation der Startseite bei diesem Besuch schon gelaufen ist. Das ist nötig, damit die
+              Seite so funktioniert, wie Sie es eingestellt haben (§ 25 Abs. 2 TDDDG).
               {assistentAktiv
                 ? " Wenn Sie den KI-Assistenten nutzen, kommt Ihr Gespräch mit ihm dazu, bis Sie den Tab schließen."
                 : null}
@@ -119,11 +180,8 @@ export default function Datenschutz() {
               eingebettet.
             </p>
             <p>
-              Links zu Google Maps, zum Google-Profil und zu Facebook öffnen die Seiten dieser Anbieter.
+              Links zu Google Maps, zum Google-Profil, zu Facebook und zu Instagram öffnen die Seiten dieser Anbieter.
               Erst wenn Sie einen solchen Link anklicken, verarbeitet der jeweilige Anbieter Daten.
-            </p>
-            <p>
-              <Offen>Falls Reichweitenmessung gewünscht ist: Dienst, Einwilligung und Text ergänzen</Offen>
             </p>
 
             <h2>Ihre Rechte</h2>
@@ -137,8 +195,16 @@ export default function Datenschutz() {
               <li>eine erteilte Einwilligung jederzeit zu widerrufen.</li>
             </ul>
             <p>
-              Außerdem können Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel
-              beim Bayerischen Landesamt für Datenschutzaufsicht.
+              Beruht eine Verarbeitung auf unserem berechtigten Interesse, können Sie ihr aus Gründen
+              widersprechen, die sich aus Ihrer besonderen Situation ergeben (Art. 21 DSGVO).
+            </p>
+            <p>
+              Außerdem können Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren. Für uns zuständig ist
+              das Bayerische Landesamt für Datenschutzaufsicht, Promenade 18, 91522 Ansbach,{" "}
+              <a href="https://www.lda.bayern.de" rel="noopener" target="_blank">
+                www.lda.bayern.de
+              </a>
+              .
             </p>
           </div>
         </div>
