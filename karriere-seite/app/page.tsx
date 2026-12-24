@@ -4,6 +4,7 @@ import { preload } from "react-dom";
 import { Auftakt } from "@/bausteine/Auftakt";
 import { Bewerbungsformular } from "@/bausteine/Bewerbungsformular";
 import { Film } from "@/bausteine/Film";
+import { Urkunde } from "@/bausteine/Urkunde";
 import { Zeichen } from "@/bausteine/Zeichen";
 import { filme, firma } from "@/daten/firma";
 import { offeneStellen, zahlwort } from "@/daten/stellen";
@@ -12,6 +13,28 @@ import besprechung from "@/bilder/film/besprechung.jpg";
 import elmar from "@/bilder/film/elmar-preis.jpg";
 import handgriff from "@/bilder/film/handgriff.jpg";
 import werkstatt from "@/bilder/film/werkstatt-nah.jpg";
+import urkundeGratulation from "@/bilder/urkunden/germering-gratulation-elmar.webp";
+import urkundeJubilaeum from "@/bilder/urkunden/germering-jubilaeum-15.webp";
+import urkundeIso from "@/bilder/urkunden/iso-9001-2015.webp";
+
+/** Zertifikat und Schreiben der Stadt Germering, vom Auftraggeber am 24.12.2026 geliefert. */
+const urkunden = [
+  {
+    bild: urkundeIso,
+    text: "Zertifiziert nach ISO\u00A09001:2015",
+    alt: "Zertifikat der QAS International GmbH: Die Mat-Elektrotechnik GmbH erfüllt die Norm ISO 9001:2015, gültig bis 29. September 2027",
+  },
+  {
+    bild: urkundeJubilaeum,
+    text: "15 Jahre in Germering, Urkunde der Stadt",
+    alt: "Urkunde der Stadt Germering „Jubiläum 15“ für die Mat-Elektrotechnik GmbH vom April 2025",
+  },
+  {
+    bild: urkundeGratulation,
+    text: "Glückwunsch der Stadt Germering zum ELMAR",
+    alt: "Schreiben der Stadt Germering „Gratulation“ zum Markenpreis ELMAR 2023 vom April 2025",
+  },
+];
 
 /**
  * Startseite der Karriere-Seite, schlichte Fassung nach den Wünschen des Auftraggebers vom 10.12.2026:
@@ -33,7 +56,7 @@ export default function Startseite() {
           <span className="leitung__strom" />
         </div>
 
-        {/* 2. Auszeichnungen. [OFFEN: Zertifikate vom Betrieb, drei Plätze sind vorgesehen] */}
+        {/* 2. Auszeichnungen und Zertifikate */}
         <section className="abschnitt abschnitt--siegel" id="auszeichnungen" aria-labelledby="auszeichnungen-titel">
           <span className="abschnitt__knoten" aria-hidden="true" />
           <div className="rahmen zweispalter">
@@ -52,12 +75,10 @@ export default function Startseite() {
                 </div>
                 <p>{firma.auszeichnung}</p>
               </li>
-              {[1, 2, 3].map((n) => (
-                <li className="siegel siegel--offen" key={n}>
-                  <div className="siegel__feld">
-                    <Zeichen name="siegel" groesse="gross" />
-                  </div>
-                  <p>Zertifikat folgt</p>
+              {urkunden.map((u) => (
+                <li className="siegel" key={u.text}>
+                  <Urkunde bild={u.bild} alt={u.alt} sizes="(min-width: 900px) 170px, 44vw" />
+                  <p>{u.text}</p>
                 </li>
               ))}
             </ul>

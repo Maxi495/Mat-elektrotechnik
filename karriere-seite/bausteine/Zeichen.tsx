@@ -25,10 +25,6 @@ const zeichen = {
   stecker: [L("M9 3v5"), L("M15 3v5"), L("M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0z"), L("M12 17v4")],
   extern: [L("M10 5H5v14h14v-5"), L("M14 5h5v5"), L("M19 5l-8 8")],
   hochladen: [L("M12 16V4.5"), L("M7 9.5l5-5 5 5"), L("M4.5 19.5h15")],
-  siegel: [
-    <circle key="k" cx="12" cy="9" r="5.5" pathLength={1} />,
-    L("M8.6 13.4L7 21l5-2.6 5 2.6-1.6-7.6"),
-  ],
   // Bildfolge anhalten und weiterlaufen lassen, Film abspielen
   pause: [L("M9 6v12"), L("M15 6v12")],
   abspielen: [L("M8.5 5.5v13l10-6.5z")],
