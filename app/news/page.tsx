@@ -50,17 +50,19 @@ export default function News() {
 /**
  * Eine Meldung. Die Leitmeldung zeigt ihr Hauptfoto schon oben im Kopfbild, die übrigen zeigen es hier über den
  * weiteren Fotos. Urkunden und Zeitungsausschnitte (ganz) stehen unbeschnitten nebeneinander, ein Klick vergrößert sie.
+ * Ein einzelnes Blatt wie der Merkur-Artikel steht am Rechner groß neben dem Text (meldung--blatt, seit 24.12.2026).
  */
 function Artikel({ m, mitBild }: { m: Meldung; mitBild: boolean }) {
   const fotos = mitBild ? [m.bild, ...m.weitere] : m.weitere;
   const ganz = fotos.length > 0 && fotos.every((f) => f.ganz);
+  const blatt = ganz && fotos.length === 1;
   const klasse = ganz
     ? "meldung__weitere meldung__weitere--ganz"
     : mitBild
       ? "meldung__weitere meldung__weitere--mit-haupt"
       : "meldung__weitere";
   return (
-    <article className="meldung" aria-labelledby={m.id}>
+    <article className={blatt ? "meldung meldung--blatt" : "meldung"} aria-labelledby={m.id}>
       <div className="meldung__kopf">
         <p className="klein">
           <time dateTime={m.datum}>{m.datumText}</time>
@@ -75,7 +77,7 @@ function Artikel({ m, mitBild }: { m: Meldung; mitBild: boolean }) {
       <div className={klasse} data-anzahl={fotos.length}>
         {fotos.map((b, i) =>
           b.ganz ? (
-            <Grossbild foto={b} key={b.alt} sizes="(min-width: 700px) 34rem, 92vw" />
+            <Grossbild foto={b} key={b.alt} sizes={blatt ? "(min-width: 1024px) 44rem, 92vw" : "(min-width: 700px) 34rem, 92vw"} />
           ) : (
             <div className="bildrahmen" key={b.alt}>
               <Image

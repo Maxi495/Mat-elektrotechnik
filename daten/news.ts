@@ -104,7 +104,7 @@ export const meldungen: Meldung[] = [
     absaetze: [
       "Einen Monat nach der Preisverleihung hat der Münchner Merkur das Haus des Jahres 2025 vorgestellt: Im Lokalteil Landkreis Süd erschien der Bericht „Zuhause mit Offenheit fürs Leben“ über das Zweifamilienhaus aus Holz in Feldkirchen.",
       "Der Artikel erzählt, wie das Haus innerhalb eines Jahres entstand, wie offen seine Räume ineinander übergehen und wie sie sich später verändern lassen. Erwähnt wird auch der 1.\u00a0Preis im Buch „Häuser des Jahres“ des Callwey Verlags.",
-      "Für dieses Haus haben wir die Photovoltaikanlage und die Stromverteilung gebaut. Ein Klick auf den Zeitungsausschnitt vergrößert ihn.",
+      "Für dieses Haus haben wir die Photovoltaikanlage und die Stromverteilung gebaut.",
     ],
     bild: {
       src: merkurArtikel,
