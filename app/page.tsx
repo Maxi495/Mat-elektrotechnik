@@ -37,7 +37,7 @@ export const metadata: Metadata = seitenMeta({
 /** Slogan über dem Video. */
 const zeilen = ["Ihr Elektro-Meisterbetrieb", "in Germering und München"];
 
-/** Stumme Bildfolge aus den Firmenfilmen, eigener Schnitt der Bildfolge von der Bewerbungsseite: beginnt mit Firmensitz und Fahrzeugen (README, "Erster Bildschirm"). */
+/** Stumme Bildfolge aus den Firmenfilmen, dieselben Dateien wie auf der Bewerbungsseite: beginnt mit Firmensitz und Fahrzeugen (README, "Erster Bildschirm"). */
 const startVideo = {
   gross: "/videos/start-1080.mp4",
   klein: "/videos/start-720.mp4",

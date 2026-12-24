@@ -7,9 +7,10 @@
 #   kurzfilm-720.mp4         Kurzversion, 720p, für Handys, rund 19 MB
 #   firmenfilm-720.mp4       lange Fassung (6:25), 720p, auf knapp 49 MiB gerechnet.
 #                            GitHub warnt ab 50 MiB je Datei, deshalb nicht größer.
-#   vorschau-1080.mp4        stumme Bildfolge für den Auftakt (23 s), rund 6 MB
-#   vorschau-720.mp4         dieselbe Bildfolge für Handys, rund 3 MB
-#   vorschau-standbild.webp  erstes Bild der Bildfolge
+#   start-1080.mp4           stumme Bildfolge für den Auftakt (20,5 s), rund 6 MB. Dieselben
+#                            start-Dateien liegen auch in public/videos/ der Hauptseite.
+#   start-720.mp4            dieselbe Bildfolge für Handys, rund 3 MB
+#   start-standbild.webp     erstes Bild der Bildfolge
 #
 # Alle Videos: H.264 mit 30 Bildern je Sekunde, Kopfdaten vorn, damit der Film sofort startet
 # und man springen kann. Der Ton der Filme bleibt unverändert (AAC).
@@ -63,18 +64,17 @@ for durchgang in 1 2; do
     -level:v 3.1 "${BILD[@]}" "${ton[@]}"
 done
 
-# Bildfolge für den Auftakt: zehn kurze Szenen aus beiden Filmen, ohne Überblendung und ohne
+# Bildfolge für den Auftakt: neun kurze Szenen aus beiden Filmen, ohne Überblendung und ohne
 # eingeblendete Namen, stumm. Je Zeile: Film, Start (s), Dauer (s), Tempo (0.5 = halbe Geschwindigkeit).
 SZENEN=(
+  "kurz 16.4 1.9 1"     # Firmensitz mit Fuhrpark
   "kurz 48.5 2.2 1"     # Schulung in der Werkstatt, alle Kollegen
   "lang 129.25 2.2 1"   # drei Kollegen mit Bauteil
-  "kurz 16.4 1.9 1"     # Firmensitz mit Fuhrpark
   "kurz 86.9 2.3 1"     # Fahrzeug unterwegs
   "lang 307.25 2.6 1"   # Treppenhaus mit Logo
   "lang 296.85 1.8 1"   # drei Kollegen an der Übungswand
   "lang 294.25 2.2 1"   # Hände an der Übungswand
   "kurz 100.25 3.0 1"   # Plan am Bildschirm, Besprechung
-  "lang 340.0 2.7 1"    # Besprechung am Tisch
   "kurz 113.85 1.15 0.5" # Handschlag, halbe Geschwindigkeit
 )
 n=0
@@ -92,12 +92,12 @@ ffmpeg "${LEISE[@]}" -f concat -safe 0 -i "$TMP/liste.txt" -c copy "$TMP/vorscha
 
 ffmpeg "${LEISE[@]}" -i "$TMP/vorschau-roh.mp4" -an -map_metadata -1 \
   -c:v libx264 -preset slow -crf 27 -maxrate 2600k -bufsize 5200k -level:v 4.0 "${BILD[@]}" \
-  -movflags +faststart "$ZIEL/vorschau-1080.mp4"
+  -movflags +faststart "$ZIEL/start-1080.mp4"
 ffmpeg "${LEISE[@]}" -i "$TMP/vorschau-roh.mp4" -an -map_metadata -1 \
   -vf "scale=1280:720:flags=lanczos" \
   -c:v libx264 -preset slow -crf 27 -maxrate 1200k -bufsize 2400k -level:v 3.1 "${BILD[@]}" \
-  -movflags +faststart "$ZIEL/vorschau-720.mp4"
+  -movflags +faststart "$ZIEL/start-720.mp4"
 ffmpeg "${LEISE[@]}" -i "$TMP/vorschau-roh.mp4" -frames:v 1 -vf "scale=1600:-2:flags=lanczos" \
-  -c:v libwebp -quality 80 "$ZIEL/vorschau-standbild.webp"
+  -c:v libwebp -quality 80 "$ZIEL/start-standbild.webp"
 
 ls -la "$ZIEL"

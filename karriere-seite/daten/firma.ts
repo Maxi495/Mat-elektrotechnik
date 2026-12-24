@@ -49,8 +49,8 @@ export const filme = {
     datei: "/videos/firmenfilm-720.mp4",
   },
   vorschau: {
-    gross: "/videos/vorschau-1080.mp4",
-    klein: "/videos/vorschau-720.mp4",
-    standbild: "/videos/vorschau-standbild.webp",
+    gross: "/videos/start-1080.mp4",
+    klein: "/videos/start-720.mp4",
+    standbild: "/videos/start-standbild.webp",
   },
 } as const;
