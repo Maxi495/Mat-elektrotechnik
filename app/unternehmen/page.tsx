@@ -6,11 +6,9 @@ import { Gebiet, Vertrauensleiste } from "@/bausteine/Abschnitte";
 import { Film } from "@/bausteine/Film";
 import { Abschlussband, Abschnitt, Hakenliste, Seite, Seitenkopf, nr } from "@/bausteine/Geruest";
 import { Grossbild } from "@/bausteine/Grossbild";
-import { Portraet } from "@/bausteine/Karten";
 import { KnopfLink } from "@/bausteine/Knopf";
 import { leistungsPfad } from "@/daten/adressen";
 import { firma } from "@/daten/firma";
-import { team } from "@/daten/team";
 import { geschichte, werte } from "@/daten/unternehmen";
 import { seitenMeta } from "@/lib/seo";
 
@@ -26,11 +24,11 @@ import urkundeGratulation from "@/bilder/urkunde-germering-gratulation-elmar.web
 export const metadata: Metadata = seitenMeta({
   titel: "Über uns: Meisterbetrieb in Germering | Mat-Elektrotechnik",
   beschreibung:
-    "Mat-Elektrotechnik aus Germering: 2010 gegründet, seit 2018 GmbH. Lernen Sie Team, Geschichte und Auszeichnungen des Elektro-Meisterbetriebs kennen.",
+    "Mat-Elektrotechnik aus Germering: 2010 gegründet, seit 2018 GmbH. Lernen Sie Geschichte und Auszeichnungen des Elektro-Meisterbetriebs kennen.",
   pfad: "/unternehmen",
 });
 
-/** Über uns. Abschnitte: Informationsarchitektur.md, 7.5. */
+/** Über uns. Abschnitte: Informationsarchitektur.md, 7.5. Ohne Team-Abschnitt und Porträts (Wunsch vom 24.12.2026). */
 export default function UeberUns() {
   const preis = firma.auszeichnungen[0];
   const iso = firma.zertifikat;
@@ -89,26 +87,8 @@ export default function UeberUns() {
         </figure>
       </Abschnitt>
 
-      {/* 4. Team mit Fotos und Funktion */}
-      <Abschnitt
-        art="dunkel"
-        titel="Die Menschen hinter Mat-Elektrotechnik"
-        vorspann="Know-how hat viele Gesichter. Diese hier kommen zu Ihnen."
-      >
-        <div className="teamraster" data-reihe>
-          {team.map((m, i) => (
-            <Portraet mitglied={m} key={i} i={i} />
-          ))}
-        </div>
-        <p style={{ marginTop: "var(--a-7)" }}>
-          <Link className="textlink" href="/karriere">
-            Offene Stellen ansehen
-          </Link>
-        </p>
-      </Abschnitt>
-
       {/*
-        5. Auszeichnungen und Nachweise. Das ISO-Zertifikat und die zwei Schreiben der Stadt Germering (April 2025)
+        4. Auszeichnungen und Nachweise. Das ISO-Zertifikat und die zwei Schreiben der Stadt Germering (April 2025)
         hat Aleksandar am 24.12.2026 als Scan geliefert. Das Zertifikat darf laut Text öffentlich gezeigt werden.
       */}
       <Abschnitt id="auszeichnungen" titel="Ausgezeichnet und zertifiziert">
@@ -217,7 +197,7 @@ export default function UeberUns() {
         </div>
       </Abschnitt>
 
-      {/* 6. Einzugsgebiet mit Karte */}
+      {/* 5. Einzugsgebiet mit Karte */}
       <Abschnitt
         art="nebel"
         titel="Unser Einzugsgebiet: Germering, München und Umgebung"
@@ -226,7 +206,7 @@ export default function UeberUns() {
         <Gebiet />
       </Abschnitt>
 
-      {/* 7. Firmenvideo */}
+      {/* 6. Firmenvideo */}
       <Abschnitt titel="Mat-Elektrotechnik im Film">
         <Film
           datei={firma.video.datei}
@@ -236,7 +216,7 @@ export default function UeberUns() {
         />
       </Abschnitt>
 
-      {/* 8. Zwei Wege am Ende */}
+      {/* 7. Zwei Wege am Ende */}
       <Abschlussband
         titel="Wir sind für Sie da und freuen uns auf Ihre Nachricht"
         text="Sie haben ein Vorhaben oder möchten bei uns arbeiten? Beides beginnt mit einem Klick."

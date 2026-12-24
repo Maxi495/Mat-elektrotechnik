@@ -13,7 +13,6 @@ import {
 import { kernort, muenchen, umkreis, umland } from "@/daten/orte";
 import { referenzen } from "@/daten/referenzen";
 import { bewerbungsSchritte, offeneStellen, stellen, vorteile } from "@/daten/stellen";
-import { team } from "@/daten/team";
 import { geschichte, werte } from "@/daten/unternehmen";
 import { zielgruppen } from "@/daten/zielgruppen";
 
@@ -58,9 +57,6 @@ const erreichbar = firma.erreichbarkeit.bestaetigt
   ? `${firma.erreichbarkeit.tage}, ${firma.erreichbarkeit.anzeige}`
   : `${firma.erreichbarkeit.tage}. (Keine Angabe: Uhrzeiten.)`;
 
-const funktionen = new Map<string, number>();
-for (const m of team) funktionen.set(m.funktion, (funktionen.get(m.funktion) ?? 0) + 1);
-
 const betrieb = `## Betrieb
 ${punkte([
   `Name: ${firma.name}, kurz ${firma.kurzname}`,
@@ -73,7 +69,7 @@ ${punkte([
   `Google-Bewertungen: ${firma.google.noteAnzeige} von 5 Sternen aus ${firma.google.anzahl} Bewertungen, Stand ${datum(firma.google.stand)}. Kundenstimmen im Wortlaut stehen auf [Referenzen](/referenzen).`,
   ...firma.auszeichnungen.map((a) => `Auszeichnung: ${a.name}, ${a.detail}. ${a.text}`),
   `Zertifikat: ${firma.zertifikat.norm} (${firma.zertifikat.titel}), ausgestellt von ${firma.zertifikat.stelle}, Nummer ${firma.zertifikat.nummer}, erstmals am ${firma.zertifikat.erstmals}, gültig bis ${firma.zertifikat.gueltigBis}. Geltungsbereich: ${firma.zertifikat.bereich}. Das Zertifikat und die Urkunden der Stadt Germering stehen auf [Über uns](/unternehmen#auszeichnungen).`,
-  `Team: ${firma.mitarbeiter} Mitarbeiter und ${firma.lehrlinge} Auszubildende. Auf [Über uns](/unternehmen) stehen Fotos mit Funktion (${[...funktionen].map(([f, n]) => (n > 1 ? `${n} × ${f}` : f)).join("; ")}). Mit Namen nennt die Seite nur den Geschäftsführer ${firma.geschaeftsfuehrer}. Nenne keine Namen von Mitarbeitern.`,
+  `Team: ${firma.mitarbeiter} Mitarbeiter und ${firma.lehrlinge} Auszubildende. Mit Namen nennt die Seite nur den Geschäftsführer ${firma.geschaeftsfuehrer}. Nenne keine Namen von Mitarbeitern.`,
   "Keine Angabe: Notdienst oder Erreichbarkeit außerhalb der Zeiten, Anfahrtskosten, Stundensätze, Parkmöglichkeiten, Mitgliedschaft in Verbänden, Partner, Hersteller und Marken, weitere Zertifikate außer ISO 9001, Garantien.",
 ])}
 
@@ -195,7 +191,7 @@ const seiten: [pfad: string, name: string][] = [
   ["/haus", "3D-Haus: ein Haus zum Drehen, das zeigt, wo im Gebäude welche Leistung sitzt"],
   ["/referenzen", "Referenzen und Kundenstimmen"],
   ["/news", "News: Meldungen aus dem Betrieb"],
-  ["/unternehmen", "Über uns: Geschichte, Team, Auszeichnung"],
+  ["/unternehmen", "Über uns: Geschichte, Auszeichnungen, Firmenfilm"],
   ["/karriere", "Karriere und Bewerbung"],
   ...stellen.map((s): [string, string] => [s.pfad, `Stelle ${s.titel}`]),
   ["/kontakt", "Kontakt und Anfahrt"],

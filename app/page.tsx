@@ -162,7 +162,7 @@ export default function Startseite() {
               Auszubildende zusammen. Einige Kunden sind seit der Gründung dabei.
             </p>
             <KnopfLink href="/unternehmen" art="zweit">
-              Team und Geschichte kennenlernen
+              Geschichte und Auszeichnungen ansehen
             </KnopfLink>
           </div>
         </div>

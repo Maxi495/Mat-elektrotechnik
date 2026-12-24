@@ -52,7 +52,7 @@ export default function Danke() {
               Referenzen ansehen
             </KnopfLink>
             <Link className="textlink" href="/unternehmen">
-              Team und Geschichte kennenlernen
+              Geschichte und Auszeichnungen ansehen
             </Link>
           </div>
         </div>

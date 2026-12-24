@@ -3,7 +3,6 @@ import Link from "next/link";
 import { leistungNachId, type Leistung } from "@/daten/leistungen";
 import type { Referenz } from "@/daten/referenzen";
 import type { Bewertung } from "@/daten/bewertungen";
-import type { Teammitglied } from "@/daten/team";
 import { offen } from "@/daten/firma";
 import { nr } from "./Geruest";
 import { PvLogo } from "./PvLogo";
@@ -184,31 +183,6 @@ export function Bewertungskarte({ bewertung: b }: { bewertung: Bewertung }) {
           Mehr
         </button>
       )}
-    </figure>
-  );
-}
-
-/** Team-Porträt in Farbe mit Funktion. Einen Namen trägt nur der Geschäftsführer (daten/team.ts). */
-export function Portraet({ mitglied: m, i = 0 }: { mitglied: Teammitglied; i?: number }) {
-  return (
-    <figure className="portraet" style={nr(i)}>
-      <div className="bildrahmen bildrahmen--1-1">
-        <Image
-          src={m.bild}
-          alt={m.name ? `${m.name}, ${m.funktion} bei Mat-Elektrotechnik` : `${m.funktion} bei Mat-Elektrotechnik`}
-          sizes="(min-width: 1280px) 240px, (min-width: 640px) 30vw, 46vw"
-        />
-      </div>
-      <figcaption className="portraet__text">
-        {m.name ? (
-          <>
-            <span className="portraet__name">{m.name}</span>
-            <span className="klein">{m.funktion}</span>
-          </>
-        ) : (
-          <span className="portraet__name">{m.funktion}</span>
-        )}
-      </figcaption>
     </figure>
   );
 }

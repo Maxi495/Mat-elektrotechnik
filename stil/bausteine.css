@@ -1269,54 +1269,6 @@ a.marke:active {
   transform: scaleX(-1);
 }
 
-/* Team-Porträt: von Anfang an in Farbe. Design.md sah Schwarzweiß vor, der Auftraggeber wollte am 26.11.2026 Farbe. */
-.portraet {
-  position: relative;
-  display: block;
-}
-
-.portraet__text {
-  margin-top: var(--a-3);
-  display: grid;
-  gap: 2px;
-}
-
-.portraet__name {
-  color: var(--f-titel);
-  font-weight: 600;
-  transition: transform var(--d-ruhig) var(--k-schalter);
-}
-
-@media (hover: hover) {
-  .portraet:hover .portraet__name {
-    transform: translateX(4px);
-  }
-}
-
-.teamraster {
-  display: grid;
-  gap: var(--a-6) var(--spalte);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-@media (min-width: 640px) {
-  .teamraster {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .teamraster {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1280px) {
-  .teamraster {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-
 /* Stellenzeile */
 .stellenliste {
   border-top: 1px solid var(--f-linie);
