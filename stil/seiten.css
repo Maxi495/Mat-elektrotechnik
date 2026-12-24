@@ -878,6 +878,24 @@ html:not(.js) .sicherung {
   max-width: 68ch;
 }
 
+/* Am Rechner steht die Textspalte samt Überschrift in der Fenstermitte (Impressum und Datenschutz). */
+@media (min-width: 1024px) {
+  .rahmen:has(> .rechtstext) {
+    padding-inline: var(--inhalt-links);
+  }
+
+  .rechtstext {
+    margin-inline: auto;
+  }
+
+  .seitenkopf:has(+ .abschnitt .rechtstext) .seitenkopf__raster {
+    max-width: 68ch;
+    /* Gleicht den Kanal der Leitung links aus */
+    margin-inline: auto;
+    translate: calc(var(--kanal-aktiv) / -2);
+  }
+}
+
 .rechtstext > * + * {
   margin-top: var(--a-4);
 }

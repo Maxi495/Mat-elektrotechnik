@@ -690,6 +690,16 @@ html:has(.grossbild[open]) {
   max-width: none;
 }
 
+/* Am Rechner steht die Textspalte samt Überschrift in der Fenstermitte */
+@media (min-width: 1024px) {
+  .recht .rahmen {
+    display: grid;
+    grid-template-columns: minmax(0, 68ch);
+    justify-content: center;
+    padding-inline: var(--inhalt-links);
+  }
+}
+
 .recht h1 {
   margin-bottom: var(--a-7);
   hyphens: auto;
