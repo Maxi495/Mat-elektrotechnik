@@ -10,17 +10,20 @@ export function Grossbild({
   foto,
   sizes,
   unterschrift,
+  ohneZeiger = false,
 }: {
   foto: { src: StaticImageData; alt: string; nachweis?: string };
   sizes: string;
   unterschrift?: ReactNode;
+  /** Ohne den Hinweis "Ansehen" am Mauszeiger */
+  ohneZeiger?: boolean;
 }) {
   const bild = (
     <a
       className="bildrahmen bildrahmen--ganz"
       href={foto.src.src}
       data-gross
-      data-zeiger="ansehen"
+      data-zeiger={ohneZeiger ? undefined : "ansehen"}
       aria-label={`${foto.alt}. Groß anzeigen`}
     >
       <Image src={foto.src} alt={foto.alt} sizes={sizes} />

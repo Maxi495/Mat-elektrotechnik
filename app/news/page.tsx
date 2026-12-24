@@ -77,7 +77,7 @@ function Artikel({ m, mitBild }: { m: Meldung; mitBild: boolean }) {
       <div className={klasse} data-anzahl={fotos.length}>
         {fotos.map((b, i) =>
           b.ganz ? (
-            <Grossbild foto={b} key={b.alt} sizes={blatt ? "(min-width: 1024px) 44rem, 92vw" : "(min-width: 700px) 34rem, 92vw"} />
+            <Grossbild foto={b} key={b.alt} ohneZeiger={blatt} sizes={blatt ? "(min-width: 1024px) 44rem, 92vw" : "(min-width: 700px) 34rem, 92vw"} />
           ) : (
             <div className="bildrahmen" key={b.alt}>
               <Image

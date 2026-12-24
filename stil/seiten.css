@@ -1408,28 +1408,6 @@ html:not(.js) .sicherung {
   filter: brightness(1.06);
 }
 
-.meldung--blatt .bildrahmen--ganz::before {
-  content: "Artikel vergrößern";
-  position: absolute;
-  right: var(--a-4);
-  bottom: var(--a-4);
-  z-index: 1;
-  padding: 10px 18px;
-  border-radius: var(--r-rund);
-  background: #15181d;
-  color: #fff;
-  font-size: var(--gr-klein);
-  font-weight: 600;
-  line-height: 1.2;
-  transition: background-color var(--d-sofort) linear;
-}
-
-@media (hover: hover) {
-  .meldung--blatt .bildrahmen--ganz:hover::before {
-    background: var(--rot);
-  }
-}
-
 @media (min-width: 700px) {
   .meldung--blatt .meldung__weitere--ganz[data-anzahl="1"] {
     grid-template-columns: minmax(0, 44rem);
