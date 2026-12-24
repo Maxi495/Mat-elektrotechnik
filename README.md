@@ -29,13 +29,9 @@ Für den Versand von Anfrage und Bewerbung. Ohne sie zeigt das Formular eine Feh
 
 | Variable | Pflicht | Bedeutung |
 |---|---|---|
-| `SMTP_HOST` | ja | Postausgangsserver, zum Beispiel `smtp.ionos.de` |
-| `SMTP_PORT` | nein | Standard `587`. Bei `465` wird verschlüsselt verbunden |
-| `SMTP_USER` | ja | Benutzername des Postfachs |
-| `SMTP_PASS` | ja | Passwort des Postfachs |
-| `ANFRAGE_EMPFAENGER` | nein | Empfänger der Anfragen. Standard `info@mat-elektrotechnik.de` |
-| `BEWERBUNG_EMPFAENGER` | nein | Empfänger der Bewerbungen. Standard wie Anfragen |
-| `ANFRAGE_ABSENDER` | nein | Absenderadresse. Standard `SMTP_USER` |
+| `RESEND_API_KEY` | ja | Schlüssel von Resend mit der Berechtigung "Sending access" |
+| `CONTACT_FROM` | ja | Absenderadresse, zum Beispiel `onboarding@resend.dev`. Damit liefert Resend nur an die Adresse des Resend-Kontos |
+| `CONTACT_TO` | ja | Empfänger der Anfragen und Bewerbungen |
 | `INDEXIERUNG` | nein | `an` gibt die Seite für Suchmaschinen frei, `aus` sperrt sie. Ohne Angabe: frei nur auf der echten Domain |
 | `ANFRAGE_TESTMODUS` | nein | `1` verschickt nichts und schreibt die Nachricht ins Protokoll. Nur zum Testen |
 | `ANTHROPIC_API_KEY` | nein | Schlüssel der Claude Console für den KI-Assistenten. Ohne ihn gibt es den Assistenten nicht (Abschnitt "KI-Assistent") |
@@ -225,6 +221,6 @@ Eigene Bewerbungsseite mit eigener Domain, als eigene Next.js-App im Ordner `kar
 - **Auftakt:** Hinter dem Slogan (`slogan` in `daten/firma.ts`) läuft stumm eine Bildfolge aus beiden Firmenfilmen (23 Sekunden, ohne eingeblendete Namen). Sie startet nur, wenn der Besucher Bewegung zulässt und nicht im Datensparmodus surft, sonst steht das Standbild (`bausteine/Auftakt.tsx`).
 - **Videos:** liegen in `public/videos/` und stammen vom YouTube-Kanal des Betriebs. `werkzeuge/videos-holen.sh` lädt sie und erzeugt alle Dateien neu (braucht yt-dlp und ffmpeg). Keine Datei über 50 MiB, sonst warnt GitHub. Der lange Film ist deshalb in 720p.
 - **Bewerbungsformular** (`bausteine/Bewerbungsformular.tsx`, Versand in `app/aktionen.ts`, Auswahl und Grenzen in `daten/bewerbung.ts`): Pflicht sind Stelle, Name, Telefon oder E-Mail und die Einwilligung. Freiwillig: Wohnort, Ausbildung, Berufserfahrung, Nachricht, Lebenslauf, Anschreiben und Zeugnisse (PDF, Word oder Foto, zusammen höchstens 4 MB, weil Vercel je Anfrage nur 4,5 MB annimmt). Eine Stellen-Kachel wählt ihre Stelle im Formular vor. Mit Skript erscheint die Bestätigung im Formular, ohne Skript folgt die Seite `/danke`. Falle gegen automatische Einsendungen und Bremse (fünf Einsendungen in zehn Minuten) sind von der Hauptseite übernommen.
-- **Umgebungsvariablen für den Versand:** dieselben Namen wie im Hauptprojekt, im Vercel-Projekt der Karriere-Seite noch einmal eintragen: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, dazu nach Wunsch `BEWERBUNG_EMPFAENGER` (Standard: `info@mat-elektrotechnik.de`) und `ANFRAGE_ABSENDER`. Ohne sie zeigt das Formular eine Fehlermeldung mit Telefonnummer und E-Mail-Adresse. `ANFRAGE_TESTMODUS=1` verschickt nichts und schreibt die Bewerbung ins Protokoll. Lokal steht das in `karriere-seite/.env.local` (nicht im Repo).
+- **Umgebungsvariablen für den Versand:** dieselben Namen wie im Hauptprojekt, im Vercel-Projekt der Karriere-Seite noch einmal eintragen: `RESEND_API_KEY`, `CONTACT_FROM`, `CONTACT_TO`. Ohne sie zeigt das Formular eine Fehlermeldung mit Telefonnummer und E-Mail-Adresse. `ANFRAGE_TESTMODUS=1` verschickt nichts und schreibt die Bewerbung ins Protokoll. Lokal steht das in `karriere-seite/.env.local` (nicht im Repo).
 - **Gestaltung und Inhalte:** `stil/werte.css`, die Bausteine sowie `daten/firma.ts` und `daten/stellen.ts` sind von der Hauptseite übernommen. Ändert sich dort etwas, hier nachziehen.
 - **Offen:** Zugangsdaten für den Mailversand in Vercel, Zertifikate vom Betrieb, Aufgaben und Anforderungen der Bürostelle, eigene Stellenseiten (die Kacheln führen vorerst zum Formular), Untertitel des Films, Domain. Die Seite ist für Suchmaschinen gesperrt (`robots` in `app/layout.tsx`).

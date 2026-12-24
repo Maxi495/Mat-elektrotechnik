@@ -2,7 +2,6 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import nodemailer from "nodemailer";
 import { anfrageGruppen, gruppenMitFirma, rueckrufzeiten } from "@/daten/anfrage";
 import { firma } from "@/daten/firma";
 import { leistungen } from "@/daten/leistungen";
@@ -11,12 +10,13 @@ import { stellen } from "@/daten/stellen";
 /**
  * Versand von Anfrage und Bewerbung (Informationsarchitektur.md, Abschnitt 10).
  *
- * Zugangsdaten kommen ausschließlich aus Umgebungsvariablen:
- *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS   Postausgang, über den die Nachricht verschickt wird
- *   ANFRAGE_EMPFAENGER                           Empfänger der Anfragen (Standard: info@mat-elektrotechnik.de)
- *   BEWERBUNG_EMPFAENGER                         Empfänger der Bewerbungen (Standard: wie Anfragen)
- *   ANFRAGE_ABSENDER                             Absenderadresse (Standard: SMTP_USER)
- *   ANFRAGE_TESTMODUS=1                          verschickt nichts und schreibt die Nachricht ins Protokoll
+ * Verschickt wird über Resend. Die Angaben kommen ausschließlich aus Umgebungsvariablen,
+ * mit denselben Namen wie bei webgipfel:
+ *   RESEND_API_KEY        Schlüssel von Resend, Berechtigung "Sending access"
+ *   CONTACT_FROM          Absenderadresse. onboarding@resend.dev liefert nur an die Adresse des Resend-Kontos,
+ *                         jede andere Adresse braucht eine bei Resend bestätigte Domain
+ *   CONTACT_TO            Empfänger der Nachrichten
+ *   ANFRAGE_TESTMODUS=1   verschickt nichts und schreibt die Nachricht ins Protokoll
  *
  * Schutz: ein unsichtbares Feld als Falle für automatische Einsendungen, eine Bremse je Absender
  * und die Prüfung der Anhänge an ihrem Inhalt statt an der Angabe des Browsers.
@@ -139,13 +139,11 @@ async function verschicke({
   betreff,
   inhalt,
   antwortAn,
-  empfaenger,
   anhaenge,
 }: {
   betreff: string;
   inhalt: string;
   antwortAn?: string;
-  empfaenger: string;
   anhaenge: Anhang[];
 }): Promise<boolean> {
   if (process.env.ANFRAGE_TESTMODUS === "1") {
@@ -153,28 +151,37 @@ async function verschicke({
     return true;
   }
 
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
-    console.error("Formular-Versand ist nicht eingerichtet: SMTP_HOST, SMTP_USER oder SMTP_PASS fehlt.");
+  const { RESEND_API_KEY, CONTACT_FROM, CONTACT_TO } = process.env;
+  if (!RESEND_API_KEY || !CONTACT_FROM || !CONTACT_TO) {
+    console.error("Formular-Versand ist nicht eingerichtet:", {
+      RESEND_API_KEY: Boolean(RESEND_API_KEY),
+      CONTACT_FROM: Boolean(CONTACT_FROM),
+      CONTACT_TO: Boolean(CONTACT_TO),
+    });
     return false;
   }
 
-  const port = Number(SMTP_PORT ?? 587);
   try {
-    const postausgang = nodemailer.createTransport({
-      host: SMTP_HOST,
-      port,
-      secure: port === 465,
-      auth: { user: SMTP_USER, pass: SMTP_PASS },
+    const antwort = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: CONTACT_FROM.includes("<") ? CONTACT_FROM : `${firma.kurzname} Webseite <${CONTACT_FROM}>`,
+        to: [CONTACT_TO],
+        reply_to: antwortAn || undefined,
+        subject: einzeilig(betreff).slice(0, 180),
+        text: inhalt,
+        attachments: anhaenge.map((a) => ({
+          filename: a.filename,
+          content: a.content.toString("base64"),
+          content_type: a.contentType,
+        })),
+      }),
     });
-    await postausgang.sendMail({
-      from: `"${firma.kurzname} Webseite" <${process.env.ANFRAGE_ABSENDER ?? SMTP_USER}>`,
-      to: empfaenger,
-      replyTo: antwortAn || undefined,
-      subject: einzeilig(betreff).slice(0, 180),
-      text: inhalt,
-      attachments: anhaenge,
-    });
+    if (!antwort.ok) {
+      console.error("Resend hat die Nachricht abgelehnt:", antwort.status, await antwort.text());
+      return false;
+    }
     return true;
   } catch (grund) {
     console.error("Formular-Versand gescheitert:", grund);
@@ -273,7 +280,6 @@ export async function sendeAnfrage(_vorher: FormularStand, daten: FormData): Pro
     betreff: `Anfrage über die Webseite: ${vorhaben}`,
     inhalt,
     antwortAn: werte.email,
-    empfaenger: process.env.ANFRAGE_EMPFAENGER ?? firma.email,
     anhaenge: foto.anhang ? [foto.anhang] : [],
   });
 
@@ -342,8 +348,6 @@ export async function sendeBewerbung(_vorher: FormularStand, daten: FormData): P
     betreff: `Bewerbung über die Webseite: ${stelle}`,
     inhalt,
     antwortAn: werte.email,
-    empfaenger:
-      process.env.BEWERBUNG_EMPFAENGER ?? process.env.ANFRAGE_EMPFAENGER ?? firma.email,
     anhaenge: lebenslauf.anhang ? [lebenslauf.anhang] : [],
   });
 
