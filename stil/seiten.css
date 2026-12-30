@@ -46,10 +46,32 @@
   }
 }
 
-/* Karriere: nur Überschrift und Link. Die Fußzeile bleibt trotzdem am unteren Rand des Fensters. */
+/* Karriere: Überschrift, Knopf zur Bewerbungsseite und Teamfoto, alles mittig. */
+.karriere-start {
+  padding-block: var(--a-4) var(--abschnitt);
+}
+
+.karriere-start .brotkrumen {
+  justify-content: center;
+}
+
+.karriere-start__mitte {
+  display: grid;
+  justify-items: center;
+  gap: var(--a-4);
+  margin-block: var(--a-6) var(--a-7);
+  text-align: center;
+}
+
+.karriere-start__bild {
+  max-width: 1200px;
+  margin-inline: auto;
+  aspect-ratio: 16 / 9;
+}
+
 @media (min-width: 768px) {
-  .karriere-link {
-    min-height: calc(100svh - var(--kopf-hoehe) - 19rem);
+  .karriere-start__bild {
+    aspect-ratio: 2 / 1;
   }
 }
 

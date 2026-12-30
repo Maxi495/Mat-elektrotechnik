@@ -181,16 +181,6 @@
   display: block;
 }
 
-/* Knopf zum Anhalten, rechts unten */
-.start-kopf__halt {
-  grid-area: 1 / 1;
-  align-self: end;
-  justify-self: end;
-  color: #fff;
-  background: rgba(12, 14, 18, 0.35);
-  opacity: 0.8;
-}
-
 @media (min-width: 1024px) {
   .start-kopf {
     padding-bottom: var(--a-6);

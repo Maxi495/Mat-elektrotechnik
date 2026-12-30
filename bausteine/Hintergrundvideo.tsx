@@ -2,16 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { Zeichen } from "./Zeichen";
-
 /**
  * Stummes Video als Hintergrund des ersten Bildschirms, dieselbe Bildfolge aus den Firmenfilmen wie auf der
  * Bewerbungsseite (karriere-seite/bausteine/Auftakt.tsx). Darüber liegt eine Schicht wie leicht mattes Glas.
  * Das Video läuft nur, wenn der Besucher Bewegung zulässt, nicht im Datensparmodus surft und es im Bild ist.
- * Sonst steht das Standbild.
+ * Sonst steht das Standbild. Einen Knopf zum Anhalten gibt es nicht mehr (Wunsch des Auftraggebers vom 30.12.2026).
  */
 export function Hintergrundvideo({ gross, klein, standbild }: { gross: string; klein: string; standbild: string }) {
-  const [angehalten, setAngehalten] = useState(false);
   const [bewegt, setBewegt] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
 
@@ -30,7 +27,7 @@ export function Hintergrundvideo({ gross, klein, standbild }: { gross: string; k
   // im Hintergrund behält.
   useEffect(() => {
     const film = video.current;
-    if (!film || !bewegt || angehalten) return;
+    if (!film || !bewegt) return;
     const waechter = new IntersectionObserver(
       ([eintrag]) => {
         if (eintrag.isIntersecting) {
@@ -47,7 +44,7 @@ export function Hintergrundvideo({ gross, klein, standbild }: { gross: string; k
       waechter.disconnect();
       film.pause();
     };
-  }, [bewegt, angehalten]);
+  }, [bewegt]);
 
   return (
     <>
@@ -68,17 +65,6 @@ export function Hintergrundvideo({ gross, klein, standbild }: { gross: string; k
         <source src={gross} type="video/mp4" />
       </video>
       <div className="start-kopf__glas" aria-hidden="true" />
-      {bewegt ? (
-        <button
-          type="button"
-          className="rundknopf start-kopf__halt"
-          aria-pressed={angehalten}
-          onClick={() => setAngehalten((a) => !a)}
-        >
-          <span className="nur-vorlesen">Video anhalten</span>
-          <Zeichen name={angehalten ? "weiter" : "pause"} />
-        </button>
-      ) : null}
     </>
   );
 }
