@@ -61,21 +61,25 @@ export default function Datenschutz() {
               .
             </p>
 
-            <h2>Anfrage- und Bewerbungsformular</h2>
+            <h2>Anfrageformular</h2>
             <p>
-              Wenn Sie uns über ein Formular schreiben, verarbeiten wir die Angaben, die Sie eintragen:
-              Ihr Anliegen, Ihren Namen, Telefonnummer oder E-Mail-Adresse, auf Wunsch Postleitzahl oder Ort
-              und eine hochgeladene Datei. Wir nutzen diese Angaben nur, um Ihre Anfrage oder Bewerbung zu
-              bearbeiten. Grundlage ist Ihre Einwilligung (Art. 6 Abs. 1 Buchstabe a DSGVO), bei
-              Anfragen zu einem Auftrag auch Art. 6 Abs. 1 Buchstabe b DSGVO, bei Bewerbungen
-              § 26 BDSG.
+              Wenn Sie uns über das Formular schreiben, verarbeiten wir die Angaben, die Sie eintragen: die
+              gewünschten Leistungen, Ihre Nachricht, Ihren Namen, Telefonnummer oder E-Mail-Adresse. Dazu
+              kommt, was Sie freiwillig angeben: Postleitzahl oder Ort, ob Sie als Privatkunde, Gewerbe oder
+              Hausverwaltung anfragen, Ihre Firma, eine passende Zeit für den Rückruf und eine hochgeladene
+              Datei. Mitgeschickt wird auch, auf welcher Seite Sie das Formular ausgefüllt haben. Wir nutzen
+              diese Angaben nur, um Ihre Anfrage zu bearbeiten. Grundlage ist Ihre Einwilligung (Art. 6 Abs. 1
+              Buchstabe a DSGVO), bei Anfragen zu einem Auftrag auch Art. 6 Abs. 1 Buchstabe b DSGVO.
             </p>
             <p>
               Das Formular schickt Ihre Angaben als E-Mail an uns. Auf dieser Webseite werden sie nicht
               gespeichert. Ihre IP-Adresse nutzt der Server kurzzeitig, um übermäßig viele Einsendungen zu
               begrenzen. Wir löschen Ihre Angaben, sobald wir sie nicht mehr brauchen und keine gesetzlichen
-              Aufbewahrungspflichten bestehen, Bewerbungen nach Abschluss des Verfahrens und Ablauf der Fristen
-              für mögliche Ansprüche.
+              Aufbewahrungspflichten bestehen.
+            </p>
+            <p>
+              Bewerbungen laufen über unsere eigene Bewerbungsseite. Dort gilt{" "}
+              <a href={`${firma.bewerbungsseite}/datenschutz`}>deren Datenschutzerklärung</a>.
             </p>
             <p>
               Für den Versand dieser E-Mail nutzen wir Resend, einen Dienst der Plus Five Five, Inc., 2261 Market

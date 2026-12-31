@@ -510,7 +510,7 @@ export function Anfrage({
         </h2>
         {text ? <p className="vorspann">{text}</p> : null}
         <KnopfLink href={vorauswahl ? `/anfrage/${leistungsAdressen[vorauswahl]}` : "/anfrage"} className="aufruf__knopf">
-          Hier anfragen
+          Anfrage stellen
         </KnopfLink>
         <Telefonzeile />
       </div>

@@ -53,8 +53,9 @@ const schritte = [
   { titel: "Angebot", text: "Sie erhalten ein Angebot mit allen Positionen." },
   {
     titel: "Umsetzung",
-    text: "Wir führen die Arbeiten aus, prüfen die Anlage und übergeben sie Ihnen.",
+    text: "Wir führen die vereinbarten Arbeiten aus.",
   },
+  { titel: "Abnahme", text: "Wir prüfen die Anlage und übergeben sie Ihnen." },
 ];
 
 /**
@@ -140,7 +141,7 @@ export default function Startseite() {
       </Abschnitt>
 
       {/* 7. So läuft es ab */}
-      <Abschnitt titel="In vier Schritten von der Anfrage zur fertigen Anlage">
+      <Abschnitt titel="In fünf Schritten von der Anfrage zur fertigen Anlage">
         <Ablauf schritte={schritte} />
       </Abschnitt>
 

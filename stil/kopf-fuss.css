@@ -858,24 +858,25 @@ html[data-menue="offen"] {
 }
 
 .fuss__adresse a {
+  display: inline-block;
+  padding-block: 2px;
   border-radius: var(--r-klein);
 }
 
 .fuss__liste {
   display: grid;
-  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Mindestens 44 px hoch, damit man am Handy gut trifft. */
 .fuss__liste > li > a,
 .fuss__liste > li > span {
   display: inline-flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--a-2);
-  min-height: 32px;
-  padding-block: 5px;
+  min-height: 44px;
   line-height: 1.4;
 }
 
@@ -883,7 +884,6 @@ html[data-menue="offen"] {
   flex: none;
   width: 18px;
   height: 18px;
-  margin-top: 1px;
   color: var(--auf-rot);
 }
 
@@ -946,9 +946,9 @@ html[data-menue="offen"] {
   display: inline-flex;
   align-items: center;
   min-height: var(--antippen);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 

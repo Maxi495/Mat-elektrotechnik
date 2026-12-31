@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { firma } from "@/daten/firma";
 import { areaServed } from "@/daten/orte";
 import type { Leistung } from "@/daten/leistungen";
-import type { Stelle } from "@/daten/stellen";
 import { klartext } from "@/bausteine/Fliesstext";
 import { absolut, indexierbar } from "./umgebung";
 
@@ -129,42 +128,5 @@ export function fragenLd(fragen: { frage: string; antwort: string }[]) {
       name: f.frage,
       acceptedAnswer: { "@type": "Answer", text: klartext(f.antwort) },
     })),
-  };
-}
-
-/** JobPosting nur, wenn das Datum der Veröffentlichung bekannt ist (daten/stellen.ts). */
-export function stelleLd(s: Stelle) {
-  if (!s.veroeffentlicht) return null;
-  return {
-    "@context": "https://schema.org",
-    "@type": "JobPosting",
-    title: s.titel,
-    description: [
-      `<p>${s.einleitung}</p>`,
-      "<p>Aufgaben</p>",
-      `<ul>${s.aufgaben.map((a) => `<li>${a}</li>`).join("")}</ul>`,
-      "<p>Anforderungen</p>",
-      `<ul>${s.anforderungen.map((a) => `<li>${a}</li>`).join("")}</ul>`,
-      "<p>Unser Angebot</p>",
-      `<ul>${s.angebot.map((a) => `<li>${a}</li>`).join("")}</ul>`,
-    ].join(""),
-    datePosted: s.veroeffentlicht,
-    url: absolut(s.pfad),
-    hiringOrganization: {
-      "@type": "Organization",
-      name: firma.name,
-      sameAs: `${firma.domain}/`,
-    },
-    jobLocation: {
-      "@type": "Place",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: firma.adresse.strasse,
-        postalCode: firma.adresse.plz,
-        addressLocality: firma.adresse.ort,
-        addressRegion: firma.adresse.bundesland,
-        addressCountry: firma.adresse.land,
-      },
-    },
   };
 }

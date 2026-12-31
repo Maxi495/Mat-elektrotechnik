@@ -752,13 +752,15 @@ html:has(.grossbild[open]) {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--a-4);
+  gap: 0 var(--a-4);
   color: var(--f-leise);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .ende__recht :is(a, button) {
-  padding-block: var(--a-2);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 @media (hover: hover) {

@@ -3,8 +3,6 @@
 # Braucht yt-dlp und ffmpeg. Aufruf: bash karriere-seite/werkzeuge/videos-holen.sh
 #
 # Ergebnis in public/videos/:
-#   kurzfilm-1080.mp4        Kurzversion (2:06), 1080p, für große Bildschirme, rund 33 MB
-#   kurzfilm-720.mp4         Kurzversion, 720p, für Handys, rund 19 MB
 #   firmenfilm-720.mp4       lange Fassung (6:25), 720p, auf knapp 49 MiB gerechnet.
 #                            GitHub warnt ab 50 MiB je Datei, deshalb nicht größer.
 #   start-1080.mp4           stumme Bildfolge für den Auftakt (20,5 s), rund 6 MB. Dieselben
@@ -19,7 +17,7 @@
 # aus der 4K-Fassung (rund 4:57, 5:00 und 5:37), elmar-preis aus Minute 2:29.
 set -euo pipefail
 
-KURZ_ID="_a6GA54wBp4" # Mat-Elektrotechnik GmbH "Kurzversion"
+KURZ_ID="_a6GA54wBp4" # Mat-Elektrotechnik GmbH "Kurzversion", nur für die Bildfolge
 LANG_ID="5Y2JIY9enoQ" # Mat-Elektrotechnik GmbH
 
 ORT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -38,18 +36,6 @@ hole "$LANG_ID" lang
 
 BILD=(-profile:v high -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709)
 LEISE=(-hide_banner -loglevel error -y)
-
-# Kurzversion, 1080p: feste Qualität, Datenrate gedeckelt.
-ffmpeg "${LEISE[@]}" -i "$TMP/kurz.mp4" -map 0:v:0 -map 0:a:0 -map_metadata -1 \
-  -vf "fps=30000/1001" \
-  -c:v libx264 -preset slow -crf 26 -maxrate 3000k -bufsize 6000k -level:v 4.0 "${BILD[@]}" \
-  -c:a copy -movflags +faststart "$ZIEL/kurzfilm-1080.mp4"
-
-# Kurzversion, 720p für Handys.
-ffmpeg "${LEISE[@]}" -i "$TMP/kurz.mp4" -map 0:v:0 -map 0:a:0 -map_metadata -1 \
-  -vf "fps=30000/1001,scale=1280:720:flags=lanczos" \
-  -c:v libx264 -preset slow -crf 25 -maxrate 1600k -bufsize 3200k -level:v 3.1 "${BILD[@]}" \
-  -c:a copy -movflags +faststart "$ZIEL/kurzfilm-720.mp4"
 
 # Lange Fassung, 720p: zwei Durchgänge auf eine feste Dateigröße.
 for durchgang in 1 2; do

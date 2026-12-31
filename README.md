@@ -173,6 +173,10 @@ Im Kopf von `/leistungen/smart-home` steht ein gezeichnetes Haus mit drei Schalt
 - **Rechtstexte:** Hauptseite `app/impressum`, `app/datenschutz`, Bewerbungsseite dieselben Pfade unter `karriere-seite/` (Datenschutz dort mit "du" und Hinweisen für Bewerber). Firmenangaben am 24.12.2026 mit der alten Webseite abgeglichen. Kommt ein neuer Dienst dazu, beide Erklärungen ergänzen.
 - **Offen:** rechtliche Prüfung. Im Impressum fehlen Berufsbezeichnung mit Handwerkskammer und die Angabe zur Verbraucherschlichtung (§ 36 VSBG), beides muss der Betrieb liefern. Aufbewahrungsfrist in Google Analytics auf höchstens 14 Monate stellen, so steht es in der Erklärung.
 
+## Schutz gegen fremde Skripte
+
+Beide Seiten schicken eine Content-Security-Policy mit (`next.config.ts` und `karriere-seite/next.config.ts`, seit 31.12.2026): Der Browser lädt Skripte, Bilder und Daten nur vom eigenen Server. Kommt ein fremder Dienst dazu, muss seine Adresse dort hinein, sonst blockiert ihn der Browser. Google Analytics wird mit der Mess-ID von selbst erlaubt.
+
 ## Vorschaubilder
 
 Die Vorschaubilder für soziale Netzwerke entstehen beim Bau (`lib/vorschaubild.tsx`). Schriften und Logo dafür stehen als Daten in `lib/vorschau-daten.ts`. Ändert sich das Logo oder eine Schrift unter `schriften/vorschau/`, die Datei neu erzeugen: die drei Dateien als Base64 einlesen und die drei Konstanten ersetzen.

@@ -1,7 +1,7 @@
 import { stellenAdressen, stellenPfad, type StelleId } from "./adressen";
 
 /**
- * Offene Stellen. Einzige Stelle für Karriereseite und Stellenseiten.
+ * Offene Stellen für das Wissen des KI-Assistenten. Die Bewerbungsseite hat ihre eigene Liste (karriere-seite/daten/stellen.ts).
  * Inhalte: Kontext.md, Abschnitt 4.4. Gehalt, Arbeitszeit und Ansprechperson nennt die alte Seite nicht.
  */
 export interface Stelle {
@@ -130,9 +130,6 @@ export const stellen: Stelle[] = (Object.keys(stellenAdressen) as StelleId[]).ma
 }));
 
 export const offeneStellen = stellen.filter((s) => s.offen);
-
-export const stelleNachSlug = (slug: string): Stelle | undefined =>
-  stellen.find((s) => s.slug === slug);
 
 /** Warum hier arbeiten: Vorteile aus den Stellenanzeigen der bisherigen Seite. */
 export const vorteile: { titel: string; text: string }[] = [

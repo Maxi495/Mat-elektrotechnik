@@ -55,8 +55,7 @@ export const firma = {
 
 /**
  * Der Firmenfilm vom YouTube-Kanal des Betriebs und die stumme Bildfolge für den Auftakt.
- * Dateien: werkzeuge/videos-holen.sh. Der Kurzfilm (kurzfilm-*.mp4) liegt noch im Ordner, ist seit 10.12.2026
- * aber nicht mehr eingebaut.
+ * Dateien: werkzeuge/videos-holen.sh. Den Kurzfilm gibt es nur noch auf YouTube.
  */
 export const filme = {
   lang: {

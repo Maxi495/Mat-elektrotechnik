@@ -255,7 +255,7 @@ p {
   padding: var(--a-3) var(--a-5);
   border-radius: var(--r-rund);
   background: var(--rot);
-  color: #fff;
+  color: var(--auf-rot);
   font-weight: 600;
   transform: translateY(-200%);
   transition: transform var(--d-schnell) var(--k-schalter);
