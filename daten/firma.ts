@@ -124,8 +124,8 @@ export const firma = {
   /** Langer Firmenfilm vom YouTube-Kanal des Betriebs, dieselbe Datei wie auf der Bewerbungsseite. */
   video: { datei: "/videos/firmenfilm-720.mp4", dauer: "6:25" },
 
-  /** Eigene Bewerbungsseite (Ordner karriere-seite/). Sobald sie ihre Domain hat, hier eintragen. */
-  bewerbungsseite: "https://mat-elektrotechnik-karriere.vercel.app",
+  /** Eigene Bewerbungsseite (Ordner karriere-seite/), eigene Domain seit 31.12.2026. */
+  bewerbungsseite: "https://www.mat-karriere.de",
 
   einzugsgebietZeile:
     "Elektro-Meisterbetrieb in Germering, tätig im Landkreis Fürstenfeldbruck und im Raum München.",
