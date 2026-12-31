@@ -10,10 +10,9 @@ export const firma = {
   slogan: ["Deine Zukunft –", "MAT"],
 
   /**
-   * Adresse der Hauptseite. Solange die Domain mat-elektrotechnik.de noch auf den alten Server zeigt,
-   * führt der Link zur neuen Seite auf Vercel. Nach dem Umzug: https://www.mat-elektrotechnik.de
+   * Adresse der Hauptseite, eigene Domain auf Vercel seit 31.12.2026.
    */
-  hauptseite: "https://matelektrotechnik.vercel.app",
+  hauptseite: "https://www.mat-elektrotechnik.de",
   hauptseiteAnzeige: "mat-elektrotechnik.de",
 
   adresse: {
