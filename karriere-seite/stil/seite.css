@@ -405,8 +405,95 @@ html:has(.grossbild[open]) {
   gap: var(--spalte);
 }
 
+/* Je Stelle zwei Zeilen: Kachel und darunter die Einzelheiten. So bleiben Kacheln nebeneinander gleich hoch. */
 .stellen > li {
   display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-items: start;
+}
+
+.stellen > li > .stelle {
+  align-self: stretch;
+}
+
+.stelle-mehr summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--a-4);
+  min-height: var(--antippen);
+  padding-inline: var(--a-6);
+  border-radius: var(--r-klein);
+  color: var(--f-titel);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.stelle-mehr summary::-webkit-details-marker {
+  display: none;
+}
+
+.stelle-mehr summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: -5px 19px 0 0;
+  border: solid var(--rot);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  transition: rotate var(--d-schnell) var(--k-schalter);
+}
+
+.stelle-mehr[open] summary::after {
+  margin-top: 5px;
+  rotate: 225deg;
+}
+
+@media (hover: hover) {
+  .stelle-mehr summary:hover {
+    color: var(--rot);
+  }
+}
+
+.stelle-mehr__inhalt {
+  display: grid;
+  gap: var(--a-5);
+  padding: var(--a-3) var(--a-6) var(--a-5);
+}
+
+.stelle-mehr h4 {
+  margin-bottom: var(--a-2);
+  color: var(--f-titel);
+  font-size: var(--gr-text);
+}
+
+.stelle-mehr ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stelle-mehr li {
+  position: relative;
+  padding-left: var(--a-5);
+}
+
+.stelle-mehr li + li {
+  margin-top: var(--a-1);
+}
+
+.stelle-mehr li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.75em;
+  width: 10px;
+  height: 2px;
+  background: var(--rot);
 }
 
 .stelle {

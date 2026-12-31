@@ -1,4 +1,4 @@
-import { leistungsAdressen, leistungsPfad, stellenPfad } from "./adressen";
+import { leistungsAdressen, leistungsPfad, stellenAdressen } from "./adressen";
 
 /**
  * Dauerhafte Weiterleitungen (301) von den Adressen der alten TYPO3-Seite.
@@ -15,15 +15,15 @@ const alt: Array<[von: string, nach: string]> = [
   ["/de/unternehmen", "/unternehmen"],
   ["/de/unternehmen/ueber-uns", "/unternehmen"],
   ["/de/unternehmen/karriere", "/karriere"],
-  // Stellenseiten der alten Seite (Kontext.md, Abschnitt 7)
-  ["/de/unternehmen/elektroinstallateur-m/w", stellenPfad("elektroinstallateur")],
+  // Stellenseiten der alten Seite (Kontext.md, Abschnitt 7). Seit 31.12.2026 zu /karriere: Beworben wird nur auf der Bewerbungsseite.
+  ["/de/unternehmen/elektroinstallateur-m/w", "/karriere"],
   [
     "/de/unternehmen/karriere/elektromeister-als-projektleiter-m/w",
-    stellenPfad("projektleiter"),
+    "/karriere",
   ],
   [
     "/de/unternehmen/karriere/azubi-als-elektroniker-fuer-energie-und-gebaeudetechnik-m/w/d",
-    stellenPfad("ausbildung"),
+    "/karriere",
   ],
   ["/de/kompetenzen", "/leistungen"],
   ["/de/kompetenzen/installationsarbeiten", leistungsPfad("elektroinstallation")],
@@ -60,6 +60,8 @@ const abweichend: Array<[von: string, nach: string]> = [
   ["/leistungen/e-check-pruefung", leistungsPfad("pruefung")],
   ["/anfrage/e-check-pruefung", `/anfrage/${leistungsAdressen.pruefung}`],
   ["/leistungen/antennentechnik", leistungsPfad("antennentechnik")],
+  // Eigene Stellenseiten mit zweitem Bewerbungsformular gab es hier bis 31.12.2026.
+  ...Object.values(stellenAdressen).map((adresse): [string, string] => [`/karriere/${adresse}`, "/karriere"]),
 ];
 
 const fest: Regel[] = [...alt, ...abweichend].flatMap(([von, nach]) => [

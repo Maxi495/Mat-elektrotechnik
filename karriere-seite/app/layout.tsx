@@ -12,6 +12,7 @@ import "@/stil/cookies.css";
 import { CookieBanner } from "@/bausteine/CookieBanner";
 import { Fusszeile } from "@/bausteine/Fusszeile";
 import { Kopfzeile } from "@/bausteine/Kopfzeile";
+import { basisUrl, indexierbar } from "@/lib/umgebung";
 
 /* Dieselben zwei Schriften wie auf der Hauptseite, vom eigenen Server. Keine Verbindung zu Google. */
 const bricolage = localFont({
@@ -30,14 +31,18 @@ const figtree = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(basisUrl),
   title: {
     default: "Jobs für Elektriker in Germering | Mat-Elektrotechnik",
     template: "%s | Mat-Elektrotechnik Karriere",
   },
   description:
     "Elektroinstallateur, Projektleiter, Ausbildung oder Büro: offene Stellen bei Mat-Elektrotechnik in Germering.",
-  // Für Suchmaschinen gesperrt, bis die Seite fertig ist und auf der eigenen Domain läuft.
-  robots: { index: false, follow: true },
+  // Für Suchmaschinen gesperrt, bis die Seite auf der eigenen Domain läuft (lib/umgebung.ts).
+  robots: { index: indexierbar, follow: true },
+  // Vorschaubild beim Teilen: app/opengraph-image.png
+  openGraph: { siteName: "Mat-Elektrotechnik Karriere", locale: "de_DE", type: "website" },
+  twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false, address: false, email: false },
 };
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { CookieKnopf } from "@/bausteine/CookieBanner";
 import { firma } from "@/daten/firma";
+import { mitGoogle } from "@/lib/messung";
 
 export const metadata: Metadata = { title: "Datenschutzerklärung" };
 
@@ -86,8 +87,11 @@ export default function Datenschutz() {
         <h2>Reichweitenmessung</h2>
         <p>
           Wir möchten wissen, wie viele Menschen unsere Webseite besuchen und welche Seiten sie ansehen.
-          Dafür setzen wir Google Analytics und Vercel Analytics ein. Beide starten nur, wenn du im
-          Cookie-Banner zustimmst. Lehnst du ab, wird nichts von ihnen geladen. Grundlage ist deine
+          Dafür setzen wir{" "}
+          {mitGoogle
+            ? "Google Analytics und Vercel Analytics ein. Beide starten nur, wenn du im Cookie-Banner zustimmst."
+            : "Vercel Analytics ein. Es startet nur, wenn du im Cookie-Banner zustimmst."}{" "}
+          Lehnst du ab, wird nichts davon geladen. Grundlage ist deine
           Einwilligung (Art. 6 Abs. 1 Buchstabe a DSGVO, § 25 Abs. 1 TDDDG).
         </p>
         <p>
@@ -95,23 +99,28 @@ export default function Datenschutz() {
           <CookieKnopf className="cookies__link" />. Die Verarbeitung bis zum Widerruf bleibt rechtmäßig.
         </p>
 
-        <h2>Google Analytics</h2>
-        <p>
-          Anbieter ist die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Google
-          Analytics setzt Cookies (_ga und _ga_ mit einer Kennung), die bis zu zwei Jahre im Browser
-          bleiben. Erfasst werden zum Beispiel aufgerufene Seiten, Zeitpunkt und Dauer des Besuchs, die
-          zuvor besuchte Seite, ungefährer Standort sowie Angaben zu Browser und Gerät. Deine IP-Adresse
-          speichert Google Analytics nach Angaben von Google nicht. Werbefunktionen haben wir abgeschaltet.
-        </p>
-        <p>
-          Google kann die Daten auch in den USA bei der Google LLC verarbeiten. Sie ist nach dem
-          EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO). Nutzungsdaten einzelner Besucher
-          bewahrt Google Analytics höchstens 14 Monate auf. Mehr dazu in der{" "}
-          <a href="https://policies.google.com/privacy?hl=de" rel="noopener" target="_blank">
-            Datenschutzerklärung von Google
-          </a>
-          .
-        </p>
+        {/* Steht nur da, wenn eine Mess-ID eingetragen ist (googleAnalytics in daten/firma.ts). */}
+        {mitGoogle ? (
+          <>
+            <h2>Google Analytics</h2>
+            <p>
+              Anbieter ist die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Google
+              Analytics setzt Cookies (_ga und _ga_ mit einer Kennung), die bis zu zwei Jahre im Browser
+              bleiben. Erfasst werden zum Beispiel aufgerufene Seiten, Zeitpunkt und Dauer des Besuchs, die
+              zuvor besuchte Seite, ungefährer Standort sowie Angaben zu Browser und Gerät. Deine IP-Adresse
+              speichert Google Analytics nach Angaben von Google nicht. Werbefunktionen haben wir abgeschaltet.
+            </p>
+            <p>
+              Google kann die Daten auch in den USA bei der Google LLC verarbeiten. Sie ist nach dem
+              EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO). Nutzungsdaten einzelner Besucher
+              bewahrt Google Analytics höchstens 14 Monate auf. Mehr dazu in der{" "}
+              <a href="https://policies.google.com/privacy?hl=de" rel="noopener" target="_blank">
+                Datenschutzerklärung von Google
+              </a>
+              .
+            </p>
+          </>
+        ) : null}
 
         <h2>Vercel Analytics</h2>
         <p>
@@ -124,8 +133,10 @@ export default function Datenschutz() {
 
         <h2>Cookies und Speicher im Browser</h2>
         <p>
-          Cookies setzt diese Webseite nur, wenn du der Reichweitenmessung zustimmst, und dann nur die von
-          Google Analytics. Cookies für Werbung gibt es nicht. Deine Entscheidung im Cookie-Banner merken
+          {mitGoogle
+            ? "Cookies setzt diese Webseite nur, wenn du der Reichweitenmessung zustimmst, und dann nur die von Google Analytics. Cookies für Werbung gibt es nicht."
+            : "Diese Webseite setzt keine Cookies."}{" "}
+          Deine Entscheidung im Cookie-Banner merken
           wir uns zwölf Monate im Speicher deines Browsers (§ 25 Abs. 2 TDDDG).
         </p>
 

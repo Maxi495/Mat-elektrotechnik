@@ -9,6 +9,10 @@ import { firma } from "@/daten/firma";
  */
 export type Wahl = "ja" | "nein";
 
+const kennung: string = firma.googleAnalytics;
+/** Google Analytics steht nur im Banner und in der Datenschutzerklärung, wenn eine Mess-ID eingetragen ist. */
+export const mitGoogle = kennung !== "";
+
 const SCHLUESSEL = "mat-cookies";
 /** Nach zwölf Monaten fragt der Banner neu. */
 const GILT = 365 * 24 * 60 * 60 * 1000;
@@ -67,8 +71,7 @@ export function starteMessung() {
   laeuft = true;
   inject();
 
-  const kennung: string = firma.googleAnalytics;
-  if (!kennung) return;
+  if (!mitGoogle) return;
   const w = window as unknown as { dataLayer: unknown[]; gtag: (...a: unknown[]) => void };
   w.dataLayer = w.dataLayer ?? [];
   // Google verlangt hier das arguments-Objekt, eine gewöhnliche Liste wird übergangen.

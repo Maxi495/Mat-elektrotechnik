@@ -15,13 +15,11 @@
   box-shadow: 0 0 0 1px var(--linie), 0 24px 48px -20px rgba(0, 0, 0, 0.35);
 }
 
-.cookies__verweise {
-  display: flex;
-  gap: var(--a-4);
-  margin-top: var(--a-2);
+.cookies p a {
+  margin-inline-end: var(--a-1);
 }
 
-.cookies__verweise a,
+.cookies p a,
 .cookies__link {
   color: inherit;
   text-decoration: underline;
@@ -59,8 +57,14 @@
   .cookies {
     left: var(--a-4);
     width: min(400px, calc(100vw - 2 * var(--a-4)));
-    padding: var(--a-4);
+    padding: var(--a-3) var(--a-4) var(--a-4);
     bottom: calc(var(--a-3) + env(safe-area-inset-bottom));
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .cookies__knoepfe {
+    margin-top: var(--a-3);
   }
 
   /* Hauptseite: über der festen Leiste am Handy */

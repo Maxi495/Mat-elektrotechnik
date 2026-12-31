@@ -11,7 +11,7 @@ import {
 } from "@/daten/leistungen";
 import { kernort, muenchen, umkreis, umland } from "@/daten/orte";
 import { referenzen } from "@/daten/referenzen";
-import { bewerbungsSchritte, offeneStellen, stellen, vorteile } from "@/daten/stellen";
+import { bewerbungsSchritte, offeneStellen, vorteile } from "@/daten/stellen";
 import { geschichte, werte } from "@/daten/unternehmen";
 import { zielgruppen } from "@/daten/zielgruppen";
 
@@ -148,7 +148,7 @@ ${punkte([...nachLeistung].map(([id, titel]) => `${leistungNachId(id).name}: ${t
 /* ---------------------------------------------------------------- Anfrage */
 
 const anfrageteil = `## Anfrage
-Das Formular steht auf [Anfrage stellen](/anfrage) und am Ende vieler Seiten. Zuerst wählt man die Leistung, dann folgen: Nachricht, Foto (freiwillig, zum Beispiel vom Zählerschrank), Name, Telefon oder E-Mail (eines genügt), PLZ oder Ort (freiwillig).
+Das Formular steht auf [Anfrage stellen](/anfrage) und auf [Kontakt](/kontakt). Es hat drei Schritte: zuerst Name, PLZ oder Ort (freiwillig) und Telefon oder E-Mail (eines genügt), dann die Leistung, zum Schluss Nachricht und Foto (freiwillig, zum Beispiel vom Zählerschrank).
 Ablauf danach: Der Betrieb meldet sich, berät vor Ort und erstellt ein Angebot mit allen Positionen. Die Beratung ist kostenlos.
 ${fragenZurAnfrage.map((f) => `Frage: ${f.frage}\nAntwort: ${lies(f.antwort)}`).join("\n")}`;
 
@@ -162,7 +162,6 @@ ${offeneStellen
   .map((s) =>
     [
       `### ${s.titel}`,
-      `Seite: ${s.pfad}`,
       lies(s.einleitung),
       `Aufgaben:\n${punkte(s.aufgaben.map(lies))}`,
       `Das sollten Bewerber mitbringen:\n${punkte(s.anforderungen.map(lies))}`,
@@ -190,7 +189,6 @@ const seiten: [pfad: string, name: string][] = [
   ["/news", "News: Meldungen aus dem Betrieb"],
   ["/unternehmen", "Über uns: Geschichte, Auszeichnungen, Firmenfilm"],
   ["/karriere", "Karriere und Bewerbung"],
-  ...stellen.map((s): [string, string] => [s.pfad, `Stelle ${s.titel}`]),
   ["/kontakt", "Kontakt und Anfahrt"],
   ["/anfrage", "Anfrage stellen"],
   ["/fragen", "KI-Assistent (die Seite dieses Chats)"],

@@ -181,6 +181,13 @@
   display: block;
 }
 
+/* Niedrige Handys: Text und Knopf rücken etwas nach oben, damit der Cookie-Hinweis den Knopf nicht verdeckt. */
+@media (max-width: 767px) and (max-height: 720px) {
+  .start-kopf {
+    padding-bottom: calc(64px + 7.5rem + env(safe-area-inset-bottom));
+  }
+}
+
 @media (min-width: 1024px) {
   .start-kopf {
     padding-bottom: var(--a-6);

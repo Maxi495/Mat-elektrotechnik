@@ -829,7 +829,7 @@ html[data-assistent="blatt"] {
 
 /*
  * Auf der Seite des Assistenten entfallen die Fußzeile und die rote Leitung am Rand (gewünscht am 03.12.2026).
- * Browser ohne :has() zeigen beides weiter.
+ * Browser ohne :has() zeigen beides weiter. Datenschutz und Impressum stehen deshalb unter dem Feld (.gespraech__recht).
  */
 body:has(.gespraech) :is(.fuss, .leitung) {
   display: none;
@@ -968,6 +968,26 @@ body:has(.gespraech) :is(.fuss, .leitung) {
 
 .gespraech:not([data-leer]) .gespraech__unten {
   padding-bottom: var(--a-2);
+}
+
+/* Hinweis auf die KI, Datenschutz und Impressum: klein unter dem Feld, immer zu sehen */
+.gespraech__recht {
+  max-width: 60ch;
+  margin: var(--a-3) auto 0;
+  color: var(--f-leise);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.gespraech__recht a {
+  display: inline-block;
+  padding-block: 4px;
+  margin-inline: 2px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .gespraech .assistent__schluss {

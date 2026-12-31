@@ -763,6 +763,11 @@ function Gespraech({
               Neues Gespräch
             </button>
           )}
+          {/* Hinweis auf die KI und Rechtslinks (31.12.2026): Die Fußzeile ist auf dieser Seite ausgeblendet. */}
+          <p className="gespraech__recht">
+            Hier antwortet eine KI. Antworten können Fehler enthalten, Ihre Eingaben gehen an den Dienst Anthropic.{" "}
+            <Link href="/datenschutz">Datenschutz</Link> <Link href="/impressum">Impressum</Link>
+          </p>
         </div>
         <noscript>
           <p className="gespraech__ohne">

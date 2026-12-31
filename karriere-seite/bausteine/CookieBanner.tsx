@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
-import { beobachteWahl, liesWahl, oeffneCookieEinstellungen, setzeWahl, starteMessung } from "@/lib/messung";
+import { beobachteWahl, liesWahl, mitGoogle, oeffneCookieEinstellungen, setzeWahl, starteMessung } from "@/lib/messung";
 
 /**
  * Schlichter Cookie-Banner (24.12.2026): ein Satz und zwei gleich große Knöpfe. Ohne Zustimmung lädt keine Messung.
@@ -20,13 +20,10 @@ export function CookieBanner({ du = false }: { du?: boolean }) {
   return (
     <section className="cookies" aria-label="Cookie-Einstellungen">
       <p>
-        Wir möchten mit Google Analytics und Vercel Analytics messen, wie unsere Webseite genutzt wird.{" "}
-        {du ? "Bist du" : "Sind Sie"} damit einverstanden? {du ? "Du kannst" : "Sie können"} das jederzeit ändern.
-      </p>
-      <p className="cookies__verweise">
+        Dürfen wir mit {mitGoogle ? "Google Analytics und Vercel Analytics" : "Vercel Analytics"} messen, wie unsere
+        Webseite genutzt wird? {du ? "Du kannst" : "Sie können"} das jederzeit ändern.{" "}
         {/* Einfache Links: Beide Seiten nutzen denselben Baustein. */}
-        <a href="/datenschutz">Datenschutz</a>
-        <a href="/impressum">Impressum</a>
+        <a href="/datenschutz">Datenschutz</a> <a href="/impressum">Impressum</a>
       </p>
       <div className="cookies__knoepfe">
         <button type="button" onClick={() => setzeWahl("nein")}>

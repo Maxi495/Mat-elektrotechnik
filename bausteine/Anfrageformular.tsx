@@ -12,12 +12,14 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  useTransition,
   type DragEvent,
   type FormEvent,
   type ReactNode,
 } from "react";
 import { sendeAnfrage, sendeBewerbung, type FormularStand } from "@/app/aktionen";
 import { anfrageBereiche, anfrageGruppen, rueckrufzeiten } from "@/daten/anfrage";
+import { firma } from "@/daten/firma";
 import { Zeichen, type ZeichenArt } from "./Zeichen";
 
 /**
@@ -33,6 +35,7 @@ import { Zeichen, type ZeichenArt } from "./Zeichen";
  *
  * Ohne Skript schickt der Browser das Formular ab, die Server-Funktion prüft und leitet zur Danke-Seite.
  * Mit Skript prüfen wir schon vor dem Absenden, der Knopf wird zum Ladekreis, dann folgt die Danke-Seite.
+ * Bricht dabei die Verbindung ab, bleiben alle Eingaben stehen, und das Formular sagt, was zu tun ist (seit 31.12.2026).
  *
  * Mit `schritte` (seit 04.12.2026 auf Kontakt und /anfrage, Wunsch des Auftraggebers) läuft die Anfrage in drei
  * Schritten: 1 Über Sie (Name, Ort, E-Mail oder Telefon, Kundengruppe), 2 Ihr Vorhaben (erst ein Bereich, dann
@@ -48,6 +51,8 @@ const kundengruppen = Object.entries(anfrageGruppen).map(([id, name]) => ({ id, 
 const zeiten = Object.entries(rueckrufzeiten).map(([id, zeit]) => ({ id, name: zeit.name }));
 
 const anfang: FormularStand = { status: "bereit" };
+
+const verbindungsFehler = `Die Verbindung wurde unterbrochen, Ihre Angaben sind noch da. Bitte versuchen Sie es noch einmal oder rufen Sie uns an: ${firma.telefon.anzeige}.`;
 
 /** Die drei Schritte der Anfrage mit `schritte`. */
 const SCHRITTE = ["Über Sie", "Ihr Vorhaben", "Details"] as const;
@@ -277,7 +282,13 @@ function Formular({
 }) {
   const bewerbung = art === "bewerbung";
   const stufen = Boolean(schritte) && !bewerbung;
-  const [stand, aktion, laeuft] = useActionState(bewerbung ? sendeBewerbung : sendeAnfrage, anfang);
+  const sende = bewerbung ? sendeBewerbung : sendeAnfrage;
+  // Ohne Skript schickt der Browser das Formular über diese Aktion ab.
+  const [ohneSkript, aktion] = useActionState(sende, anfang);
+  // Mit Skript senden wir selbst: Dann bleiben die Eingaben stehen, auch wenn die Verbindung abbricht.
+  const [antwort, setAntwort] = useState<FormularStand | null>(null);
+  const [laeuft, starte] = useTransition();
+  const stand = antwort ?? ohneSkript;
   const [eigeneFehler, setEigeneFehler] = useState<Record<string, string>>({});
   const [gueltig, setGueltig] = useState<Record<string, boolean>>({});
   // Die Kundengruppe, sobald sie hier im Browser geändert wird: Der Name des Firmenfelds folgt ihr.
@@ -447,7 +458,22 @@ function Formular({
         setSchritt(ersterSchritt(neu));
       }
       requestAnimationFrame(() => fokusAufFehler(formular.current));
+      return;
     }
+    // Bis das Skript übernommen hat, geht das Formular den Weg ohne Skript.
+    if (!mitSkript) return;
+    e.preventDefault();
+    if (laeuft) return;
+    const daten = new FormData(e.currentTarget);
+    starte(async () => {
+      let neuerStand: FormularStand;
+      try {
+        neuerStand = await sende(anfang, daten);
+      } catch {
+        neuerStand = { status: "fehler", meldung: verbindungsFehler };
+      }
+      starte(() => setAntwort(neuerStand));
+    });
   }
 
   /** "Weiter": nur die Angaben dieses Schritts prüfen, dann zum nächsten. */

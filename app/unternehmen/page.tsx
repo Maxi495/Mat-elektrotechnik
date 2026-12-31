@@ -7,7 +7,6 @@ import { Film } from "@/bausteine/Film";
 import { Abschlussband, Abschnitt, Hakenliste, Seite, Seitenkopf, nr } from "@/bausteine/Geruest";
 import { KnopfLink } from "@/bausteine/Knopf";
 import { Urkunden } from "@/bausteine/Urkunden";
-import { leistungsPfad } from "@/daten/adressen";
 import { firma } from "@/daten/firma";
 import { geschichte, werte } from "@/daten/unternehmen";
 import { seitenMeta } from "@/lib/seo";
@@ -15,8 +14,6 @@ import { seitenMeta } from "@/lib/seo";
 import firmensitz from "@/bilder/firmensitz-fuhrpark.webp";
 import filmBild from "@/bilder/film/besprechung.jpg";
 import elmar from "@/bilder/elmar-2023-preisuebergabe.webp";
-import hausAussen from "@/bilder/haus-des-jahres-2025-aussen.webp";
-import hausInnen from "@/bilder/haus-des-jahres-2025-innen.webp";
 
 export const metadata: Metadata = seitenMeta({
   titel: "Über uns: Meisterbetrieb in Germering | Mat-Elektrotechnik",
@@ -109,51 +106,6 @@ export default function UeberUns() {
           </div>
         </div>
         <Urkunden />
-      </Abschnitt>
-
-      {/*
-        Haus des Jahres 2025: 1. Preis bei Callwey (10.10.2025) für ein Holzhaus von Kuntscher Tscherning Architekten,
-        Mat hat dort Photovoltaik und Stromverteilung gebaut (Aleksandar, 10.12.2026). Fotos: Florian Holzherr, vor dem
-        Einsatz Erlaubnis einholen. Das Außenfoto steht auch als Referenz bei Photovoltaik.
-      */}
-      <Abschnitt titel="Beteiligt am Haus des Jahres 2025">
-        <div className="zweiteiler">
-          <figure className="bildpaar">
-            <div className="bildrahmen bildrahmen--1-1 licht" data-licht>
-              <Image
-                src={hausAussen}
-                alt="Zweifamilienhaus aus Holz mit Solarmodulen auf dem Blechdach, davor Bäume und Wiese"
-                sizes="(min-width: 1024px) 28vw, 46vw"
-              />
-            </div>
-            <div className="bildrahmen bildrahmen--1-1 licht" data-licht>
-              <Image
-                src={hausInnen}
-                alt="Offener Wohnraum mit Holzdecke, Kaminofen und hellen Vorhängen als Raumteiler"
-                sizes="(min-width: 1024px) 28vw, 46vw"
-              />
-            </div>
-            <figcaption className="bildnachweis bildnachweis--unter">Fotos: Florian Holzherr</figcaption>
-          </figure>
-          <div className="zweiteiler__text">
-            <p>
-              Den 1.&nbsp;Preis beim Wettbewerb „Häuser des Jahres 2025“ des Callwey Verlags bekam ein
-              Zweifamilienhaus aus Holz, geplant von Kuntscher Tscherning Architekten. Mat-Elektrotechnik hat in
-              diesem Haus die Photovoltaikanlage und die Stromverteilung gebaut.
-            </p>
-            <p>
-              Die Jury lobte vor allem, wie sich die Räume mit einfachen Mitteln öffnen und wieder abteilen lassen.
-            </p>
-            <p style={{ display: "flex", flexWrap: "wrap", gap: "var(--a-3) var(--a-6)" }}>
-              <Link className="textlink" href="/news#haus-des-jahres-2025">
-                Ganze Meldung lesen
-              </Link>
-              <Link className="textlink" href={leistungsPfad("photovoltaik")}>
-                Mehr zur Photovoltaik
-              </Link>
-            </p>
-          </div>
-        </div>
       </Abschnitt>
 
       {/* 5. Einzugsgebiet mit Karte */}

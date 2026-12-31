@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { preload } from "react-dom";
 
@@ -16,6 +17,8 @@ import werkstatt from "@/bilder/film/werkstatt-nah.jpg";
 import urkundeGratulation from "@/bilder/urkunden/germering-gratulation-elmar.webp";
 import urkundeJubilaeum from "@/bilder/urkunden/germering-jubilaeum-15.webp";
 import urkundeIso from "@/bilder/urkunden/iso-9001-2015.webp";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /** Zertifikat und Schreiben der Stadt Germering, vom Auftraggeber am 24.12.2026 geliefert. */
 const urkunden = [
@@ -153,6 +156,32 @@ export default function Startseite() {
                       <Zeichen name="pfeil" />
                     </span>
                   </a>
+                  {/* Zugeklappt, damit der Abschnitt schlicht bleibt. Die Bürostelle hat noch keine Angaben. */}
+                  {s.aufgaben.length > 0 ? (
+                    <details className="stelle-mehr">
+                      <summary>
+                        <span>
+                          Aufgaben und Anforderungen<span className="nur-vorlesen">: {s.titel}</span>
+                        </span>
+                      </summary>
+                      <div className="stelle-mehr__inhalt">
+                        {[
+                          { titel: "Deine Aufgaben", punkte: s.aufgaben },
+                          { titel: "Das bringst du mit", punkte: s.anforderungen },
+                          { titel: "Das bieten wir", punkte: s.angebot },
+                        ].map((l) => (
+                          <div key={l.titel}>
+                            <h4>{l.titel}</h4>
+                            <ul>
+                              {l.punkte.map((p) => (
+                                <li key={p}>{p}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </details>
+                  ) : null}
                 </li>
               ))}
             </ul>

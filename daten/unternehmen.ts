@@ -28,7 +28,7 @@ export const geschichte = [
   {
     jahr: "2025",
     titel: "15 Jahre in Germering",
-    text: "Die Stadt Germering dankt uns mit einer Urkunde für 15 Jahre Treue zum Standort. Im selben Jahr gewinnt ein Holzhaus, an dem wir mitgebaut haben, den 1.\u00a0Preis „Häuser des Jahres 2025“.",
+    text: "Die Stadt Germering dankt uns mit einer Urkunde für 15 Jahre Treue zum Standort.",
   },
   {
     jahr: "Heute",
